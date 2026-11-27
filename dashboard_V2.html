@@ -1318,6 +1318,8 @@ html.modo-pres .maint-export-box{max-height:min(720px,calc(92dvh / var(--pres-z,
 .op-tbl tr.op-tot td{background:var(--line2);font-weight:700;border-top:2px solid var(--line);}
 .op-tbl td.op-week{background:#EFF6FF;}
 .op-note{font-size:11px;color:var(--muted);margin-top:10px;line-height:1.45;}
+.op-aviso{display:flex;gap:6px;align-items:flex-start;font-size:11.5px;line-height:1.4;color:#1E3A8A;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:8px;padding:7px 9px;margin:4px 0 10px;}
+.op-aviso i{font-size:14px;margin-top:1px;}
 .op-badge{display:inline-block;font-size:11px;font-weight:700;color:#1D4ED8;background:#EFF6FF;border:1px solid #BFDBFE;border-radius:5px;padding:0 5px;margin-left:4px;vertical-align:middle;}
 .dia-empty.has-clima{flex-direction:column;justify-content:space-between;padding:6px 6px 5px;}
 .dia-empty.has-clima>.de-dash{flex:1;display:flex;align-items:center;}
@@ -1741,6 +1743,10 @@ p{text-wrap:pretty}
     <div class="sel-wrap" id="opWrap" style="display:none">
       <span class="sel-lbl">Operación</span>
       <select id="sop" onchange="onOperacion()"></select>
+    </div>
+    <div class="sel-wrap" id="modoWrap" style="display:none" title="Por operación: se muestra una fila por operación (su zona representante) y el riego o fertirriego que registres se guarda en todas las zonas de la operación">
+      <span class="sel-lbl">Registrar por</span>
+      <select id="smodo" onchange="onModoReg()"><option value="zona">Zona</option><option value="operacion">Operación</option></select>
     </div>
     <button class="eq-op-btn" onclick="openEq()" title="Operario y profesional por defecto de este equipo"><i class="ti ti-user-cog"></i></button>
     <div class="week-nav">
@@ -2312,7 +2318,7 @@ async function qProductosFerti(){
 
 
 // (01-10) Funciones solo para Drupa por ahora (operaciones, VOLUMENES en tarjetas, clima por casilla). Agregar RS aquí para extender.
-const FEAT_RS=['RS-10'];
+const FEAT_RS=['RS-10','RS-99'];   // RS-99 = cuenta de pruebas
 function featOp(){return FEAT_RS.includes(G.rsId);}
 // Clientes que riegan todos los días: la casilla muestra la lámina neta del día (AB),
 // sin tiempo acumulado (AD) ni alerta (AG), en color neutro.
@@ -2608,12 +2614,14 @@ async function onEquipo(){
     const res=await Promise.all(eqs.map(e=>qZ(e.id).then(zs=>zs.map(z=>({...z,_nomBase:z.nombre,nombre:`${z.nombre||'Zona'} · ${e.nombre}`})))));
     G.zonasAll=res.flat();
     poblarOperaciones();
-    G.zonas=filtrarPorOperacion(G.zonasAll);
+    await cargarOpInfo(G.zonasAll);poblarModoReg();
+    G.zonas=aplicarModo(filtrarPorOperacion(G.zonasAll));
     await qEquipoOpDefaults(eqs.map(e=>e.id));
   }else{
     G.zonasAll=await qZ(eqId);
     poblarOperaciones();
-    G.zonas=filtrarPorOperacion(G.zonasAll);
+    await cargarOpInfo(G.zonasAll);poblarModoReg();
+    G.zonas=aplicarModo(filtrarPorOperacion(G.zonasAll));
     await qEquipoOpDefaults([eqId]);
   }
   if(G.zonas.length)await loadRender();
@@ -2633,13 +2641,59 @@ function poblarOperaciones(){
   sel.value=G.opFiltro||'';
   wrap.style.display='';
 }
+// (26-11) Registro por OPERACION de riego (Drupa): una fila por operacion (zona representante,
+// ESTATICOS hoja Zonas col. G) y lo que se registra se guarda en todas las zonas de la operacion.
+// Fertirriego: las dosis ingresadas son el TOTAL de la operacion y se reparten por superficie.
+G.opInfo=G.opInfo||{};
+G.modoReg=(()=>{try{return localStorage.getItem('cr_modo_reg')||'zona';}catch(e){return 'zona';}})();
+async function cargarOpInfo(zs){
+  const ids=(zs||[]).map(z=>z.id_zona).filter(id=>!G.opInfo[id]);
+  if(!ids.length)return;
+  try{const {data}=await db.from('zonas').select('id_zona,id_operacion,representante_de_la_operacion').in('id_zona',ids);
+    (data||[]).forEach(r=>{G.opInfo[r.id_zona]={op:r.id_operacion||null,rep:/^s[ií]/i.test(String(r.representante_de_la_operacion||'').trim())};});}catch(e){}
+}
+function opDe(znId){return (G.opInfo[znId]||{}).op||null;}
+function hayOpsMultiples(){const c={};(G.zonasAll||[]).forEach(z=>{const o=opDe(z.id_zona);if(o)c[o]=(c[o]||0)+1;});return Object.values(c).some(n=>n>1);}
+function modoOp(){
+  if(typeof isMobileView==='function'&&isMobileView())return false;
+  return featOp()&&G.modoReg==='operacion'&&hayOpsMultiples();
+}
+function zonasDeOp(znId){
+  const o=opDe(znId);if(!o||!modoOp())return [znId];
+  const zs=(G.zonasAll||[]).filter(z=>opDe(z.id_zona)===o).map(z=>z.id_zona);
+  return zs.length?zs:[znId];
+}
+function poblarModoReg(){
+  const wrap=document.getElementById('modoWrap'),sel=document.getElementById('smodo');if(!wrap||!sel)return;
+  const ver=featOp()&&hayOpsMultiples();
+  wrap.style.display=ver?'':'none';sel.value=G.modoReg==='operacion'?'operacion':'zona';
+}
+function aplicarModo(zs){
+  if(!modoOp())return zs||[];
+  const grupos={},orden=[];
+  (zs||[]).forEach(z=>{const k=opDe(z.id_zona)||('_'+z.id_zona);if(!grupos[k]){grupos[k]=[];orden.push(k);}grupos[k].push(z);});
+  return orden.map(k=>grupos[k].find(z=>(G.opInfo[z.id_zona]||{}).rep)||grupos[k][0]);
+}
+function zonasVisiblesConOp(){return modoOp()?filtrarPorOperacion(G.zonasAll):G.zonas;}
+async function onModoReg(){
+  G.modoReg=document.getElementById('smodo').value==='operacion'?'operacion':'zona';
+  try{localStorage.setItem('cr_modo_reg',G.modoReg);}catch(e){}
+  G.zonas=aplicarModo(filtrarPorOperacion(G.zonasAll));
+  if(G.zonas.length)await loadRender();
+}
+function opAvisoHtml(znId,tipo){
+  const zs=zonasDeOp(znId);if(zs.length<2)return '';
+  const nom=id=>mtEsc(((G.zonasAll||[]).find(z=>z.id_zona===id)||{})._nomBase||((G.zonasAll||[]).find(z=>z.id_zona===id)||{}).nombre||id);
+  return `<div class="op-aviso"><i class="ti ti-arrows-split-2"></i>Se guarda en las <b>${zs.length} zonas</b> de la operación: ${zs.map(nom).join(', ')}.`+
+    (tipo==='fertirriego'?` Las dosis que ingreses son el <b>total de la operación</b> y se reparten según la superficie de cada zona.`:'')+`</div>`;
+}
 function filtrarPorOperacion(zs){
   if(!featOp()||!G.opFiltro)return zs||[];
   return (zs||[]).filter(z=>String(z.operacion??'')===G.opFiltro);
 }
 async function onOperacion(){
   G.opFiltro=document.getElementById('sop').value||'';
-  G.zonas=filtrarPorOperacion(G.zonasAll);
+  G.zonas=aplicarModo(filtrarPorOperacion(G.zonasAll));
   if(G.zonas.length)await loadRender();
   else rSinZonas((G.zonasAll||[]).length?MSG_SIN_ZONAS_OP:MSG_SIN_ZONAS_EQ);
 }
@@ -2662,7 +2716,7 @@ async function loadRender(){
   const eqId=document.getElementById('se').value;
   const dias=semDias(G.off);
   const fi=fs(dias[0]),ff=fs(dias[6]);
-  const znIds=G.zonas.map(z=>z.id_zona);
+  const znIds=zonasVisiblesConOp().map(z=>z.id_zona);
   const [sc,ndvi,sem,mapas,calc,vol]=await Promise.all([qSC(znIds,fi,ff),qNDVI(znIds),(eqId===EQ_TODOS?qSEMVarios(equiposPredio().map(e=>e.id)):qSEM(eqId)),qMapas(znIds),qCalc(znIds),qVolResumen(znIds,isoWeekKey(dias[0]))]);
   G.scDia=sc;G.ndvi=ndvi;G.mapas=mapas;G.calc=calc;G.sem=sem;G.vol=vol;recalcTiempoDiario(G.scDia,calc);
   await Promise.all([
@@ -2977,7 +3031,7 @@ function rCal(dias,sc){
     tbody+=`<tr style="height:96px;">
       <td class="zona-td" style="padding:3px 6px 3px 0">
         <div class="zona-pill" onclick="openZona('${z.id_zona}')" title="Ver ficha de la zona">
-          <div class="zona-head"><div class="zona-dot" style="background:${c}"></div>${z.nombre||'Zona'}</div><div class="cr-zone-meta">${mtEsc(z.especie||'')} · ${parseFloat(z.superficie_ha||0).toLocaleString('es-CL',{maximumFractionDigits:2})} ha${featOp()&&z.operacion?`<span class="op-badge">Op. ${mtEsc(String(z.operacion))}</span>`:''}</div>
+          <div class="zona-head"><div class="zona-dot" style="background:${c}"></div>${z.nombre||'Zona'}</div><div class="cr-zone-meta">${mtEsc(z.especie||'')} · ${parseFloat(z.superficie_ha||0).toLocaleString('es-CL',{maximumFractionDigits:2})} ha${featOp()&&z.operacion?`<span class="op-badge">Op. ${mtEsc(String(z.operacion))}${modoOp()&&zonasDeOp(z.id_zona).length>1?` · ${zonasDeOp(z.id_zona).length} zonas`:''}</span>`:''}</div>
         </div>
       </td>
       ${dias.map(d=>{
@@ -2993,6 +3047,9 @@ function rCal(dias,sc){
         const hayRiego=!!alerta;
         const est=rcAlerta(alerta);
         const esRiego=esAlertaRiego(alerta);
+        // modo operacion: avisar si OTRA zona de la operacion esta en riego critico ese dia
+        const otrasCrit=modoOp()?zonasDeOp(z.id_zona).filter(id=>id!==z.id_zona&&/cr[ií]tico/i.test(String((dm[id]?.[dS]||{}).alerta_recomendacion_riego||''))):[];
+        const otrasCritHtml=otrasCrit.length?`<div class="rc-noconfirm" title="Otra zona de la operación está en riego crítico"><i class="ti ti-alert-triangle"></i>Crítico en ${otrasCrit.map(id=>mtEsc(((G.zonasAll||[]).find(x=>x.id_zona===id)||{})._nomBase||((G.zonasAll||[]).find(x=>x.id_zona===id)||{}).nombre||id)).join(', ')}</div>`:'';
 
         const fertiEvs=(ferMap[z.id_zona]&&ferMap[z.id_zona][dS])||[];
         const hayFerti=fertiEvs.length>0;
@@ -3049,7 +3106,8 @@ function rCal(dias,sc){
                 ${tmpHtml}
                 ${retHtml}
                 ${pill}
-                ${(esRiego&&!conf&&(pasado||eh))?`<div class="rc-noconfirm"><i class="ti ti-alert-triangle"></i>Riego sin confirmación</div>`:''}`:`<div class="rf-l2" style="color:#16A34A">${puedeFerti&&hm(tiempoFertTot)?hm(tiempoFertTot):'Fertirriego'}</div>`}
+                ${(esRiego&&!conf&&(pasado||eh))?`<div class="rc-noconfirm"><i class="ti ti-alert-triangle"></i>Riego sin confirmación</div>`:''}
+                ${otrasCritHtml}`:`<div class="rf-l2" style="color:#16A34A">${puedeFerti&&hm(tiempoFertTot)?hm(tiempoFertTot):'Fertirriego'}</div>`}
                 ${ferRow}
               </div>
             </div>
@@ -3669,6 +3727,7 @@ const tiempoVal=tiempoValRaw===''?'':Math.round(Number(tiempoValRaw)*100)/100;
         <div><label class="confirm-fl">Operario (ejecuta)</label><input type="text" class="confirm-fi" id="${uid}_operario" value="${operario}" placeholder="Nombre" ${checked?'':'disabled'}></div>
         <div><label class="confirm-fl">Profesional (recomienda)</label><input type="text" class="confirm-fi" id="${uid}_profesional" value="${profesional}" placeholder="Nombre" ${checked?'':'disabled'}></div>
       </div>
+      ${opAvisoHtml(znId,tipo)}
       <button class="confirm-save" id="${uid}_save" onclick="guardarConfirmacion('${tipo}','${znId}','${fechaRecom}','${uid}')">Guardar confirmación</button>
       ${existente&&existente.id?`<button type="button" class="confirm-del" onclick="regEliminar('${existente.id}','${tipo}','${znId}','${uid}')"><i class="ti ti-trash"></i> Eliminar registro</button>`:''}
       <div class="confirm-msg" id="${uid}_msg"></div>
@@ -3757,7 +3816,24 @@ async function regEliminar(id,tipo,znId,uid){
   const r=((REG[uid]||{}).filas||[]).find(x=>x.id===id)||Object.values(tipo==='riego'?G.confirmR:G.confirmF).find(x=>x&&x.id===id);
   if(!r)return;
   const fecha=dlFmt(r.fecha_ejecucion||r.fecha_recomendada);
-  if(!confirm(`¿Eliminar el ${tipo==='fertirriego'?'fertirriego':'riego'} de ${regNomZona(r.id_zona)} del ${fecha}${r.tiempo_horas!=null?' ('+rcNum(parseFloat(r.tiempo_horas))+' h)':''}?\n\nSe borra de la plataforma y, en la próxima carga a RP, también de la planilla.`))return;
+  const zsOp=zonasDeOp(r.id_zona);
+  const txtOp=zsOp.length>1?`\n\nRegistro por operación: se elimina en las ${zsOp.length} zonas de la operación (${zsOp.map(regNomZona).join(', ')}).`:'';
+  if(!confirm(`¿Eliminar el ${tipo==='fertirriego'?'fertirriego':'riego'} de ${regNomZona(r.id_zona)} del ${fecha}${r.tiempo_horas!=null?' ('+rcNum(parseFloat(r.tiempo_horas))+' h)':''}?\n\nSe borra de la plataforma y, en la próxima carga a RP, también de la planilla.${txtOp}`))return;
+  if(zsOp.length>1){
+    try{
+      const {data:filasOp,error:e1}=await db.from('sc_confirmacion_ejecucion').select('*').in('id_zona',zsOp).eq('tipo',r.tipo).eq('fecha_recomendada',r.fecha_recomendada);
+      if(e1)throw e1;
+      for(const f of (filasOp||[])){try{await db.from('sc_confirmacion_eliminada').insert({id_confirmacion:f.id,id_zona:f.id_zona,tipo:f.tipo,fila:f,eliminado_por:G.userEmail||G.userId||null});}catch(e){}}
+      const {error:e2}=await db.from('sc_confirmacion_ejecucion').delete().in('id',(filasOp||[]).map(f=>f.id));
+      if(e2)throw e2;
+      const target=tipo==='riego'?G.confirmR:G.confirmF;(filasOp||[]).forEach(f=>{delete target[f.id_zona+'|'+f.fecha_recomendada];});
+      await loadRender();
+      if(tipo==='riego'&&G._dia&&document.getElementById('drawer')?.classList.contains('open'))openDia(G._dia.f,G._dia.z);
+      const nuevoUid=Object.keys(REG).find(k=>document.getElementById(k+'_rl'));
+      if(nuevoUid){REG[nuevoUid]={...REG[nuevoUid],alcance:(REG[uid]||{}).alcance||'zona'};regAlcance(tipo,znId,nuevoUid,REG[nuevoUid].alcance);regVer(tipo,znId,nuevoUid);}
+    }catch(e){alert('No se pudo eliminar: '+(e.message||e));}
+    return;
+  }
   try{
     // copia de respaldo (quién y cuándo); si falla, igual se elimina
     try{await db.from('sc_confirmacion_eliminada').insert({id_confirmacion:r.id,id_zona:r.id_zona,tipo:r.tipo,fila:r,eliminado_por:G.userEmail||G.userId||null});}catch(e){}
@@ -3817,6 +3893,7 @@ function confirmBoxHtmlFerti(znId,fecha,e){
         <div><label class="confirm-fl">Operario (ejecuta)</label><input type="text" class="confirm-fi" id="${uid}_operario" value="${operario}" placeholder="Nombre" ${checked?'':'disabled'}></div>
         <div><label class="confirm-fl">Profesional (recomienda)</label><input type="text" class="confirm-fi" id="${uid}_profesional" value="${profesional}" placeholder="Nombre" ${checked?'':'disabled'}></div>
       </div>
+      ${opAvisoHtml(znId,'fertirriego')}
       <button class="confirm-save" id="${uid}_save" onclick="guardarConfirmacion('fertirriego','${znId}','${fecha}','${uid}')">Guardar confirmación</button>
       ${existente&&existente.id?`<button type="button" class="confirm-del" onclick="regEliminar('${existente.id}','fertirriego','${znId}','${uid}')"><i class="ti ti-trash"></i> Eliminar registro</button>`:''}
       <div class="confirm-msg" id="${uid}_msg"></div>
@@ -3850,12 +3927,30 @@ async function guardarConfirmacion(tipo,znId,fechaRecom,uid){
     row.ratio_inyeccion=getTxt('_ratio');
   }
   btn.disabled=true;btn.textContent='Guardando...';
-  const {data,error}=await db.from('sc_confirmacion_ejecucion').upsert(row,{onConflict:'id_zona,tipo,fecha_recomendada'}).select();
+  // (26-11) Registro por operacion: la misma fila en todas las zonas de la operacion.
+  // Fertirriego: dosis y volumenes = total de la operacion, repartidos segun la superficie de cada zona.
+  const zsOp=zonasDeOp(znId);
+  let rows=[row];
+  if(zsOp.length>1){
+    const ha=id=>parseFloat(((G.zonasAll||[]).find(z=>z.id_zona===id)||{}).superficie_ha)||0;
+    const haTot=zsOp.reduce((a,id)=>a+ha(id),0);
+    const REPARTO=['dosis_aplicar_kg','volumen_sol_madre_l','dosis_producto_estanque_kg','vol_sol_madre_inyectar_l'];
+    rows=zsOp.map(id=>{
+      const r={...row,id_zona:id,id_equipo:equipoDeZona(id)||row.id_equipo};
+      if(tipo==='fertirriego'){
+        const f=haTot>0?ha(id)/haTot:1/zsOp.length;
+        REPARTO.forEach(k=>{if(r[k]!=null)r[k]=Math.round(r[k]*f*100)/100;});
+      }
+      return r;
+    });
+  }
+  const {data,error}=await db.from('sc_confirmacion_ejecucion').upsert(rows,{onConflict:'id_zona,tipo,fecha_recomendada'}).select();
   msg.className='confirm-msg';msg.style.display='block';
   if(error){msg.className='confirm-msg err';msg.textContent='Error: '+error.message;btn.disabled=false;btn.textContent='Guardar confirmación';return;}
-  msg.className='confirm-msg ok';msg.textContent='✓ Confirmación guardada';btn.textContent='✓ Guardado';
+  msg.className='confirm-msg ok';msg.textContent=rows.length>1?`✓ Guardado en las ${rows.length} zonas de la operación`:'✓ Confirmación guardada';btn.textContent='✓ Guardado';
   const target=tipo==='riego'?G.confirmR:G.confirmF;
-  const saved=(data&&data[0])||row;
+  (data||rows).forEach(r=>{target[r.id_zona+'|'+r.fecha_recomendada]=r;});
+  const saved=((data||[]).find(r=>r.id_zona===znId))||rows.find(r=>r.id_zona===znId)||row;
   target[znId+'|'+fechaRecom]=saved;
   // muestra/actualiza "último registro guardado" al toque, sin tener que cerrar y reabrir el día
   const tsTxt='Último registro guardado el '+fmtTS(saved.actualizado_en||saved.creado_en||new Date().toISOString());
@@ -6686,7 +6781,7 @@ async function vgVerDia(id,btn){
       G.opFiltro='';if(sop)sop.value='';
       G.off=0;updW();
       if(otroEq){se.value=z.id_equipo;await onEquipo();}
-      else{G.zonas=filtrarPorOperacion(G.zonasAll);if(G.zonas.length)await loadRender();else rSinZonas(MSG_SIN_ZONAS_OP);}
+      else{G.zonas=aplicarModo(filtrarPorOperacion(G.zonasAll));if(G.zonas.length)await loadRender();else rSinZonas(MSG_SIN_ZONAS_OP);}
       if(typeof mobileUpdateWeekLabel==='function'&&isMobileView())mobileUpdateWeekLabel();
     }
     if(!tiene()){
