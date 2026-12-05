@@ -1660,6 +1660,25 @@ p{text-wrap:pretty}
   #mView-riego .m-cal-range-nav.m-mode-tabs{margin-bottom:10px}
 }
 @media(max-width:820px) and (prefers-reduced-motion:reduce){.m-mas-sheet,.m-mas-scrim,.mc-btn{transition:none}}
+
+/* === 04-12-2026: mapa del Inicio en celular mas despejado === */
+.vg-mini,.vg-info-btn{display:none}
+@media(max-width:820px){
+  #viewGeneralMobileMount .vg-stage{height:60vh;min-height:320px}
+  #viewGeneralMobileMount .vg-float:not(.vg-panel),#viewGeneralMobileMount .vg-info-btn{transition:opacity .2s ease-out}
+  #viewGeneralMobileMount .vg-moving .vg-float:not(.vg-panel),#viewGeneralMobileMount .vg-moving .vg-info-btn{opacity:0;pointer-events:none}
+  #viewGeneralMobileMount .vg-info-btn{display:grid;place-items:center;position:absolute;z-index:510;top:8px;right:8px;width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:var(--ink2);font-size:18px;box-shadow:0 2px 8px rgba(2,8,23,.3);cursor:pointer}
+  #viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-sum{top:8px;left:8px;right:auto;max-width:calc(100% - 58px);padding:6px 12px;border-radius:999px;box-shadow:0 2px 8px rgba(2,8,23,.3)}
+  #viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-sum h2{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-sum p,#viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-sum .vg-hint{display:none}
+  #viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-mini{display:inline;font-weight:600;color:var(--ink2)}
+  .vg-mini-al{display:inline-block;width:8px;height:8px;border-radius:50%;margin:0 4px 0 2px;vertical-align:1px}.vg-mini-al.c{background:var(--red)}.vg-mini-al.r{background:#2563EB}
+  #viewGeneralMobileMount .vg-stage.vg-exp .vg-sum{right:52px}
+  #viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-layers{left:8px;right:8px;bottom:8px;padding:3px;border-radius:12px;box-shadow:0 2px 8px rgba(2,8,23,.3)}
+  #viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-ley,#viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-ndvi,#viewGeneralMobileMount .vg-stage:not(.vg-exp) #vgAvisos{display:none}
+  #viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-seg{background:transparent;padding:0}
+  #viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-seg button{font-size:11px;padding:5px 9px}
+}
 </style>
 </head>
 <body><div class="app">
@@ -6620,6 +6639,10 @@ function vgMapaInit(){
   VG.gNdvi=L.layerGroup().addTo(VG.mapa);
   VG.gZonas=L.layerGroup().addTo(VG.mapa);
   VG.mapa.on('click',()=>vgCerrar());        // clic fuera de una zona cierra la ficha
+  // 04-12-2026 celular: al mover/zoom se esconden los paneles flotantes y vuelven al soltar
+  {let _t=null;const st=()=>document.getElementById('vgStage');
+   VG.mapa.on('movestart zoomstart',()=>{clearTimeout(_t);st()?.classList.add('vg-moving');});
+   VG.mapa.on('moveend zoomend',()=>{clearTimeout(_t);_t=setTimeout(()=>st()?.classList.remove('vg-moving'),900);});}
   VG.mapa.on('zoomend',()=>{                 // con muchas zonas juntas los nombres se tapan: fijos solo al acercarse
     const fijo=VG.mapa.getZoom()>=16;
     VG.gZonas.eachLayer(l=>{
@@ -6696,7 +6719,8 @@ function vgResumen(){
   if(!diario&&conDia)partes.push(crit?`<b class="vg-crit">${crit} en riego crítico</b>${rec?`, ${rec} con riego recomendado`:''}`:rec?`<b>${rec}</b> con riego recomendado`:'ninguna necesita riego hoy');
   if(m3)partes.push(`<b>${Math.round(m3).toLocaleString('es-CL')} m³</b> ${diario?'para hoy':'programados'}`);
   if(nd.length)partes.push(`NDVI medio <b>${(nd.reduce((a,b)=>a+b,0)/nd.length).toFixed(2).replace('.',',')}</b>`);
-  sum.innerHTML=`<h2>${mtEsc(pred)}</h2><p>${partes.join(' · ')}</p>
+  const _mini=(!diario&&conDia&&(crit||rec))?`<span class="vg-mini-al ${crit?'c':'r'}"></span>${crit?crit+' en crítico':rec+' por regar'}`:`${n} ${n===1?'zona':'zonas'}`;
+  sum.innerHTML=`<h2>${mtEsc(pred)}<span class="vg-mini"> · ${_mini}</span></h2><p>${partes.join(' · ')}</p>
     ${conDia?'':'<div class="vg-hint">Todavía no hay datos de hoy para estas zonas.</div>'}
     ${VG.sel?'':'<div class="vg-hint">Toca una zona para ver su día.</div>'}`;
 }
@@ -6803,6 +6827,7 @@ function vgMoverMovil(){
   const movil=isMobileView();
   const destino=movil?document.getElementById('viewGeneralMobileMount'):document.getElementById('view-general');
   if(destino&&stage.parentElement!==destino)destino.appendChild(stage);
+  if(!document.getElementById('vgInfoBtn')){const b=document.createElement('button');b.id='vgInfoBtn';b.className='vg-info-btn';b.type='button';b.setAttribute('aria-label','Ver resumen, leyenda e imagen NDVI');b.innerHTML='<i class="ti ti-info-circle"></i>';b.onclick=e=>{e.stopPropagation();const on=stage.classList.toggle('vg-exp');b.innerHTML=on?'<i class="ti ti-x"></i>':'<i class="ti ti-info-circle"></i>';};stage.appendChild(b);}
   // en celular la ficha es una hoja inferior: vive en body para quedar sobre todo
   if(panel){const pDest=movil?document.body:stage;if(panel.parentElement!==pDest)pDest.appendChild(panel);}
   setTimeout(()=>VG.mapa&&VG.mapa.invalidateSize(),120);
