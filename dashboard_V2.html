@@ -1679,6 +1679,25 @@ p{text-wrap:pretty}
   #viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-seg{background:transparent;padding:0}
   #viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-seg button{font-size:11px;padding:5px 9px}
 }
+
+/* === 05-12-2026: celular en horizontal (poca altura) === */
+@media(max-width:820px) and (orientation:landscape) and (max-height:500px){
+  .m-header{padding-top:4px;padding-bottom:4px}
+  .m-header-top{margin-bottom:4px}
+  .m-logo{font-size:15px}
+  .m-icon-btn,.m-avatar{width:34px;height:34px}
+  .m-page-title,.m-page-sub{display:none}
+  .m-main{padding-top:8px;padding-bottom:calc(50px + env(safe-area-inset-bottom))}
+  .m-bottom-nav,.m-bottom-nav.m-nav5,.m-bottom-nav.m-nav5.has-operations{height:calc(46px + env(safe-area-inset-bottom))}
+  .m-bottom-btn{min-height:40px;flex-direction:row;gap:6px;font-size:11px}
+  .m-bottom-btn i{font-size:17px}
+  #viewGeneralMobileMount .vg-stage{height:calc(100dvh - 120px);min-height:190px}
+  #viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-sum{max-width:55%}
+  #viewGeneralMobileMount .vg-stage:not(.vg-exp) .vg-layers{right:auto;max-width:calc(100% - 16px)}
+  #viewGeneralMobileMount .vg-stage.vg-exp .vg-sum{max-width:48%;right:auto}
+  #viewGeneralMobileMount .vg-stage.vg-exp .vg-layers{left:auto;right:8px;bottom:8px;width:48%}
+  .vg-panel{max-height:80dvh;bottom:calc(46px + env(safe-area-inset-bottom))}
+}
 </style>
 </head>
 <body><div class="app">
