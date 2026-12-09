@@ -1772,7 +1772,7 @@ p{text-wrap:pretty}
 </div>
 
 <header class="hdr">
-  <div class="logo">
+  <div class="logo" data-no-i18n>
     <span style="color:#1A5276">Crono</span><span style="color:#1E8449">Riego</span><span style="font-size:11px;font-weight:600;color:#94A3B8;margin-left:5px;letter-spacing:0">v2</span>
   </div>
   <div class="hdr-sep"></div>
@@ -2016,7 +2016,7 @@ p{text-wrap:pretty}
 <div id="mobileDashboard" class="mobile-dashboard">
   <header class="m-header">
     <div class="m-header-top">
-      <div class="m-logo"><span style="color:#1A5276">Crono</span><span style="color:#1E8449">Riego</span><small>móvil</small></div>
+      <div class="m-logo" data-no-i18n><span style="color:#1A5276">Crono</span><span style="color:#1E8449">Riego</span><small>móvil</small></div>
       <div class="m-header-actions">
         <button class="m-icon-btn" onclick="abrirDescarga()" aria-label="Descargar estación y registros"><i class="ti ti-download"></i></button>
         <button class="m-avatar-btn" onclick="toggleMobileUser(event)" aria-label="Menú de usuario"><span class="m-avatar" id="mUserInitial">—</span></button>
@@ -7564,6 +7564,87 @@ const I18N_EN={
 "hoy":"today",
 "Ver":"View",
 /* --- formularios y mensajes --- */
+"Sem":"Wk","Temp.":"Season",
+"Elige el estanque; el tipo de fuente (Pozo, Canal o Lluvia) se detecta automáticamente. El totalizador del pozo no puede disminuir respecto del registro anterior.":"Choose the reservoir; the source type (Well, Canal or Rain) is detected automatically. The well meter reading cannot go down from the previous record.",
+"Nivel estanque (m)":"Reservoir level (m)",
+"Nombre del pozo":"Well name",
+"Seleccionar estanque":"Select reservoir",
+"Estanque":"Reservoir",
+"estanque":"reservoir",
+"(anterior) · m³ por semana":"(previous) · m³ per week",
+"m³ por semana":"m³ per week",
+"Temporada":"Season",
+"Oferta planificada (base + lluvia)":"Planned supply (base + rain)",
+"base + lluvia":"base + rain",
+"Guardar temporada":"Save season",
+"Semanas registradas":"Recorded weeks",
+"Estadísticas de la temporada":"Season statistics",
+"de la demanda":"of demand",
+"Meta: 100 % de la demanda":"Target: 100 % of demand",
+"En la meta (95–105 %)":"On target (95–105 %)",
+"Sobre la meta":"Above target",
+"Enero":"January",
+"Febrero":"February",
+"Marzo":"March",
+"Abril":"April",
+"Mayo":"May",
+"Junio":"June",
+"Julio":"July",
+"Agosto":"August",
+"Septiembre":"September",
+"Octubre":"October",
+"Noviembre":"November",
+"Diciembre":"December",
+"Tiempo = el de la zona que más requiere dentro de la operación (todas riegan juntas). Diario: lámina neta del día y su tiempo de riego. Acumulado: lo que se acumula hasta el próximo riego.":"Time = that of the zone needing the most within the operation (they all irrigate together). Daily: the day's net depth and its irrigation time. Cumulative: what builds up until the next irrigation.",
+"Tiempo = el de la zona que más requiere dentro de la operación (todas riegan juntas).":"Time = that of the zone needing the most within the operation (they all irrigate together).",
+"Diario: lámina neta del día y su tiempo de riego.":"Daily: the day's net depth and its irrigation time.",
+"Acumulado: lo que se acumula hasta el próximo riego.":"Cumulative: what builds up until the next irrigation.",
+"Volumen = caudal":"Volume = flow",
+"Demanda neta total del predio por nutriente":"Total net farm demand per nutrient",
+"considera suspender o reducir riego":"consider suspending or reducing irrigation",
+"Lluvia importante":"Significant rain",
+"Necesita: agua que consume el cultivo de lunes a domingo (incluye pronóstico).":"Needs: water the crop uses Monday to Sunday (includes forecast).",
+"Regado: riegos registrados esta semana; ✓ cuando ya cubre lo que necesita.":"Irrigated: irrigations recorded this week; ✓ when it already covers what is needed.",
+"En el total, las zonas de una misma operación":"In the total, zones of the same operation",
+"Necesita":"Needs",
+"Regado":"Irrigated",
+"ninguna necesita riego hoy":"none need irrigation today",
+"de la que más necesita riego a la que menos.":"from the one that needs irrigation most to the least.",
+"Toca una zona para ver su día.":"Tap a zone to see its day.",
+"de hoy":"today",
+"Por operación: se muestra una fila por operación (su zona representante) y el riego o fertirriego que registres se guarda en todas las zonas de la operación":"By operation: one row per operation (its representative zone) is shown, and the irrigation or fertigation you record is saved to every zone of the operation",
+"Riego ejecutado":"Irrigation done",
+"Fertirriego ejecutado":"Fertigation done",
+"Tiempo (horas)":"Time (hours)",
+"Riegos confirmados":"Confirmed irrigations",
+"Zonas con riego":"Zones with irrigation",
+"Sin riego recomendado este día":"No irrigation recommended this day",
+"Lluvia pronosticada":"Forecast rain",
+"No hay cálculo de riego para este día.":"No irrigation calculation for this day.",
+"La estación no entregó datos para este día":"The station did not report data for this day",
+"Sin dato de estación":"No station data",
+"Riego aplicado":"Irrigation applied",
+"Repite la contraseña":"Repeat the password",
+"Opacidad de la imagen NDVI":"NDVI image opacity",
+"Filtrar por estado":"Filter by status",
+"de agua aprovechable":"available water",
+"Configurar equipo":"Configure system",
+"Sin tareas para hoy":"No tasks for today",
+"Sin tareas":"No tasks",
+"¡Todo confirmado!":"All confirmed!",
+"Todo listo":"All done",
+"Riegos y fertirriegos pendientes":"Pending irrigations and fertigations",
+"Pendientes":"Pending",
+"Total equipo":"System total",
+"Total predio":"Farm total",
+"producto estanque":"tank product",
+"Cargando estanque":"Loading reservoir",
+"Vol. semana":"Week vol.",
+"Nombre del operario":"Operator name",
+"Nombre del profesional":"Agronomist name",
+"Cuartel, especie o variedad":"Block, species or variety",
+"Alerta":"Alert",
+"Etapa":"Stage",
 "con riego recomendado":"with recommended irrigation","en riego recomendado":"in recommended irrigation","sin riego":"no irrigation",
 "Una ficha por hilera. Se va completando por etapas: plantacion, pua invernal, ojo vivo, conteos y ojo dormido. Lo registrado aqui llega a la pestana RV de la base de datos.":"One sheet per row, completed in stages: planting, winter graft, active bud, counts and dormant bud. What you record here goes to the RV tab of the database.",
 "No se pudo cargar la lista de nombres — se usa texto libre como respaldo.":"The name list could not be loaded — free text is used instead.",
@@ -7996,7 +8077,7 @@ const I18N_RE=[
   [/(\d+) en riego crítico/g,'$1 in critical irrigation'],[/(\d+) con riego recomendado/g,'$1 with recommended irrigation'],
   [/(\d+) zonas, /g,'$1 zones, '],[/(\d+) zona, /g,'$1 zone, '],[/ninguna necesita riego hoy/g,'none need irrigation today'],
   [/ · (\d+) en crítico/g,' · $1 critical'],[/(\d+) por regar/g,'$1 to irrigate'],[/ programados/g,' scheduled'],[/NDVI medio/g,'mean NDVI'],
-  [/(\d+) de (\d+)/g,'$1 of $2'],[/(\d),(\d+)/g,'$1\u00a7$2'],[/(\d)\.(\d{3})(?!\d)/g,'$1,$2'],[/\u00a7/g,'.'],[/ de 23 h/g,' of 23 h'],[/(\d+) operaciones/g,'$1 operations'],[/(\d+) operación/g,'$1 operation']
+  [/aplicado ([\d.,]+) kg de ([\d.,]+) kg de demanda/g,'applied $1 kg of $2 kg demand'],[/(\d+) de (\d+)/g,'$1 of $2'],[/(January|February|March|April|May|June|July|August|September|October|November|December) de (\d{4})/g,'$1 $2'],[/ % available water/g,'% available water'],[/(\d),(\d+)/g,'$1\u00a7$2'],[/(\d)\.(\d{3})(?!\d)/g,'$1,$2'],[/\u00a7/g,'.'],[/ de 23 h/g,' of 23 h'],[/(\d+) operaciones/g,'$1 operations'],[/(\d+) operación/g,'$1 operation']
 ];
 let I18N_ON=false,I18N_RX=null;const I18N_FALT=new Set();
 function i18nCompilar(){
@@ -8012,13 +8093,20 @@ function i18nTexto(t){
   return r;
 }
 const I18N_SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','CODE']);
+/* Cada nodo/atributo se traduce UNA vez: se recuerda lo que escribimos y no se vuelve a pasar
+   (evita el bucle 9.269 -> 9,269 -> 9.269 que congelaba la pagina). */
+const I18N_HECHO=new WeakMap(),I18N_HECHO_AT=new WeakMap();
+function i18nAttr(el,a){const v=el.getAttribute&&el.getAttribute(a);if(!v)return;
+  const m=I18N_HECHO_AT.get(el)||{};if(m[a]===v)return;
+  const nv=i18nTexto(v);m[a]=nv;I18N_HECHO_AT.set(el,m);if(nv!==v)el.setAttribute(a,nv);}
 function i18nNodo(n){
   if(n.nodeType===3){const p=n.parentNode;if(!p||I18N_SKIP.has(p.nodeName)||p.closest?.('[data-no-i18n]'))return;
-    const v=n.nodeValue,nv=i18nTexto(v);if(nv!==v)n.nodeValue=nv;return;}
+    const v=n.nodeValue;if(I18N_HECHO.get(n)===v)return;
+    const nv=i18nTexto(v);I18N_HECHO.set(n,nv);if(nv!==v)n.nodeValue=nv;return;}
   if(n.nodeType!==1||I18N_SKIP.has(n.nodeName))return;
-  for(const a of ['placeholder','title','aria-label']){const v=n.getAttribute&&n.getAttribute(a);if(v){const nv=i18nTexto(v);if(nv!==v)n.setAttribute(a,nv);}}
+  for(const a of ['placeholder','title','aria-label'])i18nAttr(n,a);
   const w=document.createTreeWalker(n,NodeFilter.SHOW_TEXT|NodeFilter.SHOW_ELEMENT);let x;
-  while((x=w.nextNode())){if(x.nodeType===3)i18nNodo(x);else for(const a of ['placeholder','title','aria-label']){const v=x.getAttribute(a);if(v){const nv=i18nTexto(v);if(nv!==v)x.setAttribute(a,nv);}}}
+  while((x=w.nextNode())){if(x.nodeType===3)i18nNodo(x);else for(const a of ['placeholder','title','aria-label'])i18nAttr(x,a);}
 }
 let I18N_OBS=null;
 function i18nActivar(){
