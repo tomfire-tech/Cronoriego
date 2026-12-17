@@ -2623,6 +2623,7 @@ async function init(){
     if(!G.rsId){window.location.replace('adminV2.html');return;}
   }
   try{i18nInit();}catch(e){console.warn('[idioma]',e);}
+  try{agenteInit();}catch(e){console.warn('[agente]',e);}
   if(!G.rsId){document.getElementById('ctbl').innerHTML='<tbody><tr><td colspan="8" class="loading" style="color:var(--amber)">Cuenta sin predios asignados.</td></tr></tbody>';return;}
   qProductosFerti().then(list=>{
     G.productosFerti=list;
@@ -8224,6 +8225,71 @@ function i18nInit(){                             // se llama cuando ya se conoce
   i18nPintarSwitch();
   let pref=null;try{pref=localStorage.getItem(I18N_KEY);}catch(e){}
   if(pref==='en')i18nActivar();
+}
+</script>
+<!-- ===== Asistente de riego (agente IA) · fase 1: texto · solo AGENTE_RS ===== -->
+<style>
+#agBtn{position:fixed;right:18px;bottom:18px;z-index:900;width:52px;height:52px;border-radius:50%;border:none;background:var(--green,#16A34A);color:#fff;font-size:24px;box-shadow:0 6px 18px rgba(0,0,0,.18);cursor:pointer;display:grid;place-items:center}
+#agBtn[hidden],#agPanel[hidden]{display:none}
+#agPanel{position:fixed;right:18px;bottom:80px;z-index:901;width:min(360px,calc(100vw - 24px));height:min(480px,calc(100vh - 120px));background:#fff;border-radius:16px;box-shadow:0 12px 40px rgba(0,0,0,.22);display:flex;flex-direction:column;overflow:hidden;font-size:13px}
+#agPanel .ag-h{padding:12px 14px;background:var(--green,#16A34A);color:#fff;display:flex;align-items:center;gap:8px;font-weight:700}
+#agPanel .ag-h button{margin-left:auto;background:none;border:none;color:#fff;font-size:18px;cursor:pointer}
+#agLog{flex:1;overflow-y:auto;padding:12px;display:flex;flex-direction:column;gap:8px;background:#F7F8F6}
+.ag-m{max-width:85%;padding:8px 11px;border-radius:12px;line-height:1.4;white-space:pre-wrap}
+.ag-u{align-self:flex-end;background:#DCFCE7;border-bottom-right-radius:4px}
+.ag-b{align-self:flex-start;background:#fff;border:1px solid #E5E7EB;border-bottom-left-radius:4px}
+.ag-acc{display:flex;gap:6px;margin-top:6px}
+.ag-acc button{border:none;border-radius:8px;padding:6px 12px;font-weight:600;cursor:pointer}
+.ag-ok{background:var(--green,#16A34A);color:#fff}.ag-no{background:#E5E7EB;color:#111}
+#agForm{display:flex;gap:6px;padding:10px;border-top:1px solid #E5E7EB;background:#fff}
+#agTxt{flex:1;border:1px solid #D1D5DB;border-radius:10px;padding:8px 10px;font:inherit}
+#agForm button{border:none;background:var(--green,#16A34A);color:#fff;border-radius:10px;padding:0 14px;cursor:pointer}
+@media (max-width:767px){#agBtn{bottom:84px;right:14px}#agPanel{bottom:146px;right:12px}}
+</style>
+<button id="agBtn" hidden title="Asistente de riego" aria-label="Asistente de riego" onclick="agenteToggle()"><i class="ti ti-message-chatbot"></i></button>
+<div id="agPanel" hidden>
+  <div class="ag-h"><i class="ti ti-message-chatbot"></i><span>Asistente de riego</span><button onclick="agenteToggle()" aria-label="Cerrar">×</button></div>
+  <div id="agLog"></div>
+  <form id="agForm" onsubmit="agenteEnviar(event)"><input id="agTxt" autocomplete="off" placeholder="Ej: Zona 3, hoy, 6 horas"><button type="submit" aria-label="Enviar"><i class="ti ti-send"></i></button></form>
+</div>
+<script>
+const AGENTE_RS=['RS-99'];   // 17-12-2026: piloto solo en la cuenta de pruebas
+function agenteInit(){
+  const b=document.getElementById('agBtn');if(!b)return;
+  b.hidden=!AGENTE_RS.includes(G.rsId);
+}
+function agenteToggle(){
+  const p=document.getElementById('agPanel');p.hidden=!p.hidden;
+  if(!p.hidden){if(!document.getElementById('agLog').children.length)
+    agenteMsg('b','Hola 👋 Cuéntame qué regaste y lo registro. Ej: «Zona PRUEBA 3, hoy, 6 horas» o «operación 4 ayer 2 h 30 min».');
+    document.getElementById('agTxt').focus();}
+}
+function agenteMsg(quien,texto,pendId){
+  const log=document.getElementById('agLog');const d=document.createElement('div');
+  d.className='ag-m '+(quien==='u'?'ag-u':'ag-b');d.textContent=texto;
+  if(pendId){const acc=document.createElement('div');acc.className='ag-acc';
+    acc.innerHTML='<button class="ag-ok">Confirmar</button><button class="ag-no">Cancelar</button>';
+    acc.children[0].onclick=()=>{acc.remove();agenteLlamar({accion:'confirmar',pendiente_id:pendId},'Confirmar');};
+    acc.children[1].onclick=()=>{acc.remove();agenteLlamar({accion:'cancelar',pendiente_id:pendId},'Cancelar');};
+    d.appendChild(acc);}
+  log.appendChild(d);log.scrollTop=log.scrollHeight;return d;
+}
+async function agenteLlamar(body,eco){
+  if(eco)agenteMsg('u',eco);
+  const esp=agenteMsg('b','…');
+  try{
+    const {data,error}=await db.functions.invoke('agente-riego',{body});
+    let r=data;
+    if(error){try{r=await error.context.json();}catch(e){r={respuesta:'No pude conectarme con el asistente.'};}}
+    esp.remove();
+    document.querySelectorAll('#agLog .ag-acc').forEach(x=>x.remove());
+    agenteMsg('b',r?.respuesta||r?.error||'Sin respuesta.',r?.pendiente_id);
+    if(r?.registrado){try{await onEquipo();}catch(e){}}
+  }catch(e){esp.remove();agenteMsg('b','Error: '+e.message);}
+}
+function agenteEnviar(ev){
+  ev.preventDefault();const i=document.getElementById('agTxt');const t=i.value.trim();if(!t)return;
+  i.value='';agenteLlamar({texto:t},t);
 }
 </script>
 </body>
