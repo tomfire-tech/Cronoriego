@@ -7254,6 +7254,7 @@ const I18N_EN={
 "Confirmaciones de riego y fertirriego":"Irrigation and fertigation confirmations",
 "Confirmar riego de las zonas marcadas":"Confirm irrigation for the selected zones",
 "Ninguna operación necesita riego hoy.":"No operation needs irrigation today.",
+"de lo recomendado":"of recommended","Cerrar detalle":"Close detail","Mide el caudal de cada gotero para calcular qué tan parejo riega el sistema (CUD y CUC). Esto se completa una sola vez por zona; después solo mides gotero por gotero.":"Measure the flow of each emitter to calculate how evenly the system irrigates (DU and CU). This is filled in only once per zone; after that you just measure emitter by emitter.","Nombre de quien mide":"Name of the person measuring","Peso o volumen por envase":"Weight or volume per container","Precio por envase":"Price per container","Sí":"Yes","Profundidad suelo":"Soil depth","Emisores por planta":"Emitters per plant","Suelo mojado":"Wetted soil","m³ de consumo del cultivo":"m³ of crop consumption","Consumo = agua que el cultivo usó en el período (ETc). Es distinto del «Riego recomendado» de la tarjeta, que además repone lo que se acumuló sin regar. La barra naranja indica más agua aplicada que el consumo.":"Consumption = water the crop used in the period (ETc). It differs from the card's «Recommended irrigation», which also replaces what built up without irrigating. The orange bar means more water applied than consumed.","campañas":"campaigns","Cerrar":"Close","Meta 100 %":"Target 100 %","Volumen = caudal de la operación × tiempo (en mm: lámina × superficie). Con \"Confirmar riego\" marcas de una vez todas las zonas de la operación, y puedes sumar otras zonas.":"Volume = operation flow × time (in mm: depth × area). With \"Confirm irrigation\" you mark all zones of the operation at once, and you can add other zones.","m³ de demanda":"m³ of demand","Fecha y hora":"Date and time","Ninguna zona con demanda de":"No zone with demand for","— aumenta la demanda hídrica":"— increases water demand",
 "Sin riego recomendado para este día.":"No irrigation recommended for this day.",
 "Demanda de macronutrientes por zona":"Macronutrient demand by zone",
 "Demanda de micronutrientes por zona":"Micronutrient demand by zone",
@@ -7564,6 +7565,88 @@ const I18N_EN={
 "hoy":"today",
 "Ver":"View",
 /* --- formularios y mensajes --- */
+"Alcance":"Scope",
+"Micronutrientes":"Micronutrients",
+"Meta 100 %":"Target 100 %",
+"excede en":"exceeds by",
+"faltan":"short by",
+"Excedente":"Surplus",
+"Holgado":"Comfortable",
+"Adecuado":"Adequate",
+"Ajustado":"Tight",
+"Déficit":"Deficit",
+"Deficit":"Deficit",
+"Detalle semanal":"Weekly detail",
+"Cargando balance":"Loading balance",
+"Cargando balance...":"Loading balance...",
+"el punto de marchitez: casi siempre significa que faltan riegos o lluvias por registrar.":"the wilting point: it almost always means irrigations or rain are missing from the records.",
+"hasta semana":"up to week",
+"Temp. media":"Mean temp.",
+"La plantación de":"The planting of","La plantación en formación de":"The young planting of","El cultivo de":"The crop of",
+"El suelo todavía tiene agua suficiente para":"The soil still has enough water for",
+"(agua aprovechable":"(available water",
+"). No hace falta regar.":"). No need to irrigate.",
+"Al suelo le queda menos del 45 % de su agua aprovechable (hoy":"The soil has less than 45 % of its available water left (today",
+"). Desde ahí":"). From there",
+"empieza a sufrir estrés hídrico":"starts to suffer water stress",
+". Conviene regar lo antes posible.":". Irrigate as soon as possible.",
+"ya consumió":"has already used",
+"desde el último riego o lluvia y llegó al umbral de riego de la zona (":"since the last irrigation or rain and reached the zone's irrigation threshold (",
+"). Toca regar, todavía sin urgencia.":"). Time to irrigate, not urgent yet.",
+"Agua aprovechable hoy:":"Available water today:",
+"Se recomienda reponer solo una parte de lo que consumió":"It is recommended to replace only part of the water used by",
+"El riego que necesita":"The irrigation needed by",
+"no alcanza a darse en el día con el caudal de la bomba; hay que repartirlo en más de un riego.":"cannot be applied in a single day with the pump flow; it must be split into more than one irrigation.",
+"Riego parcial":"Partial irrigation",
+"; en floración puede provocar caída de flores y mala cuaja":"; during bloom it can cause flower drop and poor fruit set",
+"; en cuaja puede provocar caída de frutos y menor calibre":"; during fruit set it can cause fruit drop and smaller size",
+"; en llenado de nuez reduce el llenado y el calibre":"; during nut filling it reduces filling and size",
+"; en crecimiento de fruto reduce el calibre":"; during fruit growth it reduces fruit size",
+"; cerca de cosecha afecta el calibre y la calidad":"; near harvest it affects size and quality",
+"; en postcosecha reduce las reservas para la próxima temporada":"; after harvest it reduces reserves for next season",
+"; puede comprometer el establecimiento de las plantas":"; it can compromise plant establishment",
+"; frena el crecimiento de brotes y hojas":"; it slows shoot and leaf growth",
+", aunque en esta etapa el consumo es bajo: revisa que la alerta corresponda":", although water use is low at this stage: check that the alert is right",
+". Al ser plantas jóvenes, con raíces más superficiales, se estresan antes":". As young plants with shallower roots, they get stressed sooner",
+"; al ser plantas jóvenes, con raíces más superficiales, se estresan antes":"; as young plants with shallower roots, they get stressed sooner",
+"Haz clic para ver los números del cálculo.":"Click to see the calculation numbers.",
+"Esta semana ninguna operación tiene alerta de riego:":"This week no operation has an irrigation alert:",
+"tiene agua suficiente en el suelo.":"has enough water in the soil.",
+"Volumen que tiene que entregar el equipo esta semana (semana":"Volume the system must deliver this week (week",
+") para reponer el agua que consumió":") to replace the water used by",
+"y que todavía no se ha repuesto. Se calcula por operación: tiempo de la zona que más necesita × caudal de la operación, en las":"that has not been replaced yet. Calculated per operation: time of the zone needing the most × operation flow, in the",
+"operaciones con alerta":"operations with an alert",
+"Es volumen bruto: incluye las pérdidas del sistema y lo acumulado de los días sin riego registrado, por eso sube si los riegos no se confirman.":"It is gross volume: it includes system losses and what built up on days with no recorded irrigation, so it rises if irrigations are not confirmed.",
+"Agua de riego registrada":"Irrigation water recorded",
+"(riegos confirmados en la plataforma o cargados en la planilla), comparada con":"(irrigations confirmed on the platform or loaded in the spreadsheet), compared with",
+"el riego recomendado de la semana":"the week's recommended irrigation",
+"0 m³ significa que no hay riegos registrados, no necesariamente que no se haya regado: confirma los riegos para que se cuenten.":"0 m³ means no irrigations are recorded, not necessarily that no irrigation was done: confirm irrigations so they are counted.",
+"Promedio histórico del período: riego":"Historical average for the period: irrigation",
+"Todavía no hay datos de volumen para este período.":"There is no volume data for this period yet.",
+"«Ver por capa» lo muestra por predio, estanque, equipo, operación o zona.":"«View by layer» shows it by farm, reservoir, system, operation or zone.",
+"en lo que va de la temporada":"so far this season",
+"esta semana":"this week",
+"No hay ETo para esta semana: falta el dato de la estación y del pronóstico.":"No ETo for this week: station and forecast data are missing.",
+"Suma de la evapotranspiración de referencia (ETo) de lunes a domingo de la semana":"Sum of reference evapotranspiration (ETo) from Monday to Sunday of week",
+"día(s) medidos por la estación y":"day(s) measured by the station and",
+"de pronóstico (promedio":"forecast (average",
+"Es lo que «pide» la atmósfera según el clima. Lo que consume":"It is what the atmosphere «demands» given the weather. What",
+"es ETo × Kc":"uses is ETo × Kc",
+": con un Kc promedio de":": with an average Kc of",
+"en la semana son ≈":"over the week that is ≈",
+"Lluvia de la semana:":"Week rain:",
+"Energía que gastaría la bomba de riego en la semana para entregar el riego de":"Energy the irrigation pump would use this week to deliver the irrigation for",
+", según la potencia (HP) de la bomba y las horas de riego.":", based on pump power (HP) and irrigation hours.",
+"Todavía no hay una estimación de energía para esta semana: el cálculo semanal del equipo no la entrega o falta la potencia (HP) de la bomba en los datos del equipo.":"No energy estimate for this week yet: the system's weekly calculation does not provide it or the pump power (HP) is missing from the system data.",
+"Hoy no hay riegos ni fertirriegos programados para este equipo.":"No irrigations or fertigations are scheduled today for this system.",
+"Riegos y fertirriegos programados para hoy en este equipo:":"Irrigations and fertigations scheduled today for this system:",
+"; confirmados:":"; confirmed:",
+"Confirmar es lo que registra la aplicación: el riego se suma a «Riego realizado» y el cálculo descuenta esa agua del suelo. Si no se confirma, el déficit sigue sumando y las alertas suben.":"Confirming is what records the application: the irrigation is added to «Irrigation done» and the calculation credits that water to the soil. If it is not confirmed, the deficit keeps adding up and alerts rise.",
+"las plantaciones de este equipo":"the plantings on this system",
+"Dinámica de estanque de acumulación (Reservorio de agua del predio)":"Storage reservoir balance (farm water reservoir)",
+"Dinámica de Estanque de acumulación (Reservorio de agua del predio)":"Storage reservoir balance (farm water reservoir)",
+"Reservorio de agua del predio":"Farm water reservoir",
+"kg · predio":"kg · farm",
 "Sem":"Wk","Temp.":"Season",
 "Elige el estanque; el tipo de fuente (Pozo, Canal o Lluvia) se detecta automáticamente. El totalizador del pozo no puede disminuir respecto del registro anterior.":"Choose the reservoir; the source type (Well, Canal or Rain) is detected automatically. The well meter reading cannot go down from the previous record.",
 "Nivel estanque (m)":"Reservoir level (m)",
@@ -8076,14 +8159,15 @@ const I18N_RE=[
   [/(\d{1,2}) de (January|February|March|April|May|June|July|August|September|October|November|December)( de (\d{4}))?/g,(m,d,mo,_,y)=>`${mo} ${d}${y?', '+y:''}`],
   [/(\d+) en riego crítico/g,'$1 in critical irrigation'],[/(\d+) con riego recomendado/g,'$1 with recommended irrigation'],
   [/(\d+) zonas, /g,'$1 zones, '],[/(\d+) zona, /g,'$1 zone, '],[/ninguna necesita riego hoy/g,'none need irrigation today'],
-  [/ · (\d+) en crítico/g,' · $1 critical'],[/(\d+) por regar/g,'$1 to irrigate'],[/ programados/g,' scheduled'],[/NDVI medio/g,'mean NDVI'],
-  [/aplicado ([\d.,]+) kg de ([\d.,]+) kg de demanda/g,'applied $1 kg of $2 kg demand'],[/(\d+) de (\d+)/g,'$1 of $2'],[/(January|February|March|April|May|June|July|August|September|October|November|December) de (\d{4})/g,'$1 $2'],[/ % available water/g,'% available water'],[/(\d),(\d+)/g,'$1\u00a7$2'],[/(\d)\.(\d{3})(?!\d)/g,'$1,$2'],[/\u00a7/g,'.'],[/ de 23 h/g,' of 23 h'],[/(\d+) operaciones/g,'$1 operations'],[/(\d+) operación/g,'$1 operation']
+  [/ · (\d+) en crítico/g,' · $1 critical'],[/Máximo ([\d.,]+) mm\/(día|day)/g,'Maximum $1 mm/day'],[/\bde ([\d.,]+) m³ of demand/g,'of $1 m³ demand'],[/(\d+) Años y (\d+) Meses/gi,'$1 years and $2 months'],[/(\d+) (Años|años)/g,'$1 years'],[/ y (\d+) más/g,' and $1 more'],[/\bde ([\d.,]+) m³ of crop consumption/g,'of $1 m³ of crop consumption'],[/(\d+) por regar/g,'$1 to irrigate'],[/ programados/g,' scheduled'],[/NDVI medio/g,'mean NDVI'],
+  [/aplicado ([\d.,]+) kg de ([\d.,]+) kg de demanda/g,'applied $1 kg of $2 kg demand'],[/m³ · semana (\d{4}-W\d+)/g,'m³ · week $1'],[/(\d+) de (\d+)/g,'$1 of $2'],[/(January|February|March|April|May|June|July|August|September|October|November|December) de (\d{4})/g,'$1 $2'],[/ % available water/g,'% available water'],[/(\d),(\d+)/g,'$1\u00a7$2'],[/(\d)\.(\d{3})(?!\d)/g,'$1,$2'],[/\u00a7/g,'.'],[/ de 23 h/g,' of 23 h'],[/(\d+) operaciones/g,'$1 operations'],[/(\d+) operación/g,'$1 operation']
 ];
 let I18N_ON=false,I18N_RX=null;const I18N_FALT=new Set();
 function i18nCompilar(){
   const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
   const k=Object.keys(I18N_EN).sort((a,b)=>b.length-a.length);
-  I18N_RX=new RegExp('(?<![\\p{L}])(?:'+k.map(esc).join('|')+')(?![\\p{L}])','gu');
+  const L=/^\p{L}/u,R=/\p{L}$/u;   // borde de palabra solo donde la clave empieza/termina en letra
+  I18N_RX=new RegExp(k.map(x=>(L.test(x)?'(?<!\\p{L})':'')+esc(x)+(R.test(x)?'(?!\\p{L})':'')).join('|'),'gu');
 }
 function i18nTexto(t){
   if(!t||!/[A-Za-zÁÉÍÓÚáéíóúñÑ]/.test(t))return t;
@@ -8093,6 +8177,8 @@ function i18nTexto(t){
   return r;
 }
 const I18N_SKIP=new Set(['SCRIPT','STYLE','TEXTAREA','INPUT','CODE']);
+/* nombres propios (predio/equipo) quedan tal cual: 'Mina del Agua' no es 'Mina del Water' */
+const I18N_NOMBRES='#sp option,#se option,.sel-wrap:has(#sp) .cd-val,.sel-wrap:has(#sp) .cd-item,.sel-wrap:has(#se) .cd-val,.sel-wrap:has(#se) .cd-item';
 /* Cada nodo/atributo se traduce UNA vez: se recuerda lo que escribimos y no se vuelve a pasar
    (evita el bucle 9.269 -> 9,269 -> 9.269 que congelaba la pagina). */
 const I18N_HECHO=new WeakMap(),I18N_HECHO_AT=new WeakMap();
@@ -8102,6 +8188,7 @@ function i18nAttr(el,a){const v=el.getAttribute&&el.getAttribute(a);if(!v)return
 function i18nNodo(n){
   if(n.nodeType===3){const p=n.parentNode;if(!p||I18N_SKIP.has(p.nodeName)||p.closest?.('[data-no-i18n]'))return;
     const v=n.nodeValue;if(I18N_HECHO.get(n)===v)return;
+    if(p.matches?.(I18N_NOMBRES)&&!/^(Todos|Sin equipos)$/.test(v.trim()))return;
     const nv=i18nTexto(v);I18N_HECHO.set(n,nv);if(nv!==v)n.nodeValue=nv;return;}
   if(n.nodeType!==1||I18N_SKIP.has(n.nodeName))return;
   for(const a of ['placeholder','title','aria-label'])i18nAttr(n,a);
