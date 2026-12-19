@@ -1793,6 +1793,10 @@ p{text-wrap:pretty}
       <span class="sel-lbl">Registrar por</span>
       <select id="smodo" onchange="onModoReg()"><option value="zona">Zona</option><option value="operacion">Operación</option></select>
     </div>
+    <div class="sel-wrap" id="ordenWrap" style="display:none" title="Orden de la lista de riego: por numero de operacion (1, 2, 3A, 3B...) o por numero de zona">
+      <span class="sel-lbl">Ordenar por</span>
+      <select id="sorden" onchange="onOrdenLista()"><option value="operacion">Operación</option><option value="zona">Zona</option></select>
+    </div>
     <button class="eq-op-btn" onclick="openEq()" title="Operario y profesional por defecto de este equipo"><i class="ti ti-user-cog"></i></button>
     <div class="week-nav">
       <button onclick="chW(-1)"><i class="ti ti-chevron-left"></i></button>
@@ -2716,11 +2720,38 @@ function poblarModoReg(){
   const wrap=document.getElementById('modoWrap'),sel=document.getElementById('smodo');if(!wrap||!sel)return;
   const ver=featOp()&&hayOpsMultiples();
   wrap.style.display=ver?'':'none';sel.value=G.modoReg==='operacion'?'operacion':'zona';
+  poblarOrdenLista();
+}
+// (19-12) Orden de la lista de riego: por operacion (por defecto en los RS con operaciones) o por zona.
+// Antes la lista salia en el orden de texto de id_zona (ZN-110 antes que ZN-79), asi que las
+// operaciones aparecian desordenadas (5, 8, 3A, 4, ...). Solo afecta a los RS con featOp().
+G.ordenLista=(()=>{try{return localStorage.getItem('cr_orden_lista')||'';}catch(e){return '';}})();
+function ordenActivo(){return G.ordenLista||'operacion';}
+function zonaNum(z){const m=String(z&&z.id_zona||'').match(/(\d+)/);return m?parseInt(m[1],10):0;}
+function ordenarZonas(zs){
+  if(!featOp())return zs||[];
+  const arr=(zs||[]).slice();
+  if(ordenActivo()==='operacion')arr.sort((a,b)=>opCmp(a.operacion,b.operacion)||zonaNum(a)-zonaNum(b));
+  else arr.sort((a,b)=>zonaNum(a)-zonaNum(b));
+  return arr;
+}
+function poblarOrdenLista(){
+  const wrap=document.getElementById('ordenWrap'),sel=document.getElementById('sorden');if(!wrap||!sel)return;
+  const ver=featOp()&&(G.zonasAll||[]).some(z=>z.operacion!=null&&z.operacion!=='');
+  wrap.style.display=ver?'':'none';sel.value=ordenActivo();
+}
+async function onOrdenLista(){
+  G.ordenLista=document.getElementById('sorden').value==='zona'?'zona':'operacion';
+  try{localStorage.setItem('cr_orden_lista',G.ordenLista);}catch(e){}
+  G.zonas=aplicarModo(filtrarPorOperacion(G.zonasAll));
+  if(G.zonas.length)await loadRender();
+  try{renderMobileRiego();}catch(e){}
 }
 function aplicarModo(zs){
-  if(!modoOp())return zs||[];
+  const base=ordenarZonas(zs);
+  if(!modoOp())return base;
   const grupos={},orden=[];
-  (zs||[]).forEach(z=>{const k=opDe(z.id_zona)||('_'+z.id_zona);if(!grupos[k]){grupos[k]=[];orden.push(k);}grupos[k].push(z);});
+  base.forEach(z=>{const k=opDe(z.id_zona)||('_'+z.id_zona);if(!grupos[k]){grupos[k]=[];orden.push(k);}grupos[k].push(z);});
   return orden.map(k=>grupos[k].find(z=>(G.opInfo[z.id_zona]||{}).rep)||grupos[k][0]);
 }
 function zonasVisiblesConOp(){return modoOp()?filtrarPorOperacion(G.zonasAll):G.zonas;}
