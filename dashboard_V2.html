@@ -1533,6 +1533,8 @@ html.modo-pres .maint-export-box{max-height:min(720px,calc(92dvh / var(--pres-z,
 .vg-panel::selection,.vg-float ::selection{background:#BBF7D0;color:var(--ink)}
 .vg-eti{font:600 11px/1 var(--font);color:#fff;text-shadow:0 1px 2px rgba(21,35,28,.95),0 0 6px rgba(21,35,28,.6);white-space:nowrap;background:none;border:none;box-shadow:none;padding:0}
 .vg-eti::before{display:none}
+.vg-encuadre-ctl a{display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--ink)}
+.vg-encuadre-ctl a:hover{color:var(--green)}
 @media(max-width:820px){
   #vgMap .leaflet-control-zoom{display:none}
   #viewGeneralMobileMount .vg-stage{min-height:0;height:62vh;border-radius:14px}
@@ -6660,7 +6662,7 @@ function vgLeyenda(){
 async function vgAbrir(){
   vgMoverMovil();                            // el bloque vive en escritorio o en celular segun el ancho
   const pr=mtCurrentPredio();
-  if(VG.mapa)setTimeout(()=>VG.mapa.invalidateSize(),60);
+  if(VG.mapa){setTimeout(()=>VG.mapa.invalidateSize(),60);vgEncuadrarPronto(false);}
   if(VG.prId===pr&&VG.zonas.length)return;
   VG.prId=pr;VG.sel=null;vgCerrar();
   if(!vgCapasVisibles().includes(VG.capa))VG.capa=vgCapasVisibles()[0];
@@ -6696,6 +6698,16 @@ function vgMapaInit(){
   if(VG.mapa){setTimeout(()=>VG.mapa.invalidateSize(),60);return;}
   VG.mapa=L.map('vgMap',{attributionControl:false,zoomControl:false}).setView([-33.4,-70.7],13);
   L.control.zoom({position:'bottomright'}).addTo(VG.mapa);
+  // (19-12) Boton para volver al encuadre del predio, al estilo del de Google Maps
+  const VgBtnEncuadre=L.Control.extend({options:{position:'bottomright'},
+    onAdd:function(){
+      const d=L.DomUtil.create('div','leaflet-bar vg-encuadre-ctl'),a=L.DomUtil.create('a','',d);
+      a.href='#';a.title='Volver al encuadre del predio';a.setAttribute('aria-label','Volver al encuadre del predio');
+      a.innerHTML='<i class="ti ti-focus-2"></i>';
+      L.DomEvent.disableClickPropagation(d);
+      L.DomEvent.on(a,'click',function(e){L.DomEvent.stop(e);vgEncuadrar(true);});
+      return d;}});
+  VG.mapa.addControl(new VgBtnEncuadre());
   L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(VG.mapa);
   VG.gNdvi=L.layerGroup().addTo(VG.mapa);
   VG.gZonas=L.layerGroup().addTo(VG.mapa);
@@ -6716,6 +6728,16 @@ function vgMapaInit(){
   setTimeout(()=>VG.mapa.invalidateSize(),120);
 }
 function vgRadio(z){const ha=rcVal(z.superficie_ha)||0.5;return Math.max(16,Math.sqrt(ha*10000/Math.PI));}
+// (19-12) Encuadre del predio. Si el mapa se crea o cambia de contenedor antes de tener tamano,
+// Leaflet no puede calcular el zoom con fitBounds y cae al minimo: se ve el mundo repetido.
+// Por eso se reintenta a los 150, 400 y 700 ms, igual que el mapa del detalle de zona.
+// Sin force solo reencuadra si el zoom quedo absurdo, para no mover al que esta navegando.
+function vgEncuadrar(force){
+  if(!VG.mapa||!VG.bbox)return;
+  try{VG.mapa.invalidateSize();}catch(e){}
+  try{if(force||VG.mapa.getZoom()<=5)VG.mapa.fitBounds(VG.bbox);}catch(e){}
+}
+function vgEncuadrarPronto(force){[150,400,700].forEach(t=>setTimeout(()=>vgEncuadrar(force),t));}
 function vgPintar(encuadrar){
   if(!VG.mapa)return;
   VG.gZonas.clearLayers();VG.gNdvi.clearLayers();VG.cap={};
@@ -6742,7 +6764,8 @@ function vgPintar(encuadrar){
     }
   });
   vgEstilo();
-  if(encuadrar&&pts.length)VG.mapa.fitBounds(L.latLngBounds(pts).pad(0.3));
+  VG.bbox=pts.length?L.latLngBounds(pts).pad(0.3):null;
+  if(encuadrar&&VG.bbox){vgEncuadrar(true);vgEncuadrarPronto(false);}
   vgOpacidad(document.getElementById('vgOpa')?.value||0);
   vgResumen();vgControles();
 }
@@ -6892,6 +6915,7 @@ function vgMoverMovil(){
   // en celular la ficha es una hoja inferior: vive en body para quedar sobre todo
   if(panel){const pDest=movil?document.body:stage;if(panel.parentElement!==pDest)pDest.appendChild(panel);}
   setTimeout(()=>VG.mapa&&VG.mapa.invalidateSize(),120);
+  vgEncuadrarPronto(false);
 }
 
 // ===== CELULAR (18-11-2026): Inicio = mapa + riego de hoy, Carga de riego y Zonas =====
