@@ -1264,6 +1264,55 @@ html.modo-pres body{zoom:var(--pres-z,1);}
 html.modo-pres .app{height:calc(100vh / var(--pres-z,1))!important;}
 html.modo-pres .al-panel{height:calc(100dvh / var(--pres-z,1))!important;}
 html.modo-pres .maint-export-box{max-height:min(720px,calc(92dvh / var(--pres-z,1)))!important;}
+/* ===== Plan nutricional (piloto RS-99) ===== */
+#view-plannut .est-wrap{display:flex;flex-direction:column;gap:14px;}
+#view-plannut .pn-kpi{grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;}
+#view-plannut .kpi-val{font-size:22px;}
+#view-plannut .est-card{padding:18px 20px;}
+#view-plannut .est-grid{grid-template-columns:1fr 360px;}
+.pn-pills{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0 10px;}
+.pn-pill{height:30px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--white);font:inherit;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer;}
+.pn-pill.on{background:#F0FDF4;border-color:#86EFAC;color:#15803D;}
+.pn-aviso{display:flex;gap:6px;align-items:flex-start;background:#FFFBEB;border:1px solid #FDE68A;color:#92400E;border-radius:8px;padding:8px 10px;font-size:12px;margin-bottom:8px;}
+.pn-mut{color:var(--muted);font-size:11px;}
+.pn-dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:6px;}
+.pn-bar{margin-bottom:14px;}
+.pn-bar-h,.pn-bar-f{display:flex;justify-content:space-between;align-items:center;font-size:13px;gap:8px;}
+.pn-bar-h span:first-child{font-weight:700;}
+.pn-bar-f{font-size:11px;margin-top:3px;}
+.pn-track{position:relative;height:10px;background:var(--line2);border-radius:999px;margin-top:5px;}
+.pn-fill{height:100%;border-radius:999px;transition:width .2s;}
+.pn-meta{position:absolute;left:66.67%;top:-4px;bottom:-4px;width:2px;background:var(--ink);}
+.pn-head{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap;margin-bottom:12px;}
+.pn-btn{height:34px;padding:0 14px;border:none;border-radius:8px;background:var(--green);color:#fff;font:inherit;font-size:12px;font-weight:700;cursor:pointer;}
+.pn-btn.pn-azul{background:var(--blue);}
+.pn-btn:disabled{opacity:.45;cursor:default;}
+.pn-btn2{height:34px;padding:0 12px;border:1px solid var(--line);border-radius:8px;background:var(--white);font:inherit;font-size:12px;font-weight:600;color:var(--ink2);cursor:pointer;}
+.pn-quitar{height:30px;padding:0 10px;border:1px solid #FECACA;border-radius:8px;background:#fff;color:#B91C1C;font:inherit;font-size:12px;font-weight:600;cursor:pointer;}
+.pn-tbl td{vertical-align:top;}
+.pn-pn{font-weight:700;font-size:12px;color:var(--ink);}
+.pn-sel{max-width:190px;height:32px;font-size:12px;}
+.pn-dosis{display:flex;align-items:center;gap:4px;}
+.pn-dosis button{width:28px;height:30px;border:1px solid var(--line);border-radius:6px;background:var(--white);font:inherit;font-weight:700;cursor:pointer;}
+.pn-dosis input{width:68px;height:30px;border:1px solid var(--line);border-radius:6px;text-align:center;font:inherit;font-size:12px;}
+.pn-chip{display:inline-block;background:var(--line2);border-radius:6px;padding:2px 6px;font-size:11px;font-weight:600;margin:0 4px 4px 0;}
+.pn-total{text-align:right;margin-top:10px;font-size:13px;}
+.pn-vacio{padding:18px;text-align:center;color:var(--muted);font-size:12px;border:1px dashed var(--line);border-radius:8px;}
+.pn-al{border-radius:8px;padding:10px 12px;font-size:12px;margin-top:8px;border:1px solid;}
+.pn-al b{display:block;margin-bottom:2px;}
+.pn-al2{background:#FEF2F2;border-color:#FECACA;color:#991B1B;}
+.pn-al1{background:#FFFBEB;border-color:#FDE68A;color:#92400E;}
+.pn-al0{background:#F8FAFC;border-color:var(--line);color:var(--ink2);}
+.pn-al3{background:#F0FDF4;border-color:#BBF7D0;color:#166534;}
+.pn-buscar{width:100%;height:34px;border:1px solid var(--line);border-radius:8px;padding:0 10px;font:inherit;font-size:12px;box-sizing:border-box;}
+.pn-sub{font-size:11px;font-weight:700;color:var(--muted);margin-top:8px;}
+.pn-lista{max-height:620px;overflow:auto;display:flex;flex-direction:column;gap:8px;margin-top:6px;}
+.pn-prod{border:1px solid var(--line);border-radius:8px;padding:10px;}
+.pn-prod-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;}
+.pn-prod-h .pn-btn{height:28px;padding:0 10px;flex-shrink:0;}
+.pn-chips{margin-top:6px;}
+.pn-prod-f{display:flex;justify-content:space-between;gap:6px;font-size:11px;}
+@media(max-width:1024px){#view-plannut .est-grid{grid-template-columns:1fr;}#view-plannut .pn-kpi{grid-template-columns:repeat(2,1fr);}}
 </style>
 <style id="v2-elementos-con-estilo-v1">
 /* Estilos de la V1 (lineas finales de su hoja de estilos) */
@@ -1830,6 +1879,7 @@ p{text-wrap:pretty}
   <div class="tab" id="tab-estanque" onclick="switchTab('estanque')"><i class="ti ti-droplet"></i>Dinámica de Estanque</div>
   <div class="tab" id="tab-equipos" onclick="switchTab('equipos')"><i class="ti ti-settings-2"></i>Equipos de riego</div>
   <div class="tab" id="tab-balance" onclick="switchTab('balance')"><i class="ti ti-chart-donut-3"></i>Balance Nutricional</div>
+  <div class="tab" id="tab-plannut" onclick="switchTab('plannut')" style="display:none"><i class="ti ti-flask"></i>Plan nutricional</div>
   <div class="tab" id="tab-general" onclick="switchTab('general')"><i class="ti ti-map-2"></i>Vista general</div>
   <div class="tab" id="tab-mantenimiento" onclick="switchTab('mantenimiento')"><i class="ti ti-tool"></i>Mantenimiento y Aforos</div>
   <div class="tab" id="tab-vivero" onclick="switchTab('vivero')" style="display:none"><i class="ti ti-seeding"></i>Vivero</div>
@@ -1975,6 +2025,7 @@ p{text-wrap:pretty}
   </div>
 </div>
 
+<div id="view-plannut" class="view" style="display:none"><div class="est-wrap" id="pnRoot"></div></div>
 <div id="view-mantenimiento" class="view" style="display:none">
   <div class="maint-shell">
     <div class="maint-hero">
@@ -2643,6 +2694,7 @@ async function init(){
     if(!MODULOS.includes('mantenimiento'))MODULOS.push('mantenimiento');
   }catch(e){}
   const tOp=document.getElementById('tab-operacion');if(tOp)tOp.style.display=featOp()?'':'none';
+  const tPn=document.getElementById('tab-plannut');if(tPn)tPn.style.display=pnHabilitado()?'':'none';   // piloto plan nutricional
   const tVv=document.getElementById('tab-vivero');if(tVv)tVv.style.display=tieneModulo('vivero')?'':'none';
   const nVv=document.getElementById('mNav-vivero');if(nVv)nVv.hidden=!tieneModulo('vivero');
   const ps=await qP(G.rsId);
@@ -2660,6 +2712,7 @@ async function onPredio(){
   G.pozos=await qPozosNombres(prId);
   if(es.length)await onEquipo();
   if(TAB==='general'||(typeof MOBILE!=='undefined'&&MOBILE.module==='general'))vgAbrir();   // el mapa sigue al predio elegido
+  if(TAB==='plannut')pnAbrir();
 }
 async function onEquipo(){
   const eqId=document.getElementById('se').value;
@@ -4093,6 +4146,7 @@ function marcarTabsPlan(){
 function aplicarBloqueo(tab){
   ['riego','estanque','balance','mantenimiento','operacion','general'].forEach(m=>document.getElementById('view-'+m)?.classList.remove('blurred'));
   const lock=document.getElementById('planLock');
+  if(tab==='plannut'){lock.classList.remove('show');return;}   // piloto: sin bloqueo por plan
   const mod=(tab==='operacion'||tab==='equipos'||tab==='general')?'riego':tab;   // operaciones y vista general van con el módulo de riego
   if(!tieneModulo(mod)){
     document.getElementById('view-'+tab)?.classList.add('blurred');
@@ -4113,13 +4167,14 @@ function cambiarPlan(){
 
 function switchTab(t){
   if(t===TAB)return;TAB=t;
-  const TABS=['operacion','riego','estanque','equipos','balance','mantenimiento','vivero','general'];
+  const TABS=['operacion','riego','estanque','equipos','balance','plannut','mantenimiento','vivero','general'];
   TABS.forEach(x=>document.getElementById('tab-'+x).classList.toggle('active',x===t));
   document.getElementById('view-operacion').style.display=t==='operacion'?'flex':'none';
   document.getElementById('view-riego').style.display=t==='riego'?'flex':'none';
   document.getElementById('view-estanque').style.display=t==='estanque'?'flex':'none';
   document.getElementById('view-equipos').style.display=t==='equipos'?'flex':'none';
   document.getElementById('view-balance').style.display=t==='balance'?'flex':'none';
+  document.getElementById('view-plannut').style.display=t==='plannut'?'flex':'none';
   document.getElementById('view-mantenimiento').style.display=t==='mantenimiento'?'flex':'none';
   document.getElementById('view-vivero').style.display=t==='vivero'?'flex':'none';
   document.getElementById('view-general').style.display=t==='general'?'flex':'none';
@@ -4127,6 +4182,7 @@ function switchTab(t){
   if(t==='estanque'){loadRenderEstanque();loadDatosEstanque();}
   if(t==='equipos')loadDatosEquipos();
   if(t==='balance')loadRenderBalance();
+  if(t==='plannut')pnAbrir();
   if(t==='mantenimiento')openMaintenanceModule();
   if(t==='vivero')vvAbrir();
   if(t==='general')vgAbrir();else vgCerrar();
@@ -8346,6 +8402,251 @@ function agenteEnviar(ev){
   ev.preventDefault();const i=document.getElementById('agTxt');const t=i.value.trim();if(!t)return;
   i.value='';agenteLlamar({texto:t},t);
 }
+</script>
+<script>
+// ===== Plan nutricional (20-12-2026) — piloto solo en la cuenta de pruebas =====
+// El cliente arma un plan con productos de PROVEEDORES y ve al instante cuánto cubre
+// de la demanda del balance de suelo (sc_balance_nutricional) y cuánto cuesta.
+// Catálogo: copia de PROVEEDORES.xlsx (productos con análisis). Alternativas: localStorage del navegador.
+const PLAN_NUT_RS=['RS-99'];
+function pnHabilitado(){return PLAN_NUT_RS.includes(G.rsId);}
+const PN_CAT={"prods":[{"id":"PRD-001","n":"IPE 20-13-20 +TE (Van Iperen)","m":"Van Iperen","v":"fertirriego","u":"Kg","d":1.0,"e":"Saco","pe":25.0,"g":"B_FOSFATO_SULFATO","cm":125.0,"dmin":null,"dmax":null,"pais":"Canadá","a":{"n":20.0,"p2o5":13.0,"k2o":20.0},"o":[{"p":"Horti","s":"Horti BC (Referencial)","$":77.7,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-002","n":"15-5-35+2MgO+TE (Van Iperen)","m":"Van Iperen","v":"fertirriego","u":"Kg","d":1.0,"e":"Saco","pe":25.0,"g":"B_FOSFATO_SULFATO","cm":125.0,"dmin":null,"dmax":null,"pais":"Canadá","a":{"n":15.0,"p2o5":5.0,"k2o":35.0,"mg":1.2},"o":[{"p":"Horti","s":"Horti BC (Referencial)","$":76.88,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-003","n":"3-11-38 (Van Iperen)","m":"Van Iperen","v":"fertirriego","u":"Kg","d":1.0,"e":"Saco","pe":25.0,"g":"B_FOSFATO_SULFATO","cm":125.0,"dmin":null,"dmax":null,"pais":"Canadá","a":{"n":3.0,"p2o5":11.0,"k2o":38.0},"o":[{"p":"Horti","s":"Horti BC (Referencial)","$":76.88,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-004","n":"Complex-BAC Convencional (Fumex)","m":"Fumex","v":"fertirriego","u":"L","d":1.0,"e":"Bidon","pe":10.0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":30.0,"dmax":100.0,"pais":"Chile","a":{"n":1.16,"p2o5":0.42,"k2o":2.78,"mg":0.0301,"ca":0.1501,"s":0.18,"zn":0.0469,"mn":0.0006,"fe":0.0149,"cu":3e-05,"b":0.0008},"o":[{"p":"Fumex","s":"Fumex Santiago (Providencia)","$":47960.0,"c":"CLP","st":"DISPONIBLE"}]},{"id":"PRD-005","n":"Complex Orgánico (Fumex)","m":"Fumex","v":"fertirriego","u":"L","d":1.0,"e":"Bidon","pe":10.0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":15.0,"dmax":60.0,"pais":"Chile","a":{"n":1.16,"p2o5":0.42,"k2o":2.78,"mg":0.0301,"ca":0.1501,"s":0.18,"zn":0.0469,"mn":0.0006,"fe":0.0149,"cu":3e-05,"b":0.0008},"o":[{"p":"Fumex","s":"Fumex Santiago (Providencia)","$":47960.0,"c":"CLP","st":"DISPONIBLE"}]},{"id":"PRD-006","n":"Complex Biodinámico (Fumex)","m":"Fumex","v":"fertirriego","u":"L","d":1.0,"e":"Bidon","pe":10.0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":20.0,"dmax":80.0,"pais":"Chile","a":{"n":1.16,"p2o5":0.42,"k2o":2.78,"mg":0.0301,"ca":0.1501,"s":0.18,"zn":0.0469,"mn":0.0006,"fe":0.0149,"cu":3e-05,"b":0.0008},"o":[{"p":"Fumex","s":"Fumex Santiago (Providencia)","$":48560.0,"c":"CLP","st":"DISPONIBLE"}]},{"id":"PRD-007","n":"Complex-BAC Praderas (Fumex)","m":"Fumex","v":"fertirriego","u":"L","d":1.0,"e":"Bidon","pe":10.0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":5.0,"dmax":10.0,"pais":"Chile","a":{"n":1.16,"p2o5":0.42,"k2o":2.78,"mg":0.0301,"ca":0.1501,"s":0.18,"zn":0.0469,"mn":0.0006,"fe":0.0149,"cu":3e-05,"b":0.0008},"o":[{"p":"Fumex","s":"Fumex Santiago (Providencia)","$":50360.0,"c":"CLP","st":"DISPONIBLE"}]},{"id":"PRD-010","n":"Kit-Sam Pro-Sam + Pro-Cell (Fumex)","m":"Fumex","v":"foliar","u":"L","d":1.0,"e":"Bidon","pe":10.0,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":5.0,"dmax":5.0,"pais":"Chile","a":{"ca":2.86,"zn":1.0,"fe":1.0,"cu":1.0,"b":0.25},"o":[{"p":"Fumex","s":"Fumex Santiago (Providencia)","$":79200.0,"c":"CLP","st":"DISPONIBLE"}]},{"id":"PRD-011","n":"Cito Size (Fumex)","m":"Fumex","v":"foliar","u":"L","d":1.0,"e":"Bidon","pe":10.0,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":1.5,"dmax":3.0,"pais":"Chile","a":{"n":0.11,"ca":7.15,"b":0.32},"o":[{"p":"Fumex","s":"Fumex Santiago (Providencia)","$":78100.0,"c":"CLP","st":"DISPONIBLE"}]},{"id":"PRD-012","n":"Per Size (Fumex)","m":"Fumex","v":"foliar","u":"L","d":1.0,"e":"Bidon","pe":10.0,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":1.5,"dmax":3.0,"pais":"Chile","a":{"n":0.055,"ca":3.0,"b":0.16},"o":[{"p":"Fumex","s":"Fumex Santiago (Providencia)","$":85910.0,"c":"CLP","st":"DISPONIBLE"}]},{"id":"PRD-015","n":"Potassium Nitrate 13.7-0-46 Ultrasol-Plus (SQM)","m":"SQM","v":"fertirriego","u":"Kg","d":1.0,"e":"Saco","pe":25.0,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"n":13.7,"k2o":46.0},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":60.44,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-016","n":"Phosphoric Acid Food Grade 75% (TerraLink)","m":"TerraLink","v":"fertirriego","u":"Kg","d":1.57,"e":"Bidon","pe":33.0,"g":"D_ACIDO","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"p2o5":54.32},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":77.4,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-017","n":"Dolopril Granule Regular 20% Ca 11% Mg Tote 2000 lb (Dolopril)","m":"Dolopril","v":"enmienda","u":"Kg","d":1.0,"e":"Maxisaco","pe":907.18,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"mg":11.0,"ca":20.0},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":734.0,"c":"CAD","st":"DISPONIBLE"},{"p":"Black Creek Farm & Feed","s":"Black Creek Farm & Feed (Branch 1000)","$":829.0,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-018","n":"Dolopril Granule Regular 20% Ca 11% Mg Saco 50 lb (Dolopril)","m":"Dolopril","v":"enmienda","u":"Kg","d":1.0,"e":"Saco","pe":22.68,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"mg":11.0,"ca":20.0},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":20.52,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-019","n":"N-Plus 10-2-0 + 2.8% Ca Ecocert (TerraLink)","m":"TerraLink","v":"suelo","u":"Kg","d":1.0,"e":"Saco","pe":20.0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"n":10.0,"p2o5":2.0,"ca":2.8},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":70.25,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-020","n":"Feather Meal 11-0-0 Organic Ecocert (TerraLink)","m":"TerraLink","v":"suelo","u":"Kg","d":1.0,"e":"Saco","pe":20.0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"n":11.0},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":59.33,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-021","n":"SOP Fines 0-0-53 + 18% S Sulfate of Potash Ecocert (TerraLink)","m":"TerraLink","v":"fertirriego","u":"Kg","d":1.0,"e":"Saco","pe":25.0,"g":"B_FOSFATO_SULFATO","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"k2o":53.0,"s":18.0},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":54.72,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-022","n":"Trio Sulphate of Potash Magnesia 0-0-22 + 10.8% Mg + 22% S OMRI (Trio)","m":"Trio","v":"suelo","u":"Kg","d":1.0,"e":"Saco","pe":25.0,"g":"B_FOSFATO_SULFATO","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"k2o":22.0,"mg":10.8,"s":22.0},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":52.6,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-025","n":"RootPro 0-0-2 Ecocert (TerraLink)","m":"TerraLink","v":"fertirriego","u":"L","d":1.08,"e":"Balde","pe":20.0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"k2o":2.0},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":76.57,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-026","n":"Agro-K Zinc DL 10% (Agro-K)","m":"Agro-K","v":"foliar","u":"L","d":1.0,"e":"Bidon","pe":10.0,"g":"E_QUELATO_MICRO","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"zn":10.0},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":84.28,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-027","n":"Agro-K Magnesium DL 3% Mg (Agro-K)","m":"Agro-K","v":"foliar","u":"L","d":1.17,"e":"Bidon","pe":10.0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"mg":3.0},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":79.83,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-028","n":"Agro-K Vigor Cal 5% Ca 0.2% Mg (Agro-K)","m":"Agro-K","v":"foliar","u":"L","d":1.2,"e":"Bidon","pe":10.0,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"mg":0.2,"ca":5.0},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":63.4,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-029","n":"Agro-K Agro Cal 12% Ca 0.45% Mg (Agro-K)","m":"Agro-K","v":"foliar","u":"L","d":1.32,"e":"Bidon","pe":10.0,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":null,"dmax":null,"pais":"Canadá","a":{"mg":0.45,"ca":12.0},"o":[{"p":"TerraLink","s":"TerraLink Abbotsford BC","$":73.75,"c":"CAD","st":"DISPONIBLE"}]},{"id":"PRD-031","n":"Cal Agrícola Soprocal (SOPROCAL)","m":"SOPROCAL","v":"enmienda","u":"Kg","d":1.0,"e":"Saco","pe":25.0,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":null,"dmax":null,"pais":"Chile","a":{"mg":0.78,"ca":36.44,"s":0.33},"o":[{"p":"SOPROCAL","s":"SOPROCAL Planta Melipilla","$":null,"c":"CLP","st":"A_PEDIDO"},{"p":"Copeval","s":"Copeval Melipilla","$":5170.0,"c":"CLP","st":"DISPONIBLE"},{"p":"Copeval","s":"Copeval Buin","$":5170.0,"c":"CLP","st":"DISPONIBLE"}]},{"id":"PRD-032","n":"Organic Force (SOPROCAL)","m":"SOPROCAL","v":"foliar","u":"Kg","d":0.8,"e":"Saco","pe":15.0,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":10.5,"dmax":60.0,"pais":"Chile","a":{"ca":41.47},"o":[{"p":"SOPROCAL","s":"SOPROCAL Planta Melipilla","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-033","n":"Sustrato Hoja de Té y Chip Quillay (Bonum Terrae)","m":"Bonum Terrae","v":"enmienda","u":"Kg","d":0.58,"e":"","pe":0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":null,"dmax":null,"pais":"Chile","a":{"n":1.24},"o":[{"p":"Bonum Terrae","s":"Bonum Terrae Casablanca","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-036","n":"Carbon 60 Soil Amendment (ViviGro)","m":"ViviGro","v":"enmienda","u":"Kg","d":0.832,"e":"Saco","pe":25.0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":123.55,"dmax":247.11,"pais":"Canadá","a":{"mg":2.26,"ca":1.45,"s":0.07},"o":[{"p":"ViviGro","s":"ViviGro Saskatoon SK","$":null,"c":"CAD","st":"A_PEDIDO"}]},{"id":"PRD-037","n":"Thrive Organic Seaweed Fertilizer 0-0-2 (Sea to Land Kelp)","m":"Sea to Land Kelp","v":"fertirriego","u":"L","d":1.0,"e":"","pe":0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":2.47,"dmax":7.41,"pais":"Canadá","a":{"k2o":2.0},"o":[{"p":"Sea to Land Kelp","s":"Sea to Land Kelp Co. BC","$":null,"c":"CAD","st":"A_PEDIDO"}]},{"id":"PRD-039","n":"Kamasol Humic 30% Ácidos Húmicos (COMPO EXPERT)","m":"COMPO EXPERT","v":"fertirriego","u":"Kg","d":1.0,"e":"Saco","pe":20.0,"g":"B_FOSFATO_SULFATO","cm":null,"dmin":null,"dmax":null,"pais":"Chile","a":{"k2o":4.0},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":130130.0,"c":"CLP","st":"DISPONIBLE"},{"p":"Copeval","s":"Copeval Buin","$":130130.0,"c":"CLP","st":"DISPONIBLE"},{"p":"COMPO EXPERT Chile","s":"COMPO EXPERT Chile Santiago","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-040","n":"Humic Total 80% Ácidos Húmicos + 5% Fúlvicos (Bioamerica)","m":"Bioamerica","v":"fertirriego","u":"Kg","d":1.0,"e":"Saco","pe":10.0,"g":"B_FOSFATO_SULFATO","cm":50.0,"dmin":10.0,"dmax":30.0,"pais":"Chile","a":{"k2o":12.0},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":82420.0,"c":"CLP","st":"DISPONIBLE"},{"p":"Copeval","s":"Copeval Buin","$":82420.0,"c":"CLP","st":"DISPONIBLE"}]},{"id":"PRD-041","n":"NutriCalcio Plus 17% CaO (Adama)","m":"Adama","v":"foliar","u":"L","d":1.41,"e":"Bidon","pe":15.0,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":2.0,"dmax":3.0,"pais":"Chile","a":{"ca":12.15},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":54220.0,"c":"CLP","st":"DISPONIBLE"},{"p":"Copeval","s":"Copeval Buin","$":54220.0,"c":"CLP","st":"DISPONIBLE"}]},{"id":"PRD-042","n":"Defender Zinc 10% Zn Bidón 5 L (Bioamerica)","m":"Bioamerica","v":"foliar","u":"L","d":1.32,"e":"Bidon","pe":5.0,"g":"E_QUELATO_MICRO","cm":null,"dmin":0.5,"dmax":2.0,"pais":"Chile","a":{"zn":10.0},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":41930.0,"c":"CLP","st":"DISPONIBLE"},{"p":"Copeval","s":"Copeval Buin","$":41930.0,"c":"CLP","st":"DISPONIBLE"}]},{"id":"PRD-043","n":"Defender Zinc 10% Zn Bidón 20 L (Bioamerica)","m":"Bioamerica","v":"foliar","u":"L","d":1.32,"e":"Bidon","pe":20.0,"g":"E_QUELATO_MICRO","cm":null,"dmin":0.5,"dmax":2.0,"pais":"Chile","a":{"zn":10.0},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":138810.0,"c":"CLP","st":"DISPONIBLE"},{"p":"Copeval","s":"Copeval Buin","$":138810.0,"c":"CLP","st":"DISPONIBLE"}]},{"id":"PRD-044","n":"Basafer PLUS 6% Fe EDDHA (COMPO EXPERT)","m":"COMPO EXPERT","v":"fertirriego","u":"Kg","d":1.0,"e":"Saco","pe":20.0,"g":"E_QUELATO_MICRO","cm":null,"dmin":3.5,"dmax":15.0,"pais":"Chile","a":{"fe":6.0},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":361470.0,"c":"CLP","st":"DISPONIBLE"},{"p":"Copeval","s":"Copeval Buin","$":361470.0,"c":"CLP","st":"DISPONIBLE"},{"p":"COMPO EXPERT Chile","s":"COMPO EXPERT Chile Santiago","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-049","n":"Fertiyeso Granulado 25 Kg (Fertiyeso)","m":"Fertiyeso","v":"enmienda","u":"Kg","d":1.0,"e":"Saco","pe":25.0,"g":"B_FOSFATO_SULFATO","cm":null,"dmin":200.0,"dmax":2000.0,"pais":"Chile","a":{"s":15.0},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":null,"c":"CLP","st":"A_PEDIDO"},{"p":"Copeval","s":"Copeval Buin","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-061","n":"Defender Calcio 14% CaO Bidón 20 L (Bioamerica)","m":"Bioamerica","v":"foliar","u":"L","d":1.0,"e":"Bidon","pe":20.0,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":3.0,"dmax":10.0,"pais":"Chile","a":{"n":1.0},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":null,"c":"CLP","st":"A_PEDIDO"},{"p":"Copeval","s":"Copeval Buin","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-062","n":"Wuxal Calcio 24% CaO Bidón 10 L (Wuxal)","m":"Wuxal","v":"foliar","u":"L","d":1.0,"e":"Bidon","pe":10.0,"g":"A_CALCIO_NITRATOS","cm":null,"dmin":3.0,"dmax":5.0,"pais":"Chile","a":{"n":10.0,"mg":1.21,"ca":10.72,"zn":0.02,"mn":0.1,"fe":0.05,"cu":0.04,"b":0.05},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":null,"c":"CLP","st":"A_PEDIDO"},{"p":"Copeval","s":"Copeval Buin","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-063","n":"Wuxal Zinc 8.5% Zn Bidón 10 L (Wuxal)","m":"Wuxal","v":"foliar","u":"L","d":1.0,"e":"Bidon","pe":10.0,"g":"E_QUELATO_MICRO","cm":null,"dmin":1.0,"dmax":2.0,"pais":"Chile","a":{"n":4.73,"s":2.13,"zn":5.67},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":null,"c":"CLP","st":"A_PEDIDO"},{"p":"Copeval","s":"Copeval Buin","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-066","n":"YaraVita Zintrac 700 (Yara)","m":"Yara","v":"foliar","u":"L","d":1734.0,"e":"Bidon","pe":10.0,"g":"E_QUELATO_MICRO","cm":null,"dmin":null,"dmax":null,"pais":"Chile","a":{"zn":40.0},"o":[{"p":"Yara Chile","s":"Yara Chile","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-067","n":"Tradecorp Zn 15.67% EDTA Saco 12.5 Kg (Rovensa Next)","m":"Rovensa Next","v":"fertirriego","u":"Kg","d":1.0,"e":"Saco","pe":0,"g":"E_QUELATO_MICRO","cm":null,"dmin":1.0,"dmax":2.0,"pais":"Chile","a":{"zn":15.67},"o":[{"p":"Martínez y Valdivieso (MyV)","s":"MyV Melipilla","$":null,"c":"USD","st":"A_PEDIDO"},{"p":"Martínez y Valdivieso (MyV)","s":"MyV Paine","$":null,"c":"USD","st":"A_PEDIDO"},{"p":"Rovensa Next","s":"Rovensa Next Chile (Requínoa)","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-068","n":"YaraVita Seniphos (Yara)","m":"Yara","v":"foliar","u":"L","d":1.31,"e":"Bidon","pe":10.0,"g":"D_ACIDO","cm":null,"dmin":3.0,"dmax":10.0,"pais":"Chile","a":{"n":2.98,"p2o5":23.66},"o":[{"p":"Yara Chile","s":"Yara Chile","$":null,"c":"CLP","st":"A_PEDIDO"},{"p":"Martínez y Valdivieso (MyV)","s":"MyV Melipilla","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-070","n":"Ultraferro 5.91% Fe EDDHA Saco 12.5 Kg (Rovensa Next)","m":"Rovensa Next","v":"fertirriego","u":"Kg","d":1.0,"e":"Saco","pe":0,"g":"E_QUELATO_MICRO","cm":null,"dmin":1.0,"dmax":8.0,"pais":"Chile","a":{"fe":5.91},"o":[{"p":"Martínez y Valdivieso (MyV)","s":"MyV Melipilla","$":null,"c":"CLP","st":"A_PEDIDO"},{"p":"Martínez y Valdivieso (MyV)","s":"MyV Paine","$":null,"c":"CLP","st":"A_PEDIDO"},{"p":"Rovensa Next","s":"Rovensa Next Chile (Requínoa)","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-071","n":"Megafol Antiestrés Bidón 20 L (Valagro)","m":"Valagro","v":"foliar","u":"L","d":1.0,"e":"Bidon","pe":20.0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":null,"dmax":3.0,"pais":"Chile","a":{"k2o":8.0},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-073","n":"Vitanica RZ 5-0-5 + Bacillus Bidón 10 L (COMPO EXPERT)","m":"COMPO EXPERT","v":"fertirriego","u":"L","d":1.0,"e":"Bidon","pe":10.0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":null,"dmax":20.0,"pais":"Chile","a":{"n":5.0,"k2o":5.0},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":null,"c":"CLP","st":"A_PEDIDO"},{"p":"COMPO EXPERT Chile","s":"COMPO EXPERT Chile Santiago","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-076","n":"Bio-Forge 2-0-3 Antioxidante Bidón 20 L (Stoller)","m":"Stoller","v":"foliar","u":"L","d":1165.0,"e":"Bidon","pe":20.0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":1.0,"dmax":2.0,"pais":"Chile","a":{"n":2.0,"k2o":3.0},"o":[{"p":"Martínez y Valdivieso (MyV)","s":"MyV Melipilla","$":912.4,"c":"USD","st":"DISPONIBLE"},{"p":"Martínez y Valdivieso (MyV)","s":"MyV Paine","$":912.4,"c":"USD","st":"DISPONIBLE"},{"p":"Stoller Chile","s":"Stoller Chile (Curicó)","$":null,"c":"CLP","st":"A_PEDIDO"}]},{"id":"PRD-078","n":"Radifarm Enraizante 3.6-0-9.7 (Valagro)","m":"Valagro","v":"fertirriego","u":"L","d":1.21,"e":"Bidon","pe":0,"g":"C_NEUTRO_COMPATIBLE","cm":null,"dmin":null,"dmax":null,"pais":"Chile","a":{"n":2.99,"k2o":8.0,"zn":99.0},"o":[{"p":"Copeval","s":"Copeval Melipilla","$":null,"c":"CLP","st":"A_PEDIDO"}]}],"sinAnalisis":{"Chile":37,"Canadá":4}};
+// Demanda de ejemplo (kg/ha) para zonas sin balance de suelo: solo para probar la pantalla.
+const PN_DEM_EJEMPLO={n:86.64,p2o5:23.37,k2o:79.8,mg:90.03,ca:0,s:15.46,zn:0,mn:0,fe:0,cu:0,b:0};
+const PN_NUT=[['n','N','#2563EB'],['p2o5','P₂O₅','#EA580C'],['k2o','K₂O','#7C3AED'],['mg','Mg','#0891B2'],['ca','Ca','#15803D'],['s','S','#A16207'],['zn','Zn','#64748B'],['mn','Mn','#64748B'],['fe','Fe','#64748B'],['cu','Cu','#64748B'],['b','B','#64748B']];
+const PN_P={};(PN_CAT?.prods||[]).forEach(p=>PN_P[p.id]=p);
+let PN={prId:null,zonas:[],ejemplo:false,zona:'ALL',plan:[],esc:[],q:'',via:'',nut:'',pais:'Chile',cargado:false};
+
+const pnF=(x,d)=>Number(x||0).toLocaleString('es-CL',{maximumFractionDigits:d==null?0:d,minimumFractionDigits:0});
+const pnEsc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pnLbl=k=>(PN_NUT.find(n=>n[0]===k)||[k,k])[1];
+const pnMon=(v,c)=>(c==='CLP'?'$':c+' ')+pnF(v,c==='CLP'?0:2);
+
+async function pnAbrir(){
+  const root=document.getElementById('pnRoot');if(!root)return;
+  const prId=document.getElementById('sp').value;
+  if(PN.cargado&&PN.prId===prId){pnRender();return;}
+  root.innerHTML='<div class="est-card"><div class="loading" style="padding:0">Cargando plan nutricional...</div></div>';
+  const zs=await qZonasPredio(prId);
+  const ids=zs.map(z=>z.id_zona);
+  const {data:ba}=ids.length?await db.from('sc_balance_nutricional').select('*').in('id_zona',ids):{data:[]};
+  const bal={};(ba||[]).forEach(r=>bal[r.id_zona]=r);
+  PN.ejemplo=!Object.keys(bal).length;
+  PN.zonas=zs.map(z=>{
+    const b=bal[z.id_zona];const sup=numF(b?.superficie_total_ha)||numF(z.superficie_ha)||0;
+    const dem={};PN_NUT.forEach(([k])=>{dem[k]=b?(sup>0?numF(b['demanda_neta_'+k+'_kg_zona'])/sup:0):(PN.ejemplo?PN_DEM_EJEMPLO[k]:0);});
+    return {id:z.id_zona,nombre:z.nombre||z.id_zona,sup,dem,conBalance:!!b};
+  });
+  PN.prId=prId;PN.zona='ALL';PN.cargado=true;
+  try{PN.esc=JSON.parse(localStorage.getItem('cr_plannut_'+prId)||'[]');}catch(e){PN.esc=[];}
+  PN.plan=pnSugerir('ALL',PN.pais);
+  pnRender();
+}
+function pnGuardarEsc(){try{localStorage.setItem('cr_plannut_'+PN.prId,JSON.stringify(PN.esc));}catch(e){}}
+
+// ---- cálculo ----
+function pnAlcance(z){
+  const zs=z==='ALL'?PN.zonas:PN.zonas.filter(x=>x.id===z);
+  const sup=zs.reduce((a,x)=>a+x.sup,0);const dem={};
+  PN_NUT.forEach(([k])=>{dem[k]=sup>0?zs.reduce((a,x)=>a+(x.dem[k]||0)*x.sup,0)/sup:0;});
+  return {zs,sup,dem};
+}
+const pnKgHa=it=>{const p=PN_P[it.id];return it.dosis*(p.u==='L'?p.d:1);};
+function pnAporte(plan){
+  const ap={};PN_NUT.forEach(([k])=>ap[k]=0);
+  plan.forEach(it=>{const p=PN_P[it.id];if(!p)return;const kg=pnKgHa(it);Object.keys(p.a).forEach(k=>ap[k]+=kg*p.a[k]/100);});
+  return ap;
+}
+const pnVis=pais=>PN_CAT.prods.filter(p=>pais==='todos'||p.pais===pais);
+const pnMinPct=k=>['n','p2o5','k2o'].includes(k)?10:['mg','ca','s'].includes(k)?5:0.5;
+function pnFuentes(k,pais){const mac=['n','p2o5','k2o','mg','ca','s'].includes(k);return pnVis(pais).filter(p=>p.a[k]>=pnMinPct(k)&&p.v!=='enmienda'&&!(mac&&p.v==='foliar'));}
+const pnKgEnv=p=>(p.pe||0)*(p.u==='L'?p.d:1);
+function pnMejorOf(p){
+  let best=-1,bv=Infinity;
+  ['CLP','USD','CAD'].forEach(c=>{if(best>=0)return;p.o.forEach((o,i)=>{if(o.$&&o.c===c&&p.pe){const v=o.$/pnKgEnv(p);if(v<bv){bv=v;best=i;}}});});
+  return best>=0?best:0;
+}
+function pnCostoKgNut(p,k){const o=p.o[pnMejorOf(p)];if(!o||!o.$||!p.pe||!p.a[k])return null;return (o.$/pnKgEnv(p))/(p.a[k]/100);}
+const pnPaso=p=>p.u==='L'?0.5:1;
+function pnSugerir(z,pais){
+  const {dem}=pnAlcance(z);const plan=[];
+  ['n','k2o','p2o5','mg','s','ca','zn','b','mn','fe','cu'].forEach(k=>{
+    if(plan.length>=6||!dem[k])return;
+    const falta=dem[k]-pnAporte(plan)[k];if(falta<=dem[k]*0.05)return;
+    const cand=pnFuentes(k,pais);if(!cand.length)return;
+    const conP=cand.filter(p=>pnCostoKgNut(p,k)!=null);
+    const clp=conP.filter(p=>(p.o[pnMejorOf(p)]||{}).c==='CLP');
+    const pool=clp.length?clp:conP;
+    const best=pool.length?pool.reduce((a,b)=>pnCostoKgNut(b,k)<pnCostoKgNut(a,k)?b:a):cand.reduce((a,b)=>b.a[k]>a.a[k]?b:a);
+    const kg=falta/(best.a[k]/100);const st=pnPaso(best);
+    let dosis=Math.max(st,Math.ceil((kg/(best.u==='L'?best.d:1))/st)*st);
+    if(best.dmax&&dosis>best.dmax)dosis=best.dmax;
+    const ya=plan.find(x=>x.id===best.id);
+    if(ya)ya.dosis+=dosis;else plan.push({id:best.id,dosis,of:pnMejorOf(best)});
+  });
+  return plan;
+}
+function pnCompra(it,sup){
+  const p=PN_P[it.id];const o=p.o[it.of]||p.o[0];const total=it.dosis*sup;
+  const env=p.pe?Math.ceil(total/p.pe-1e-9):0;const costo=o&&o.$&&env?env*o.$:null;
+  return {p,o,total,env,costo};
+}
+function pnTotales(plan,sup){const t={};let sinPrecio=0;plan.forEach(it=>{const c=pnCompra(it,sup);if(c.costo==null)sinPrecio++;else t[c.o.c]=(t[c.o.c]||0)+c.costo;});return {t,sinPrecio};}
+function pnTotTxt(tt){let s=Object.keys(tt.t).map(c=>pnMon(tt.t[c],c)).join(' + ')||'—';if(tt.sinPrecio)s+=' + '+tt.sinPrecio+' a cotizar';return s;}
+const pnPct=(a,d)=>d>0?a/d*100:0;
+
+function pnAlertas(plan,sc,ap,tt){
+  const al=[];
+  const faltan=PN_NUT.slice(0,6).filter(([k])=>sc.dem[k]>0.05&&!pnFuentes(k,PN.pais).length).map(([k])=>pnLbl(k));
+  if(faltan.length)al.push({n:2,t:'El catálogo no tiene fuentes de '+faltan.join(', '),d:(PN.pais==='Chile'?'Ningún proveedor en Chile':'Ningún proveedor')+' trae una concentración útil (10 % en N, P₂O₅ y K₂O; 5 % en Mg, Ca y S) para fertirriego o suelo. Faltan fertilizantes como nitratos, sulfatos o fosfatos.'});
+  const grupos=new Set(plan.map(it=>PN_P[it.id].g));
+  if(grupos.has('A_CALCIO_NITRATOS')&&grupos.has('B_FOSFATO_SULFATO'))al.push({n:2,t:'Calcio con fosfatos o sulfatos',d:'Precipitan si van en el mismo estanque. Aplícalos en estanques o días distintos.'});
+  PN_NUT.forEach(([k])=>{
+    const d=sc.dem[k];if(d<=0.05)return;const pc=pnPct(ap[k],d);
+    if(pc>115)al.push({n:1,t:'Sobra '+pnLbl(k),d:'Cubres '+pnF(pc)+' % de la demanda. Puedes bajar la dosis.'});
+    else if(pc<95&&!faltan.includes(pnLbl(k))&&k!=='ca')al.push({n:1,t:'Falta '+pnLbl(k),d:'Cubres '+pnF(pc)+' %. Busca en el catálogo productos que aporten '+pnLbl(k)+'.'});
+  });
+  if(tt.sinPrecio)al.push({n:1,t:tt.sinPrecio+' producto(s) a cotizar',d:'La oferta elegida no tiene precio. El costo total no los incluye.'});
+  if(Object.keys(tt.t).length>1)al.push({n:1,t:'Monedas distintas',d:'El plan mezcla '+Object.keys(tt.t).join(', ')+'. Los totales no se suman entre monedas.'});
+  const sinCm=plan.filter(it=>{const p=PN_P[it.id];return p.v==='fertirriego'&&!p.cm;}).length;
+  if(sinCm)al.push({n:0,t:'Sin concentración máxima',d:sinCm+' producto(s) de fertirriego no tienen la concentración máxima de solución madre. No se puede validar el estanque.'});
+  return al;
+}
+
+// ---- acciones ----
+function pnSet(cambios){Object.assign(PN,cambios);pnRender();}
+function pnZona(z){pnSet({zona:z});}
+function pnPais(p){pnSet({pais:p});}
+function pnAuto(){pnSet({plan:pnSugerir(PN.zona,PN.pais)});}
+function pnVaciar(){pnSet({plan:[]});}
+function pnQuitar(i){PN.plan.splice(i,1);pnRender();}
+function pnDosis(i,v){PN.plan[i].dosis=Math.max(0,Math.round((Number(v)||0)*100)/100);pnRender();}
+function pnPasoDosis(i,s){const p=PN_P[PN.plan[i].id];pnDosis(i,PN.plan[i].dosis+s*pnPaso(p));}
+function pnOferta(i,v){PN.plan[i].of=Number(v);pnRender();}
+function pnAgregar(id){
+  if(PN.plan.some(x=>x.id===id))return;
+  const p=PN_P[id];PN.plan.push({id,dosis:p.dmin||(p.u==='L'?5:50),of:pnMejorOf(p)});pnRender();
+}
+function pnGuardarAlt(){
+  if(PN.esc.length>=8){alert('Puedes guardar hasta 8 alternativas. Borra una para guardar otra.');return;}
+  PN.esc.push({zona:PN.zona,plan:PN.plan.map(x=>({...x}))});pnGuardarEsc();pnRender();
+}
+function pnCargarAlt(i){const e=PN.esc[i];pnSet({zona:e.zona,plan:e.plan.filter(x=>PN_P[x.id]).map(x=>({...x}))});}
+function pnBorrarAlt(i){PN.esc.splice(i,1);pnGuardarEsc();pnRender();}
+function pnFiltro(k,v){PN[k]=v;if(k==='q')pnRenderCat();else pnRender();}
+
+// ---- pantalla ----
+function pnRender(){
+  const root=document.getElementById('pnRoot');if(!root)return;
+  if(!PN_CAT){root.innerHTML='<div class="est-card">No se cargó el catálogo de proveedores.</div>';return;}
+  if(!PN.zonas.length){root.innerHTML='<div class="est-card"><div class="loading" style="padding:0;color:var(--amber)">Este predio no tiene zonas activas.</div></div>';return;}
+  const sc=pnAlcance(PN.zona);const ap=pnAporte(PN.plan);const sup=sc.sup;
+  const tt=pnTotales(PN.plan,sup);const al=pnAlertas(PN.plan,sc,ap,tt);
+  const kc=v=>v==null?'var(--muted)':(v>=95&&v<=105?'#16A34A':v>105?'#C2410C':'#A16207');
+  const kpi=(lbl,val,col,sub)=>`<div class="kpi-card"><div><div class="kpi-lbl">${lbl}</div><div class="kpi-val" style="color:${col}">${val}</div><div class="kpi-sub">${sub}</div></div></div>`;
+  let kp='';
+  [['n','N'],['p2o5','P₂O₅'],['k2o','K₂O']].forEach(([k,l])=>{const d=sc.dem[k];const v=d>0.05?pnPct(ap[k],d):null;kp+=kpi('Cobertura de '+l,v==null?'—':pnF(v)+' %',kc(v),pnF(ap[k],1)+' de '+pnF(d,1)+' kg/ha');});
+  kp+=kpi('Costo del plan',pnTotTxt(tt),'var(--ink)','Para '+pnF(sup,2)+' ha, envases completos');
+  const nAl=al.filter(a=>a.n>0).length;
+  kp+=kpi('Productos · alertas',PN.plan.length+' · '+nAl,al.some(a=>a.n===2)?'#B91C1C':'var(--ink)','en el plan');
+
+  const pills=[{id:'ALL',l:'Todo el predio'}].concat(PN.zonas.map(z=>({id:z.id,l:z.nombre+' · '+pnF(z.sup,2)+' ha'})))
+    .map(z=>`<button class="pn-pill${PN.zona===z.id?' on':''}" onclick="pnZona('${z.id}')">${pnEsc(z.l)}</button>`).join('');
+  const alcTxt=(PN.zona==='ALL'?'Todo el predio: '+sc.zs.length+' zonas, ':sc.zs[0].nombre+': ')+pnF(sup,2)+' ha. Demanda neta del balance de suelo (promedio ponderado por superficie).';
+  const aviso=PN.ejemplo?'<div class="pn-aviso"><i class="ti ti-info-circle"></i>Este predio no tiene balance de suelo cargado. Se usa una demanda de ejemplo (kg/ha) solo para probar la pantalla.</div>':'';
+
+  const barras=PN_NUT.filter(([k])=>sc.dem[k]>0.05||ap[k]>0.05).map(([k,l,dot])=>{
+    const d=sc.dem[k],a=ap[k],pc=pnPct(a,d);
+    let col='#CA8A04',tag='Falta '+pnF(d-a,1)+' kg/ha',tc='#A16207';
+    if(d<=0.05){col='#EA580C';tag='El suelo no lo pide';tc='#C2410C';}
+    else if(pc>=95&&pc<=105){col='#16A34A';tag='En la meta';tc='#15803D';}
+    else if(pc>105){col='#EA580C';tag='Sobra '+pnF(a-d,1)+' kg/ha';tc='#C2410C';}
+    const w=d>0.05?Math.min(pc,150)/150*100:100;
+    const por=PN.plan.filter(it=>PN_P[it.id].a[k]).map(it=>PN_P[it.id].n.split(' (')[0].split(' ').slice(0,3).join(' ')).join(', ');
+    return `<div class="pn-bar"><div class="pn-bar-h"><span><i class="pn-dot" style="background:${dot}"></i>${l}</span><span><b>${d>0.05?pnF(pc)+' %':'—'}</b> <span class="pn-mut">· ${pnF(a,1)} de ${pnF(d,1)} kg/ha</span></span></div>
+      <div class="pn-track"><div class="pn-fill" style="width:${w.toFixed(1)}%;background:${col}"></div><div class="pn-meta"></div></div>
+      <div class="pn-bar-f"><span class="pn-mut">${por?'Aporta: '+pnEsc(por):'Ningún producto del plan lo aporta'}</span><span style="color:${tc};font-weight:600">${tag}</span></div></div>`;
+  }).join('');
+
+  const filas=PN.plan.map((it,i)=>{
+    const c=pnCompra(it,sup);const p=c.p;const kg=pnKgHa(it);
+    let rg='',rc='var(--muted)';
+    if(p.dmin&&it.dosis<p.dmin){rg='Bajo la dosis mínima de etiqueta ('+p.dmin+')';rc='#A16207';}
+    else if(p.dmax&&it.dosis>p.dmax){rg='Sobre la dosis máxima de etiqueta ('+p.dmax+')';rc='#B91C1C';}
+    else if(p.dmin||p.dmax)rg='Etiqueta: '+(p.dmin||0)+'–'+(p.dmax||'—')+' '+p.u+'/ha';
+    const ofs=p.o.map((o,j)=>`<option value="${j}"${j===it.of?' selected':''}>${pnEsc(o.p)} · ${o.$?pnMon(o.$,o.c):'a pedido'}</option>`).join('');
+    const apo=Object.keys(p.a).filter(k=>kg*p.a[k]/100>=0.05).map(k=>`<span class="pn-chip">${pnLbl(k)} ${pnF(kg*p.a[k]/100,1)}</span>`).join('');
+    return `<tr><td><div class="pn-pn">${pnEsc(p.n)}</div><div class="pn-mut">${p.v.charAt(0).toUpperCase()+p.v.slice(1)} · ${pnEsc(p.e||'')} ${p.pe||''} ${p.u}</div></td>
+      <td><select class="maint-select pn-sel" onchange="pnOferta(${i},this.value)">${ofs}</select></td>
+      <td><div class="pn-dosis"><button onclick="pnPasoDosis(${i},-1)">−</button><input type="number" min="0" step="${pnPaso(p)}" value="${it.dosis}" onchange="pnDosis(${i},this.value)"><button onclick="pnPasoDosis(${i},1)">+</button><span class="pn-mut">${p.u}/ha</span></div><div style="font-size:11px;color:${rc};margin-top:3px">${rg}</div></td>
+      <td>${apo||'<span class="pn-mut">—</span>'}</td>
+      <td style="text-align:right"><b>${c.costo!=null?pnMon(c.costo,c.o.c):'A cotizar'}</b><div class="pn-mut">${c.env} × ${pnEsc(p.e||'envase')} (${pnF(c.total)} ${p.u})</div></td>
+      <td><button class="pn-quitar" onclick="pnQuitar(${i})">Quitar</button></td></tr>`;
+  }).join('');
+  const tabla=PN.plan.length?`<div class="est-tbl-scroll"><table class="est-tbl pn-tbl"><thead><tr><th>Producto</th><th>Proveedor y precio</th><th>Dosis</th><th>Aporta (kg/ha)</th><th style="text-align:right">Compra</th><th></th></tr></thead><tbody>${filas}</tbody></table></div>
+    <div class="pn-total">Total del plan para ${pnF(sup,2)} ha: <b>${pnTotTxt(tt)}</b></div>`
+    :'<div class="pn-vacio">El plan está vacío. Agrega productos desde el catálogo o usa "Completar automáticamente".</div>';
+
+  const letras='ABCDEFGH';
+  const alts=PN.esc.length?`<div class="est-tbl-scroll"><table class="est-tbl pn-tbl"><thead><tr><th>Alternativa</th><th>Productos</th><th>N</th><th>P₂O₅</th><th>K₂O</th><th>Otros</th><th>Costo</th><th></th></tr></thead><tbody>`+PN.esc.map((e,i)=>{
+      const pl=e.plan.filter(x=>PN_P[x.id]);const s2=pnAlcance(e.zona);const a2=pnAporte(pl);const t2=pnTotales(pl,s2.sup);
+      const c=k=>s2.dem[k]>0.05?pnF(pnPct(a2[k],s2.dem[k]))+' %':'—';
+      const otros=PN_NUT.slice(3).filter(([k])=>s2.dem[k]>0.05).map(([k,l])=>l+' '+c(k)).join(', ')||'—';
+      const zn=e.zona==='ALL'?'':' ('+pnEsc((PN.zonas.find(z=>z.id===e.zona)||{}).nombre||e.zona)+')';
+      return `<tr><td><b>Alternativa ${letras[i]}</b>${zn}</td><td>${pl.length}</td><td>${c('n')}</td><td>${c('p2o5')}</td><td>${c('k2o')}</td><td>${otros}</td><td>${pnTotTxt(t2)}</td><td style="white-space:nowrap"><button class="pn-btn2" onclick="pnCargarAlt(${i})">Cargar</button> <button class="pn-quitar" onclick="pnBorrarAlt(${i})">Borrar</button></td></tr>`;
+    }).join('')+'</tbody></table></div>':'<div class="pn-mut">Todavía no guardas alternativas.</div>';
+
+  const alHtml=al.length?al.map(a=>`<div class="pn-al pn-al${a.n}"><b>${pnEsc(a.t)}</b><div>${pnEsc(a.d)}</div></div>`).join(''):'<div class="pn-al pn-al3"><b>Sin alertas</b><div>El plan cubre la demanda sin problemas detectados.</div></div>';
+
+  root.innerHTML=`
+    <div class="kpi-bar pn-kpi">${kp}</div>
+    <div class="est-card"><div class="est-card-t"><i class="ti ti-map-2" style="color:#16A34A"></i>Alcance del plan</div><div class="est-card-s">${pnEsc(alcTxt)}</div>${aviso}<div class="pn-pills">${pills}</div></div>
+    <div class="est-grid">
+      <div class="est-col">
+        <div class="est-card"><div class="est-card-t"><i class="ti ti-chart-bar" style="color:#2563EB"></i>Requerimiento del suelo vs. tu plan</div>
+          <div class="est-card-s">Lo que aportan los productos de tu plan frente a la demanda neta (kg/ha). La meta es llegar a 95–105 %.</div>${barras||'<div class="pn-mut">El suelo no tiene demanda en este alcance.</div>'}</div>
+        <div class="est-card"><div class="pn-head"><div><div class="est-card-t"><i class="ti ti-flask" style="color:var(--green)"></i>Tu plan</div><div class="est-card-s" style="margin-bottom:0">Mueve la dosis o cambia el proveedor y mira cómo cambian la cobertura y el costo.</div></div>
+          <div style="display:flex;gap:8px"><button class="pn-btn" onclick="pnAuto()">Completar automáticamente</button><button class="pn-btn2" onclick="pnVaciar()">Vaciar plan</button></div></div>${tabla}</div>
+        <div class="est-card"><div class="pn-head"><div><div class="est-card-t"><i class="ti ti-columns" style="color:#7C3AED"></i>Comparar alternativas</div><div class="est-card-s" style="margin-bottom:0">Guarda el plan como alternativa, prueba otra combinación y compáralas lado a lado.</div></div>
+          <button class="pn-btn pn-azul" onclick="pnGuardarAlt()" ${PN.plan.length?'':'disabled'}>Guardar como alternativa ${letras[PN.esc.length]||''}</button></div>${alts}</div>
+      </div>
+      <div class="est-side">
+        <div class="est-card"><div class="est-card-t"><i class="ti ti-alert-triangle" style="color:var(--amber)"></i>Alertas del plan</div>${alHtml}</div>
+        <div class="est-card" id="pnCat"></div>
+      </div>
+    </div>`;
+  pnRenderCat();
+}
+function pnRenderCat(){
+  const el=document.getElementById('pnCat');if(!el)return;
+  const visP=pnVis(PN.pais);const q=PN.q.trim().toLowerCase();const nutO=PN.nut||'n';
+  const rk={CLP:0,USD:1,CAD:2};
+  let it=visP.filter(p=>(!PN.via||p.v===PN.via)&&(!PN.nut||p.a[PN.nut])&&(!q||(p.n+' '+(p.m||'')).toLowerCase().includes(q)))
+    .map(p=>({p,c:pnCostoKgNut(p,nutO),m:rk[(p.o[pnMejorOf(p)]||{}).c]??3}))
+    .sort((a,b)=>(a.c==null)-(b.c==null)||a.m-b.m||(a.c||0)-(b.c||0));
+  const pill=(on,txt,fn)=>`<button class="pn-pill${on?' on':''}" onclick="${fn}">${txt}</button>`;
+  const paisP=[['Chile','Proveedores en Chile'],['todos','Chile + Canadá (referencial)']].map(([k,l])=>pill(PN.pais===k,l,`pnPais('${k}')`)).join('');
+  const nutP=[['','Todos']].concat(PN_NUT.filter(([k])=>visP.some(p=>p.a[k])).map(([k,l])=>[k,l])).map(([k,l])=>pill(PN.nut===k,l,`pnFiltro('nut','${k}')`)).join('');
+  const viaP=[['','Todas'],['fertirriego','Fertirriego'],['foliar','Foliar'],['suelo','Suelo'],['enmienda','Enmienda']].map(([k,l])=>pill(PN.via===k,l,`pnFiltro('via','${k}')`)).join('');
+  const sinA=PN.pais==='todos'?(PN_CAT.sinAnalisis['Chile']||0)+(PN_CAT.sinAnalisis['Canadá']||0):(PN_CAT.sinAnalisis[PN.pais]||0);
+  const cards=it.map(({p,c})=>{
+    const en=PN.plan.some(x=>x.id===p.id);const o=p.o[pnMejorOf(p)];
+    const chips=Object.keys(p.a).filter(k=>p.a[k]>=0.05).map(k=>`<span class="pn-chip">${pnLbl(k)} ${pnF(p.a[k],1)}%</span>`).join('');
+    return `<div class="pn-prod"><div class="pn-prod-h"><div><div class="pn-pn">${pnEsc(p.n)}</div><div class="pn-mut">${pnEsc(p.m||'')} · ${p.v} · ${p.o.length} ${p.o.length===1?'oferta':'ofertas'}</div></div>
+      <button class="pn-btn pn-azul" onclick="pnAgregar('${p.id}')" ${en?'disabled':''}>${en?'En el plan':'Agregar'}</button></div>
+      <div class="pn-chips">${chips}</div>
+      <div class="pn-prod-f"><span class="pn-mut">${o&&o.$?pnMon(o.$,o.c)+' / '+pnEsc(p.e||'envase')+' '+(p.pe||'')+' '+p.u:'A pedido'}</span><b>${c!=null?pnMon(c,o.c)+' por kg de '+pnLbl(nutO):''}</b></div></div>`;
+  }).join('');
+  el.innerHTML=`<div class="est-card-t"><i class="ti ti-building-store" style="color:#2563EB"></i>Catálogo de proveedores</div>
+    <div class="est-card-s">${it.length} productos, ordenados por costo por kg de ${pnLbl(nutO)} (primero en pesos; los sin precio al final). ${sinA} productos sin análisis cargado no aparecen.</div>
+    <div class="pn-pills">${paisP}</div>
+    <input class="pn-buscar" placeholder="Buscar producto o marca" value="${pnEsc(PN.q)}" oninput="pnFiltro('q',this.value)">
+    <div class="pn-sub">Qué aporte</div><div class="pn-pills">${nutP}</div>
+    <div class="pn-sub">Vía de aplicación</div><div class="pn-pills">${viaP}</div>
+    <div class="pn-lista">${cards||'<div class="pn-mut">Ningún producto con esos filtros.</div>'}</div>`;
+  if(PN.q){const inp=el.querySelector('.pn-buscar');inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}
+}
+
 </script>
 </body>
 </html>
