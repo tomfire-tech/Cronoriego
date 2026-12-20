@@ -1265,7 +1265,9 @@ html.modo-pres .app{height:calc(100vh / var(--pres-z,1))!important;}
 html.modo-pres .al-panel{height:calc(100dvh / var(--pres-z,1))!important;}
 html.modo-pres .maint-export-box{max-height:min(720px,calc(92dvh / var(--pres-z,1)))!important;}
 /* ===== Plan nutricional (piloto RS-99) ===== */
-#view-plannut .est-wrap{display:flex;flex-direction:column;gap:14px;}
+#view-plannut{overflow-y:auto;background:var(--bg);}
+#view-plannut .est-wrap{display:flex;flex-direction:column;gap:14px;padding-bottom:32px;}
+#view-plannut .est-tbl-scroll{max-height:none;overflow-y:visible;}
 #view-plannut .pn-kpi{grid-template-columns:repeat(5,1fr);border:1px solid var(--line);border-radius:var(--r);overflow:hidden;}
 #view-plannut .kpi-val{font-size:22px;}
 #view-plannut .est-card{padding:18px 20px;}
