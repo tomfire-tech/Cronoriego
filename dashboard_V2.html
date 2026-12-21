@@ -1759,6 +1759,50 @@ p{text-wrap:pretty}
 .lang-switch button{border:0;background:transparent;font:inherit;font-size:11px;font-weight:700;color:var(--muted);padding:4px 10px;border-radius:6px;cursor:pointer;width:auto!important}
 .lang-switch button.on{background:#fff;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.18)}
 </style>
+<style>
+#pnRoot{flex:none;min-width:0}
+#pnRoot .pn-bar{position:relative;margin:0;padding:4px 7px;border-radius:6px}
+#pnRoot .pn-bar-h,#pnRoot .pn-bar-f{line-height:1.2}
+#pnRoot .pn-bar-f{margin-top:2px}
+#pnRoot .pn-track{margin-top:4px}
+#pnRoot .pn-track{height:7px}
+#pnRoot .pn-bar-f span:last-child{white-space:nowrap}
+#pnRoot .pn-bar-f span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pn-hit{position:absolute;inset:0;width:100%;border:0;background:transparent;border-radius:inherit;cursor:pointer}
+.pn-hit:hover{background:#1677430c}
+.pn-hit[aria-pressed=true],.pn-hit:focus-visible{outline:2px solid #17834c;outline-offset:-2px;background:#16a34a0a}
+#pnRoot summary{cursor:pointer;font-weight:700;font-size:13px;color:var(--ink)}
+#pnRoot details.est-card{padding:12px 16px}
+#pnRoot details[open] summary{margin-bottom:10px}
+#pnRoot .pn-filters{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:8px}
+.pn-filters select{width:100%;min-width:0;font:inherit;font-size:12px;height:34px;border:1px solid var(--line);border-radius:7px;background:white;color:var(--ink)}
+.pn-filters select:first-child{grid-column:1/-1}
+#pnRoot .pn-lista{max-height:none;overflow:visible}
+#pnRoot .pn-prod{overflow-wrap:anywhere}
+#pnRoot .pn-cat-head{background:white;padding-bottom:9px;border-bottom:1px solid var(--line)}
+#pnRoot .pn-cat-head .est-card-s{margin-bottom:7px}
+@media(min-width:1025px){
+ #view-plannut{overflow-anchor:none}
+ #view-plannut #pnRoot{padding-bottom:8px}
+ #pnRoot .est-grid{grid-template-columns:minmax(0,68fr) minmax(326px,32fr);gap:14px}
+ #pnRoot .est-col{position:sticky;top:8px;max-height:calc(var(--pn-height,80vh) - 16px);gap:10px;overflow:auto}
+ #pnRoot .est-card{padding:12px 14px;min-width:0}
+ #pnRoot .pn-coverage{flex:none;max-height:calc(var(--pn-height,80vh) * .52);overflow:auto}
+ #pnRoot .pn-editor{display:flex;flex-direction:column;min-height:164px}
+ #pnRoot .pn-editor .est-tbl-scroll{min-height:54px;overflow:auto}
+ #pnRoot .pn-head{margin-bottom:6px;gap:5px}
+ #pnRoot .pn-head .est-card-s{display:none}
+ #pnRoot .est-side{min-width:0;gap:9px}
+ #pnRoot #pnCat{padding-top:0}
+ #pnRoot .pn-cat-head{position:sticky;top:0;z-index:3;padding-top:12px}
+ #pnRoot .pn-tbl td,#pnRoot .pn-tbl th{padding:6px;font-size:12px}
+ #pnRoot .pn-sel{max-width:142px}
+ #pnRoot .pn-dosis input{width:54px}
+ #pnRoot .pn-total{margin-top:6px}
+ #pnRoot details{flex:none;max-height:220px;overflow:auto}
+ #pnRoot .pn-coverage .est-card-s{margin-bottom:3px}
+}
+</style>
 </head>
 <body><div class="app">
 
@@ -8535,11 +8579,32 @@ function pnGuardarAlt(){
 }
 function pnCargarAlt(i){const e=PN.esc[i];pnSet({zona:e.zona,plan:e.plan.filter(x=>PN_P[x.id]).map(x=>({...x}))});}
 function pnBorrarAlt(i){PN.esc.splice(i,1);pnGuardarEsc();pnRender();}
-function pnFiltro(k,v){PN[k]=v;if(k==='q')pnRenderCat();else pnRender();}
+const pnView=document.getElementById('view-plannut');
+new ResizeObserver(()=>{
+  if(pnView.clientHeight)pnView.style.setProperty('--pn-height',pnView.clientHeight+'px');
+}).observe(pnView);
+function pnFiltro(k,v){
+  PN[k]=v;
+  const cat=document.getElementById('pnCat');
+  const offset=cat.getBoundingClientRect().top-pnView.getBoundingClientRect().top;
+  const focus=document.activeElement;
+  const key=focus?.dataset.pnFocus;
+  const cursor=focus?.selectionStart;
+  pnRenderCat();
+  if(offset<0||(innerWidth<=1024&&k==='nut'))pnView.scrollTop+=offset;
+  if(key){
+    const next=cat.querySelector('[data-pn-focus="'+key+'"]');
+    next.focus({preventScroll:true});
+    if(k==='q')next.setSelectionRange(cursor,cursor);
+  }
+  document.querySelectorAll('#pnRoot .pn-hit').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.nut===PN.nut)));
+}
 
 // ---- pantalla ----
 function pnRender(){
   const root=document.getElementById('pnRoot');if(!root)return;
+  const position=pnView.scrollTop;
+  const saved=[...root.querySelectorAll('.est-col,.pn-coverage,.pn-editor .est-tbl-scroll,details')].map(el=>[el.className,el.scrollTop,el.scrollLeft,el.open]);
   if(!PN_CAT){root.innerHTML='<div class="est-card">No se cargó el catálogo de proveedores.</div>';return;}
   if(!PN.zonas.length){root.innerHTML='<div class="est-card"><div class="loading" style="padding:0;color:var(--amber)">Este predio no tiene zonas activas.</div></div>';return;}
   const sc=pnAlcance(PN.zona);const ap=pnAporte(PN.plan);const sup=sc.sup;
@@ -8567,7 +8632,8 @@ function pnRender(){
     const por=PN.plan.filter(it=>PN_P[it.id].a[k]).map(it=>PN_P[it.id].n.split(' (')[0].split(' ').slice(0,3).join(' ')).join(', ');
     return `<div class="pn-bar"><div class="pn-bar-h"><span><i class="pn-dot" style="background:${dot}"></i>${l}</span><span><b>${d>0.05?pnF(pc)+' %':'—'}</b> <span class="pn-mut">· ${pnF(a,1)} de ${pnF(d,1)} kg/ha</span></span></div>
       <div class="pn-track"><div class="pn-fill" style="width:${w.toFixed(1)}%;background:${col}"></div><div class="pn-meta"></div></div>
-      <div class="pn-bar-f"><span class="pn-mut">${por?'Aporta: '+pnEsc(por):'Ningún producto del plan lo aporta'}</span><span style="color:${tc};font-weight:600">${tag}</span></div></div>`;
+      <div class="pn-bar-f"><span class="pn-mut">${por?'Aporta: '+pnEsc(por):'Ningún producto del plan lo aporta'}</span><span style="color:${tc};font-weight:600">${tag}</span></div>
+      <button class="pn-hit" data-nut="${k}" aria-label="Filtrar catálogo por ${l}" aria-pressed="${PN.nut===k}" title="Filtrar por ${l}" onclick="pnFiltro('nut',PN.nut==='${k}'?'':'${k}')"></button></div>`;
   }).join('');
 
   const filas=PN.plan.map((it,i)=>{
@@ -8605,19 +8671,26 @@ function pnRender(){
     <div class="est-card"><div class="est-card-t"><i class="ti ti-map-2" style="color:#16A34A"></i>Alcance del plan</div><div class="est-card-s">${pnEsc(alcTxt)}</div>${aviso}<div class="pn-pills">${pills}</div></div>
     <div class="est-grid">
       <div class="est-col">
-        <div class="est-card"><div class="est-card-t"><i class="ti ti-chart-bar" style="color:#2563EB"></i>Requerimiento del suelo vs. tu plan</div>
-          <div class="est-card-s">Lo que aportan los productos de tu plan frente a la demanda neta (kg/ha). La meta es llegar a 95–105 %.</div>${barras||'<div class="pn-mut">El suelo no tiene demanda en este alcance.</div>'}</div>
-        <div class="est-card"><div class="pn-head"><div><div class="est-card-t"><i class="ti ti-flask" style="color:var(--green)"></i>Tu plan</div><div class="est-card-s" style="margin-bottom:0">Mueve la dosis o cambia el proveedor y mira cómo cambian la cobertura y el costo.</div></div>
+        <div class="est-card pn-coverage"><div class="est-card-t"><i class="ti ti-chart-bar" style="color:#2563EB"></i>Requerimiento del suelo vs. tu plan</div>
+          <div class="est-card-s">Meta 95–105 %. Pulsa una barra para filtrar el catálogo. Vuelve a pulsarla para quitar el filtro.</div>${barras||'<div class="pn-mut">El suelo no tiene demanda en este alcance.</div>'}</div>
+        <div class="est-card pn-editor"><div class="pn-head"><div><div class="est-card-t"><i class="ti ti-flask" style="color:var(--green)"></i>Tu plan</div><div class="est-card-s" style="margin-bottom:0">Mueve la dosis o cambia el proveedor y mira cómo cambian la cobertura y el costo.</div></div>
           <div style="display:flex;gap:8px"><button class="pn-btn" onclick="pnAuto()">Completar automáticamente</button><button class="pn-btn2" onclick="pnVaciar()">Vaciar plan</button></div></div>${tabla}</div>
-        <div class="est-card"><div class="pn-head"><div><div class="est-card-t"><i class="ti ti-columns" style="color:#7C3AED"></i>Comparar alternativas</div><div class="est-card-s" style="margin-bottom:0">Guarda el plan como alternativa, prueba otra combinación y compáralas lado a lado.</div></div>
-          <button class="pn-btn pn-azul" onclick="pnGuardarAlt()" ${PN.plan.length?'':'disabled'}>Guardar como alternativa ${letras[PN.esc.length]||''}</button></div>${alts}</div>
+        <details class="est-card pn-compare"><summary>Comparar alternativas (${PN.esc.length})</summary>
+          <button class="pn-btn pn-azul" onclick="pnGuardarAlt()" ${PN.plan.length?'':'disabled'}>Guardar como alternativa ${letras[PN.esc.length]||''}</button>${alts}</details>
       </div>
       <div class="est-side">
-        <div class="est-card"><div class="est-card-t"><i class="ti ti-alert-triangle" style="color:var(--amber)"></i>Alertas del plan</div>${alHtml}</div>
+        <details class="est-card pn-alerts"><summary>Alertas del plan (${al.length})</summary>${alHtml}</details>
         <div class="est-card" id="pnCat"></div>
       </div>
     </div>`;
   pnRenderCat();
+  for(const [cls,y,x,open] of saved){
+    const el=root.getElementsByClassName(cls)[0];
+    if(!el)continue;
+    if(open)el.open=true;
+    el.scrollTop=y;el.scrollLeft=x;
+  }
+  pnView.scrollTop=position;
 }
 function pnRenderCat(){
   const el=document.getElementById('pnCat');if(!el)return;
@@ -8626,10 +8699,10 @@ function pnRenderCat(){
   let it=visP.filter(p=>(!PN.via||p.v===PN.via)&&(!PN.nut||p.a[PN.nut])&&(!q||(p.n+' '+(p.m||'')).toLowerCase().includes(q)))
     .map(p=>({p,c:pnCostoKgNut(p,nutO),m:rk[(p.o[pnMejorOf(p)]||{}).c]??3}))
     .sort((a,b)=>(a.c==null)-(b.c==null)||a.m-b.m||(a.c||0)-(b.c||0));
-  const pill=(on,txt,fn)=>`<button class="pn-pill${on?' on':''}" onclick="${fn}">${txt}</button>`;
-  const paisP=[['Chile','Proveedores en Chile'],['todos','Chile + Canadá (referencial)']].map(([k,l])=>pill(PN.pais===k,l,`pnPais('${k}')`)).join('');
-  const nutP=[['','Todos']].concat(PN_NUT.filter(([k])=>visP.some(p=>p.a[k])).map(([k,l])=>[k,l])).map(([k,l])=>pill(PN.nut===k,l,`pnFiltro('nut','${k}')`)).join('');
-  const viaP=[['','Todas'],['fertirriego','Fertirriego'],['foliar','Foliar'],['suelo','Suelo'],['enmienda','Enmienda']].map(([k,l])=>pill(PN.via===k,l,`pnFiltro('via','${k}')`)).join('');
+  const options=(pairs,value)=>pairs.map(([k,l])=>`<option value="${k}" ${k===value?'selected':''}>${l}</option>`).join('');
+  const paisP=options([['Chile','Proveedores en Chile'],['todos','Chile + Canadá (referencial)']],PN.pais);
+  const nutP=options([['','Todo nutriente'],...PN_NUT],PN.nut);
+  const viaP=options([['','Todas las vías'],['fertirriego','Fertirriego'],['foliar','Foliar'],['suelo','Suelo'],['enmienda','Enmienda']],PN.via);
   const sinA=PN.pais==='todos'?(PN_CAT.sinAnalisis['Chile']||0)+(PN_CAT.sinAnalisis['Canadá']||0):(PN_CAT.sinAnalisis[PN.pais]||0);
   const cards=it.map(({p,c})=>{
     const en=PN.plan.some(x=>x.id===p.id);const o=p.o[pnMejorOf(p)];
@@ -8639,14 +8712,14 @@ function pnRenderCat(){
       <div class="pn-chips">${chips}</div>
       <div class="pn-prod-f"><span class="pn-mut">${o&&o.$?pnMon(o.$,o.c)+' / '+pnEsc(p.e||'envase')+' '+(p.pe||'')+' '+p.u:'A pedido'}</span><b>${c!=null?pnMon(c,o.c)+' por kg de '+pnLbl(nutO):''}</b></div></div>`;
   }).join('');
-  el.innerHTML=`<div class="est-card-t"><i class="ti ti-building-store" style="color:#2563EB"></i>Catálogo de proveedores</div>
+  el.innerHTML=`<div class="pn-cat-head"><div class="est-card-t"><i class="ti ti-building-store" style="color:#2563EB"></i>Catálogo de proveedores</div>
     <div class="est-card-s">${it.length} productos, ordenados por costo por kg de ${pnLbl(nutO)} (primero en pesos; los sin precio al final). ${sinA} productos sin análisis cargado no aparecen.</div>
-    <div class="pn-pills">${paisP}</div>
-    <input class="pn-buscar" placeholder="Buscar producto o marca" value="${pnEsc(PN.q)}" oninput="pnFiltro('q',this.value)">
-    <div class="pn-sub">Qué aporte</div><div class="pn-pills">${nutP}</div>
-    <div class="pn-sub">Vía de aplicación</div><div class="pn-pills">${viaP}</div>
+    <input class="pn-buscar" data-pn-focus="q" aria-label="Buscar producto o marca" placeholder="Buscar producto o marca" value="${pnEsc(PN.q)}" oninput="pnFiltro('q',this.value)">
+    <div class="pn-filters"><select aria-label="País" onchange="pnPais(this.value)">${paisP}</select>
+    <select aria-label="Nutriente" data-pn-focus="nut" onchange="pnFiltro('nut',this.value)">${nutP}</select>
+    <select aria-label="Vía" data-pn-focus="via" onchange="pnFiltro('via',this.value)">${viaP}</select></div></div>
     <div class="pn-lista">${cards||'<div class="pn-mut">Ningún producto con esos filtros.</div>'}</div>`;
-  if(PN.q){const inp=el.querySelector('.pn-buscar');inp.focus();inp.setSelectionRange(inp.value.length,inp.value.length);}
+
 }
 
 </script>
