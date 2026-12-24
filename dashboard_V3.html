@@ -9483,5 +9483,325 @@ const _c=renderMobileEstanque;renderMobileEstanque=function(){$('tqG')?._agua?.(
 if(TAB==='estanque'||MOBILE?.module==='estanque'){loadRenderEstanque();loadDatosEstanque();}
 })();
 </script>
+<style>.agq-h{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.agq-btn{border:none;border-radius:10px;background:#1F6B45;color:#fff;font:600 13px/1 inherit;font-family:inherit;padding:11px 15px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.agq-btn:hover{background:#185638}.agq-btn:disabled{opacity:.55;cursor:default}
+.agq-btn.sec{background:transparent;color:#1F3B2D;border:1px solid #CBD5C7}.agq-btn.sec:hover{background:#F1F5EE}
+.agq-res{display:flex;gap:10px 26px;flex-wrap:wrap;margin:14px 0 4px}.agq-res div{font-size:13px;color:#53635A}.agq-res b{display:block;font-size:19px;color:#1E2E26;font-variant-numeric:tabular-nums}
+.agq-al{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;padding:12px 0;border-top:1px solid #E3E8E0}
+.agq-sev{font-size:12px;font-weight:700;padding:3px 9px;border-radius:7px;align-self:start;white-space:nowrap}
+.agq-sev.CRITICA{background:#8F2219;color:#fff}.agq-sev.ALTA{background:#FBE3DC;color:#8F2219}.agq-sev.MEDIA{background:#FBEFD3;color:#744A06}
+.agq-al h4{margin:0;font-size:14px;color:#1E2E26}.agq-al p{grid-column:2;margin:2px 0 0;font-size:13px;line-height:1.45;color:#46544C;max-width:75ch}
+.agq-blq{background:#8F2219;color:#fff;border-radius:10px;padding:11px 14px;font-size:13.5px;line-height:1.4;margin:12px 0 4px}
+.agq-ok{background:#E6F1E7;color:#1B5A38;border-radius:10px;padding:11px 14px;font-size:13.5px;margin:12px 0 4px}
+.agq-nota{font-size:12.5px;color:#66756C;margin:10px 0 0;line-height:1.45}
+.agq-hist{margin-top:12px;font-size:13px}.agq-hist summary{cursor:pointer;font-weight:600;color:#1F6B45;padding:6px 0}.agq-hist button{border:0;background:none;color:#1F6B45;font:600 13px inherit;font-family:inherit;cursor:pointer;padding:8px 4px}
+.agq-hist li{list-style:none;display:flex;justify-content:space-between;gap:10px;align-items:center;border-top:1px solid #E3E8E0}.agq-hist ul{margin:0;padding:0}
+#aaModal .modal-box{max-width:880px;padding:0;display:flex;flex-direction:column;max-height:calc(94dvh / var(--pres-z,1));overflow:hidden}
+.agq-top{padding:18px 22px 12px;display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #E3E8E0}.agq-top h3{margin:0;font-size:18px;color:#1E2E26}
+.agq-x{border:0;background:none;font-size:22px;cursor:pointer;color:#53635A;width:44px;height:44px}
+.agq-body{padding:6px 22px 18px;overflow-y:auto;min-height:0}
+.agq-pie{border-top:1px solid #E3E8E0;padding:12px 22px;display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap}.agq-pie p{margin:0;font-size:13px;color:#46544C;flex:1 1 220px}.agq-pie p.err{color:#8F2219;font-weight:600}
+.agq-g{margin:16px 0 8px;font-size:14px;font-weight:700;color:#1E2E26}.agq-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:12px 14px}
+.agq-c label{display:block;font-size:12.5px;font-weight:600;color:#46544C;margin-bottom:4px}.agq-c .f{display:flex;border:1.5px solid #CBD5C7;border-radius:9px;background:#fff;overflow:hidden}.agq-c .f:focus-within{border-color:#1F6B45;box-shadow:0 0 0 3px rgba(31,107,69,.16)}
+.agq-c input,.agq-c select{border:0;background:transparent;font:500 14px inherit;font-family:inherit;padding:9px 10px;min-width:0;width:100%;outline:none;color:#1E2E26}
+.agq-c .u{width:auto;flex:none;border-left:1px solid #E3E8E0;background:#F5F7F3;color:#46544C;font-size:12.5px;padding:9px 6px}.agq-c span.u{padding:10px 9px}
+.agq-c.mal .f{border-color:#B3392B}.agq-c.alerta .f{border-color:#C98A1B}.agq-c small{display:block;font-size:12px;margin-top:3px;color:#744A06}.agq-c.mal small{color:#8F2219}
+#mAguaCard .agq-btn{width:100%;justify-content:center;min-height:46px;margin-top:10px}
+@media(max-width:820px){#aaModal{padding:0;align-items:stretch}#aaModal .modal-box{max-width:none;border-radius:0;max-height:100dvh;height:100dvh}.agq-top,.agq-body,.agq-pie{padding-left:15px;padding-right:15px}.agq-grid{grid-template-columns:1fr 1fr;gap:12px 10px}.agq-c input,.agq-c select{font-size:16px;min-height:44px}.agq-c .u{font-size:13px}.agq-pie{padding-bottom:calc(12px + env(safe-area-inset-bottom))}.agq-pie .agq-btn{flex:1;justify-content:center;min-height:48px}}
+@media(max-width:380px){.agq-grid{grid-template-columns:1fr}}
+body:has(#aaModal.open) #agBtn{display:none!important}
+</style>
+<script>
+// ===== Análisis de agua (23-12-2026) — piloto solo RS-99 =====
+// Tabla sc_analisis_agua (OP07_analisis_agua). Las reglas vienen de codigo.gs, ejecutarAlertasAguaNCh1333.
+const AGUA_RS=['RS-99'];
+const AA_REGLAS=[
+    { col: "cd_mg_l", nombre: "Cadmio (Cd)", unidad: "mg/L", max: 0.01, critMult: 1.5, bloq: true, cod: "",
+      rec: "RIESGO INOCUIDAD: suspender riego con esta fuente. Aplicar cal agrícola para llevar pH de suelo a 6.5-7.0 y reforzar Calcio + Zinc foliar/suelo para competir contra la absorción radicular de Cd.",
+      cat: "ENMIENDA_CAL | FOLIAR_CA_ZN" },
+    { col: "cu_mg_l", nombre: "Cobre (Cu)", unidad: "mg/L", max: 0.20, critMult: 5, bloq: true, cod: "CU_ALTO",
+      rec: "Fitotoxicidad radicular y bloqueo de Fe/Zn. Suspender aportes de Cu, aplicar ácidos húmicos/fúlvicos vía riego para complejar Cu libre y corregir pH del suelo sobre 6.5 con cal.",
+      cat: "ACIDOS_HUMICOS | ENMIENDA_CAL | QUELATO_FE_ZN" },
+    { col: "mn_mg_l", nombre: "Manganeso (Mn)", unidad: "mg/L", max: 0.20, critMult: 5, bloq: true, cod: "",
+      rec: "Riesgo de toxicidad foliar y taponamiento de goteros. Elevar pH de suelo >6.5 con encalado, airear/decantar en tranque antes de inyectar y evitar fertilizantes acidificantes.",
+      cat: "ENMIENDA_CAL | ACIDOS_HUMICOS | LIMPIEZA_LINEAS" },
+    { col: "al_mg_l", nombre: "Aluminio (Al)", unidad: "mg/L", max: 5.00, critMult: 2, bloq: true, cod: "",
+      rec: "Toxicidad severa sobre raicillas y fijación de Fósforo. Encalar urgente para precipitar Al3+ (pH >6.0), incorporar materia orgánica/húmicos y apoyar P vía foliar si hay síntomas.",
+      cat: "ENMIENDA_CAL | ACIDOS_HUMICOS | FOLIAR_P" },
+    { col: "fe_mg_l", nombre: "Hierro (Fe)", unidad: "mg/L", max: 5.00, critMult: 2, bloq: true, cod: "FE_ALTO",
+      rec: "Alto riesgo de obturación de goteros y precipitación con fosfatos. NO mezclar con fertilizantes fosfatados en estanque; decantar/oxidar en tranque, reforzar filtración y realizar aforo (AG).",
+      cat: "LIMPIEZA_LINEAS | SUSPENDER_FOSFATOS" },
+    { col: "zn_mg_l", nombre: "Zinc (Zn)", unidad: "mg/L", max: 2.00, critMult: 3, bloq: false, cod: "",
+      rec: "Descontar aporte de Zn del plan nutricional y monitorear pH del suelo para evitar fitotoxicidad en suelos arenosos/ácidos.",
+      cat: "AJUSTE_PLAN_NUTRICIONAL" },
+    { col: "co_mg_l", nombre: "Cobalto (Co)", unidad: "mg/L", max: 0.05, critMult: 3, bloq: false, cod: "",
+      rec: "Excede NCh 1333. Monitorear acumulación en suelo (ASZ) y mantener pH neutro (6.5-7.0) para reducir biodisponibilidad.",
+      cat: "ENMIENDA_CAL" },
+    { col: "ni_mg_l", nombre: "Níquel (Ni)", unidad: "mg/L", max: 0.20, critMult: 3, bloq: true, cod: "",
+      rec: "Metal pesado sobre norma. Evitar acidificación de rizósfera; aplicar cal y materia orgánica para inmovilizar Ni2+.",
+      cat: "ENMIENDA_CAL | ACIDOS_HUMICOS" },
+    { col: "as_mg_l", nombre: "Arsénico (As)", unidad: "mg/L", max: 0.10, critMult: 2, bloq: true, cod: "",
+      rec: "Riesgo fitotóxico e inocuidad. Evitar riego directo en hortalizas de consumo fresco; evaluar dilución con pozo limpio y validar análisis foliar/fruto.",
+      cat: "CAMBIO_FUENTE | ANALISIS_TEJIDO" },
+    { col: "pb_mg_l", nombre: "Plomo (Pb)", unidad: "mg/L", max: 5.00, critMult: 1.5, bloq: true, cod: "",
+      rec: "Mantener pH >6.5 y aplicar fósforo/materia orgánica en suelo para inmovilizar Pb; verificar inocuidad en cosecha.",
+      cat: "ENMIENDA_CAL | ACIDOS_HUMICOS" },
+    { col: "cr_mg_l", nombre: "Cromo (Cr)", unidad: "mg/L", max: 0.10, critMult: 2, bloq: true, cod: "",
+      rec: "Supera NCh 1333. Suspender fuente si persiste y complejar con materia orgánica/húmicos en suelo.",
+      cat: "ACIDOS_HUMICOS" },
+    { col: "hg_mg_l", nombre: "Mercurio (Hg)", unidad: "mg/L", max: 0.001, critMult: 1.5, bloq: true, cod: "",
+      rec: "CRÍTICO INOCUIDAD: suspender de inmediato uso agrícola de la fuente y notificar análisis confirmatorio.",
+      cat: "CAMBIO_FUENTE" },
+    { col: "se_mg_l", nombre: "Selenio (Se)", unidad: "mg/L", max: 0.02, critMult: 2, bloq: true, cod: "",
+      rec: "Excede NCh 1333 (riesgo de bioacumulación y toxicidad). Evaluar cambio o dilución de fuente con agua de pozo y validar análisis foliar.",
+      cat: "CAMBIO_FUENTE | ANALISIS_TEJIDO" },
+    { col: "ag_mg_l", nombre: "Plata (Ag)", unidad: "mg/L", max: 0.20, critMult: 2, bloq: false, cod: "",
+      rec: "Supera límite NCh 1333. Evaluar mezcla con agua de pozo y seguimiento en análisis de suelo (ASZ).",
+      cat: "AJUSTE_PLAN_NUTRICIONAL" },
+    { col: "b_mg_l", nombre: "Boro (B)", unidad: "mg/L", max: 0.75, critMult: 2.5, bloq: false, cod: "B_ALTO",
+      rec: "Suspender aportes de Boro en plan nutricional; aplicar fracción de lavado con agua baja en B en cultivos sensibles (frutales de carozo/nogal/cítricos).",
+      cat: "FRACCION_LAVADO" },
+    { col: "cl_mg_l", nombre: "Cloruros (Cl-)", unidad: "mg/L", max: 200, critMult: 2, bloq: false, cod: "CL_ALTO",
+      rec: "Aumentar fracción de lavado, evitar fertilizantes con cloruro (KCl) y preferir nitrato/sulfato de potasio.",
+      cat: "FRACCION_LAVADO | AJUSTE_PLAN_NUTRICIONAL" },
+    { col: "so4_mg_l", nombre: "Sulfatos (SO4)", unidad: "mg/L", max: 250, critMult: 3, bloq: false, cod: "SO4_ALTO",
+      rec: "Alto aporte de sulfatos (riesgo salino y precipitación con Calcio). Evitar inyectar Calcio junto con esta agua sin control de CE y ajustar fracción de lavado.",
+      cat: "FRACCION_LAVADO | FOLIAR_CA" },
+    { col: "ce_ds_m", nombre: "Conductividad Eléctrica (CE)", unidad: "dS/m", max: 0.75, critMult: 4, bloq: false, cod: "",
+      rec: "Actualizar CE en ESTATICOS -> Equipos para activar fracción de lavado; dividir dosis de fertirriego en pulsos de baja concentración y apoyar con bioestimulantes antiestrés salino.",
+      cat: "FRACCION_LAVADO | BIOESTIMULANTE_SALINIDAD" },
+    { col: "sdt_mg_l", nombre: "Sólidos Disueltos Totales (SDT)", unidad: "mg/L", max: 500, critMult: 4, bloq: false, cod: "",
+      rec: "Carga salina disuelta elevada (NCh 1333 / FAO-29). Verificar CE del equipo para recalcular fracción de lavado y fraccionar inyecciones de fertirriego.",
+      cat: "FRACCION_LAVADO | BIOESTIMULANTE_SALINIDAD" },
+    { col: "hco3_meq_l", nombre: "Bicarbonatos (HCO3-)", unidad: "meq/L", max: 1.50, critMult: 2.33, bloq: false, cod: "HCO3_ALTO",
+      rec: "Riesgo de incrustación calcárea en goteros y precipitación con Calcio o Fosfatos (FAO-29). Evaluar neutralización ácida controlada y mantención de líneas.",
+      cat: "ACIDIFICANTE | LIMPIEZA_LINEAS" },
+    { col: "no3_n_mg_l", nombre: "Nitrato (NO3-N)", unidad: "mg/L", max: 5.00, critMult: 6, bloq: false, cod: "NO3_ALTO",
+      rec: "Aporte nitrogenado en agua de riego (FAO-29). Descontar unidades de N aportadas por el agua en el Plan Nutricional para evitar exceso de vigor.",
+      cat: "AJUSTE_PLAN_NUTRICIONAL" },
+    { col: "coliformes_fecales_nmp_100ml", nombre: "Coliformes Fecales", unidad: "NMP/100mL", max: 1000, critMult: 5, bloq: false, cod: "",
+      rec: "Excede NCh 1333 para riego de hortalizas/frutas a ras de suelo. Usar riego localizado sin mojar fruta o implementar desinfección de agua.",
+      cat: "TRATAMIENTO_AGUA" }
+  ];
+const AA={pr:null,filas:[],error:'',seq:0,edit:null};
+const aaOn=()=>AGUA_RS.includes(G.rsId);
+const aaE=v=>String(v??'').replace(/[&<>'"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c]));
+const aaN=(v,d=3)=>v==null?'—':Number(v).toLocaleString('es-CL',{maximumFractionDigits:d});
+const aaF=f=>f?f.slice(8,10)+'-'+f.slice(5,7)+'-'+f.slice(0,4):'';
+const aaR=n=>Number(Number(n).toFixed(2));
+const aaTxt=t=>t.replace('Actualizar CE en ESTATICOS -> Equipos para activar','Avísanos para actualizar la CE del equipo y activar').replace(/ \((AG|ASZ)\)/g,'');
+function aaRas(r){if(r.ras>0)return r.ras;const s=(r.ca_meq_l||0)+(r.mg_meq_l||0);return r.na_meq_l>0&&s>0?r.na_meq_l/Math.sqrt(s/2):0;}
+function aaAlertas(r){
+  const o=[],p=(parametro,valor,unidad,limite,veces,estado,sev,bloq,rec,cod)=>o.push({parametro,valor,unidad,limite,veces,estado,sev,bloq,rec,cod});
+  const ph=r.ph||0;
+  if(ph>0){
+    if(ph<5.5)p('pH (Acidez)',ph,'pH','5.5 - 9.0',aaR(5.5/ph),'ACIDEZ_EXCESIVA',ph<4.5?'CRITICA':'ALTA',true,'Agua ácida moviliza Al3+, Mn2+, Cu2+ y Cd2+. Suspender fertilizantes acidificantes (urea, sulfato de amonio, ácido fosfórico) y ejecutar encalado correctivo urgente + ácidos húmicos.','PH_BAJO');
+    else if(ph>9)p('pH (Alcalinidad)',ph,'pH','5.5 - 9.0',aaR(ph/9),'ALCALINIDAD_EXCESIVA','ALTA',false,'Riesgo de precipitación de carbonatos y bloqueo de Fe, Zn, Mn y P. Evaluar acidificación controlada según bicarbonatos (HCO3-) y usar quelatos.','PH_ALTO');
+    else if(ph>8.5)p('pH (Riesgo Incrustación Goteros)',ph,'pH','8.50 (FAO goteros)',aaR(ph/8.5),'RIESGO_OBTURACION','MEDIA',false,'Dentro de NCh 1333 pero con riesgo de precipitación de carbonatos en goteros. Evitar enmiendas alcalinizantes y monitorear uniformidad (AG).','PH_ALTO');
+  }
+  const ras=aaRas(r);
+  if(ras>6)p('Relación Adsorción Sodio (RAS)',aaR(ras),'RAS','<= 6.0 (FAO-29)',aaR(ras/6),'RIESGO_SODICIDAD',ras>=9?'CRITICA':'ALTA',false,'Riesgo de sellamiento y pérdida de infiltración por sodio intercambiable. Aplicar Yeso agrícola o Calcio soluble para desplazar Na+ antes de lavar.','');
+  AA_REGLAS.forEach(g=>{
+    const v=r[g.col]||0;if(v<=0)return;
+    if(g.col==='fe_mg_l'&&v>1.5&&v<=5)return p('Hierro (Riesgo Goteros)',v,g.unidad,'1.50 (FAO goteros)',aaR(v/1.5),'RIESGO_OBTURACION','MEDIA',false,'Dentro de NCh 1333 pero con riesgo alto de taponamiento de goteros. Evitar mezcla con fosfatos, mejorar filtración y programar aforo de goteros (AG).','FE_ALTO');
+    if(g.col==='mn_mg_l'&&v>.1&&v<=.2)return p('Manganeso (Riesgo Goteros)',v,g.unidad,'0.10 (FAO goteros)',aaR(v/.1),'RIESGO_OBTURACION','MEDIA',false,'Dentro de NCh 1333 pero con riesgo moderado de obturación biológica/química en goteros. Programar aforo (AG) y limpieza preventiva de líneas.','');
+    if(v>g.max){const m=aaR(v/g.max),ino=['cd_mg_l','hg_mg_l','as_mg_l','pb_mg_l','cr_mg_l','se_mg_l'].includes(g.col);
+      p(g.nombre,v,g.unidad,'<= '+g.max,m,['hco3_meq_l','no3_n_mg_l','sdt_mg_l'].includes(g.col)?'RESTRICCION_FAO29':'EXCESO_NCH1333',m>=g.critMult?'CRITICA':(m>=1.5||ino?'ALTA':'MEDIA'),!!g.bloq,g.rec,g.cod||'');}
+  });
+  return o;
+}
+const aaOrden=l=>[...l].sort((a,b)=>'CRITICA,ALTA,MEDIA'.indexOf(a.sev)-'CRITICA,ALTA,MEDIA'.indexOf(b.sev)||b.veces-a.veces);
+
+// ---- lectura
+async function aaCargar(){
+  if(!aaOn())return;
+  const pr=document.getElementById('sp').value,seq=++AA.seq;
+  if(AA.pr!==pr){AA.filas=[];AA.pr=pr;AA.error='';}
+  const {data,error}=await db.from('sc_analisis_agua').select('*').eq('id_predio',pr).order('fecha',{ascending:false}).order('creado_en',{ascending:false});
+  if(seq!==AA.seq)return;
+  AA.error=error?'No pudimos leer los análisis de agua. Revisa la conexión y vuelve a abrir esta pestaña.':'';
+  if(!error)AA.filas=data||[];
+  aaPintar();
+}
+// Último análisis por fuente, igual que el motor (predio + estanque + equipo + fuente)
+function aaVigentes(){const m={};AA.filas.forEach(r=>{const k=[r.id_estanque,r.id_equipo,(r.fuente_agua||'GENERAL').toUpperCase()].join('|');if(!m[k])m[k]=r;});return Object.values(m);}
+function aaBloque(r,varios){
+  const al=aaOrden(aaAlertas(r)),bl=al.some(a=>a.bloq),ras=aaRas(r);
+  const cab=`${varios?`<h4 style="margin:16px 0 0;font-size:15px">${aaE(r.fuente_agua||'Agua')} · <span data-no-i18n>${aaE(aaEst(r.id_estanque))}</span></h4>`:''}
+  <div class="agq-res"><div>Fecha<b>${aaF(r.fecha)}</b></div><div>pH<b>${aaN(r.ph,2)}</b></div><div>CE (dS/m)<b>${aaN(r.ce_ds_m,2)}</b></div><div>RAS<b>${ras?aaN(ras,1):'—'}</b></div></div>`;
+  const e=bl?`<div class="agq-blq"><b>Con esta agua no conviene inyectar fertilizantes convencionales.</b> Supera el límite en ${aaE(al.filter(a=>a.bloq).map(a=>a.parametro).join(', '))}.</div>`
+    :al.length?'':`<div class="agq-ok">Lo que se midió está dentro de los límites de riego.</div>`;
+  return cab+e+al.map(a=>`<div class="agq-al"><span class="agq-sev ${a.sev}">${{CRITICA:'Crítica',ALTA:'Alta',MEDIA:'Media'}[a.sev]}</span><h4>${aaE(a.parametro)}: ${aaN(a.valor,4)} ${aaE(a.unidad==='pH'||a.unidad==='RAS'?'':a.unidad)} <span style="font-weight:500;color:#53635A">(límite ${aaE(a.limite.replace('<= ','').replace(/(\d)\.(\d)/g,'$1,$2'))})</span></h4><p>${aaE(aaTxt(a.rec))}</p></div>`).join('');
+}
+const aaEst=id=>(G.estanques||[]).find(e=>e.id_estanque===id)?.nombre||'';
+function aaHtml(){
+  const v=aaVigentes(),btn=G.puedeEditar?`<button class="agq-btn" onclick="aaAbrir()"><i class="ti ti-plus"></i>Cargar análisis</button>`:'';
+  const h=`<div class="agq-h"><div><div class="est-card-t" style="margin-bottom:2px"><i class="ti ti-droplet-half-2" style="color:#0E7490"></i>Calidad del agua</div><div class="est-card-s" style="margin-bottom:0">Último análisis de laboratorio comparado con la norma chilena de riego (NCh 1333) y FAO-29.</div></div>${btn}</div>`;
+  if(AA.error)return h+`<p class="agq-nota" style="color:#8F2219">${AA.error}</p>`;
+  if(!v.length)return h+`<p class="agq-nota">Este predio no tiene análisis de agua. Carga el informe del laboratorio y te mostramos qué parámetros están fuera de norma y qué hacer.</p>`;
+  const hist=AA.filas.length?`<details class="agq-hist"><summary>Ver los ${AA.filas.length===1?'datos cargados':AA.filas.length+' análisis cargados'}</summary><ul>${AA.filas.map(r=>`<li><span>${aaF(r.fecha)} · ${aaE(r.fuente_agua||'')} · <span data-no-i18n>${aaE(r.laboratorio||'Sin laboratorio')}</span></span>${G.puedeEditar?`<button onclick="aaAbrir('${aaE(r.id_analisis_agua)}')">Ver o corregir</button>`:''}</li>`).join('')}</ul></details>`:'';
+  return h+v.map(r=>aaBloque(r,v.length>1)).join('')+hist+`<p class="agq-nota">Por ahora estas alertas son informativas: todavía no cambian la recomendación de fertirriego.</p>`;
+}
+function aaPintar(){
+  if(!aaOn())return;
+  let d=document.getElementById('aguaCard');
+  if(!d){const w=document.querySelector('#view-balance .est-wrap');if(w){d=document.createElement('div');d.id='aguaCard';d.className='est-card';const g=w.querySelector('.est-grid-bn');w.insertBefore(d,g);}}
+  if(d)d.innerHTML=aaHtml();
+  const c=document.getElementById('mBalanceContent');
+  if(c&&isMobileView()&&GB.loaded){let m=document.getElementById('mAguaCard');if(!m){m=document.createElement('div');m.id='mAguaCard';m.className='m-card';const a=c.querySelector('.m-card');a?a.after(m):c.append(m);}m.innerHTML=aaHtml();}
+}
+const _aaBal=loadRenderBalance;loadRenderBalance=async function(){const r=await _aaBal.apply(this,arguments);aaCargar();return r;};
+const _aaMob=renderMobileBalance;renderMobileBalance=function(){const r=_aaMob.apply(this,arguments);aaPintar();return r;};
+
+// ---- formulario. Cada unidad trae el factor para llevarla a la de la tabla.
+const AA_CAMPOS=[
+ ['Lo básico',[['ph','pH',[['',1]]],['ce_ds_m','Conductividad (CE)',[['dS/m',1],['µS/cm',.001]]],['sdt_mg_l','Sólidos disueltos',[['mg/L',1]]],['ras','RAS (si viene en el informe)',[['',1]]]]],
+ ['Sales',[['ca_meq_l','Calcio',[['meq/L',1],['mg/L',1/20.04]]],['mg_meq_l','Magnesio',[['meq/L',1],['mg/L',1/12.15]]],['na_meq_l','Sodio',[['meq/L',1],['mg/L',1/22.99]]],['k_mg_l','Potasio',[['mg/L',1],['meq/L',39.1]]],['hco3_meq_l','Bicarbonato',[['meq/L',1],['mg/L',1/61.017]]],['cl_mg_l','Cloruro',[['mg/L',1],['meq/L',35.45]]],['so4_mg_l','Sulfato',[['mg/L',1],['meq/L',48.03]]],['no3_n_mg_l','Nitrato',[['mg/L N-NO₃',1],['mg/L NO₃',.2259]]],['b_mg_l','Boro',[['mg/L',1]]]]],
+ ['Metales (mg/L)',[['cu_mg_l','Cobre'],['mn_mg_l','Manganeso'],['fe_mg_l','Hierro'],['al_mg_l','Aluminio'],['zn_mg_l','Zinc'],['cd_mg_l','Cadmio'],['as_mg_l','Arsénico'],['pb_mg_l','Plomo'],['hg_mg_l','Mercurio'],['cr_mg_l','Cromo'],['ni_mg_l','Níquel'],['se_mg_l','Selenio'],['co_mg_l','Cobalto'],['ag_mg_l','Plata']].map(c=>[...c,[['mg/L',1],['µg/L',.001]]])],
+ ['Microbiológico',[['coliformes_fecales_nmp_100ml','Coliformes fecales',[['NMP',1]]],['ecoli_nmp_100ml','E. coli',[['NMP',1]]]]]];
+const AA_TODOS=AA_CAMPOS.flatMap(g=>g[1]);
+const AA_RARO={ph:[3,11],ce_ds_m:[.02,10],ras:[0,40],ca_meq_l:[0,50],mg_meq_l:[0,50],na_meq_l:[0,80],hco3_meq_l:[0,20],cu_mg_l:[0,20],mn_mg_l:[0,50],fe_mg_l:[0,100],al_mg_l:[0,200]};
+function aaAbrir(id){
+  const r=id?AA.filas.find(x=>x.id_analisis_agua===id):null;AA.edit=r;
+  let m=document.getElementById('aaModal');if(!m){m=document.createElement('div');m.id='aaModal';m.className='modal-ov';document.body.append(m);}
+  const rasCalc=r&&r.ras>0&&Math.abs(r.ras-aaRas({...r,ras:0}))<.002;   // calculado por nosotros: se recalcula si cambian las sales
+  const est=(G.estanques||[]),val=v=>v==null?'':aaE(String(v));
+  const sel=(k,ops,v)=>`<div class="f"><select id="aa_${k}">${ops.map(o=>`<option value="${aaE(o[0])}" ${o[0]===v?'selected':''}>${aaE(o[1])}</option>`).join('')}</select></div>`;
+  const txt=(k,l,t='text',x='')=>`<div class="agq-c"><label for="aa_${k}">${l}</label><div class="f"><input id="aa_${k}" type="${t}" value="${val(r?r[k]:(k==='fecha'?new Date().toLocaleDateString('en-CA',{timeZone:'America/Santiago'}):''))}" ${x}></div></div>`;
+  const num=c=>{const u=c[2];return `<div class="agq-c" data-c="${c[0]}"><label for="aa_${c[0]}">${c[1]}</label><div class="f"><input id="aa_${c[0]}" inputmode="decimal" autocomplete="off" value="${c[0]==='ras'&&rasCalc?'':val(r?.[c[0]])}">${u.length>1?`<select class="u" id="aau_${c[0]}" aria-label="Unidad de ${c[1]}">${u.map(x=>`<option value="${x[1]}">${x[0]}</option>`).join('')}</select>`:u[0][0]?`<span class="u">${u[0][0]}</span>`:''}</div><small></small></div>`;};
+  m.innerHTML=`<div class="modal-box" role="dialog" aria-modal="true" aria-labelledby="aaTit"><div class="agq-top"><h3 id="aaTit">${r?'Análisis de agua del '+aaF(r.fecha):'Cargar análisis de agua'}</h3><button class="agq-x" onclick="aaCerrar()" aria-label="Cerrar"><i class="ti ti-x"></i></button></div>
+  <div class="agq-body"><p class="agq-nota" style="margin-top:12px">Copia los valores del informe. Deja vacío lo que no se midió. Si dice "menor que" (por ejemplo &lt;0,01), escríbelo así mismo.</p>
+  <div class="agq-g">Informe</div><div class="agq-grid">${txt('fecha','Fecha de la muestra','date')}<div class="agq-c"><label for="aa_id_estanque">Estanque o fuente</label>${sel('id_estanque',est.length?est.map(e=>[e.id_estanque,e.nombre||'Estanque']):[['','Sin estanque']],r?.id_estanque??est[0]?.id_estanque)}</div><div class="agq-c"><label for="aa_fuente_agua">Tipo de agua</label>${sel('fuente_agua',[['Canal','Canal'],['Pozo','Pozo'],['Canal y Pozo','Canal y pozo'],['Lluvia','Lluvia']],r?.fuente_agua||(/pozo/i.test(est[0]?.tipo||'')?'Pozo':'Canal'))}</div>${txt('laboratorio','Laboratorio')}${txt('numero_informe','N.º de informe')}${txt('punto_muestreo','Dónde se tomó')}</div>
+  ${AA_CAMPOS.map(g=>`<div class="agq-g">${g[0]}</div><div class="agq-grid">${g[1].map(num).join('')}</div>`).join('')}
+  <div class="agq-g">Observaciones</div><div class="agq-c"><div class="f"><input id="aa_observaciones" aria-label="Observaciones" value="${val(r?.observaciones)}"></div></div></div>
+  <div class="agq-pie"><p id="aaPrev" role="status"></p><button class="agq-btn sec" onclick="aaCerrar()">Cancelar</button><button class="agq-btn" id="aaGuardar" onclick="aaGuardar()">Guardar análisis</button></div></div>`;
+  m.oninput=m.onchange=aaPrevia;m.onkeydown=e=>{if(e.key==='Escape')aaCerrar();};m.classList.add('open');aaPrevia();document.getElementById('aa_fecha').focus();
+}
+function aaCerrar(){document.getElementById('aaModal')?.classList.remove('open');}
+// "0,01" -> 0.01 · "<0,01" -> 0 y se anota · "1.234,5" -> 1234.5
+function aaLee(t){
+  t=t.trim().replace(/\s/g,'');if(!t)return{v:null};
+  const men=/^(<|menor)/i.test(t);t=t.replace(/^(<=?|menorque|menor)/i,'');
+  if(/^(nd|n\.d\.?)$/i.test(t))return{v:0,men:'no detectado'};
+  if(t.includes(',')&&t.includes('.'))t=t.lastIndexOf(',')>t.lastIndexOf('.')?t.replace(/\./g,'').replace(',','.'):t.replace(/,/g,'');else t=t.replace(',','.');
+  if(!/^\d*\.?\d+$/.test(t)&&!/^\d+\.$/.test(t))return{mal:true};
+  return men?{v:0,men:'<'+t,lim:Number(t)}:{v:Number(t)};
+}
+function aaFila(){
+  const r={},mal=[],men=[];
+  AA_TODOS.forEach(([k,l,u])=>{const i=document.getElementById('aa_'+k),x=aaLee(i.value),f=Number(document.getElementById('aau_'+k)?.value||1),c=i.closest('.agq-c'),s=c.querySelector('small');
+    c.classList.remove('mal','alerta');s.textContent='';
+    if(x.mal){mal.push(l);c.classList.add('mal');s.textContent='Escribe solo un número.';r[k]=null;return;}
+    r[k]=x.v==null?null:Number((x.v*f).toPrecision(8));
+    if(k==='ph'&&r[k]>14){mal.push(l);c.classList.add('mal');s.textContent='El pH va de 0 a 14.';return;}
+    if(x.men){const un=document.getElementById('aau_'+k)?.selectedOptions[0].text||u[0][0];men.push(l+' '+x.men+(un?' '+un:''));const g=AA_REGLAS.find(q=>q.col===k);if(g&&x.lim*f>g.max){c.classList.add('alerta');s.textContent='El laboratorio no alcanza a medir el límite ('+aaN(g.max)+').';}return;}
+    const q=AA_RARO[k];if(q&&r[k]!=null&&(r[k]<q[0]||r[k]>q[1])){c.classList.add('alerta');s.textContent='Valor poco común. Revisa la unidad.';}
+  });
+  return{r,mal,men};
+}
+function aaPrevia(){
+  const {r,mal}=aaFila(),p=document.getElementById('aaPrev'),n=AA_TODOS.filter(c=>r[c[0]]!=null).length;p.className='';
+  if(mal.length){p.className='err';p.textContent='Corrige: '+mal.join(', ')+'.';return;}
+  if(!n){p.textContent='Las alertas aparecen aquí a medida que escribes.';return;}
+  const a=aaOrden(aaAlertas(r)),ras=aaRas(r);
+  p.textContent=(a.length?`${a.length} alerta${a.length>1?'s':''}: ${a.slice(0,3).map(x=>x.parametro).join(', ')}${a.length>3?' y '+(a.length-3)+' más':''}.`:'Sin alertas con lo escrito.')+(ras?` RAS ${aaN(ras,1)}.`:'');
+}
+function aaSemana(f){const d=new Date(f+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+4-(d.getUTCDay()||7));const y=d.getUTCFullYear();return y+'-W'+String(Math.ceil(((d-Date.UTC(y,0,1))/864e5+1)/7)).padStart(2,'0');}
+async function aaGuardar(){
+  if(!aaOn()||!G.puedeEditar)return;
+  const p=document.getElementById('aaPrev'),b=document.getElementById('aaGuardar'),{r,mal,men}=aaFila(),t=k=>document.getElementById('aa_'+k).value.trim()||null;
+  const err=x=>{p.className='err';p.textContent=x;};
+  const fecha=t('fecha'),hoy=new Date().toLocaleDateString('en-CA',{timeZone:'America/Santiago'});
+  if(mal.length)return aaPrevia();
+  const pr=AA.edit?AA.edit.id_predio:document.getElementById('sp').value;if(!pr)return err('Elige un predio antes de guardar.');
+  if(!fecha)return err('Falta la fecha de la muestra.');
+  if(fecha>hoy)return err('La fecha de la muestra no puede ser futura.');
+  if(!AA_TODOS.some(c=>r[c[0]]!=null))return err('Escribe al menos un valor del informe.');
+  let obs=t('observaciones');if(men.length){const n='Bajo el límite de detección: '+men.join('; ');if(!(obs||'').includes(n))obs=[obs,n].filter(Boolean).join(' · ');}
+  if(!(r.ras>0)){const x=aaRas(r);r.ras=x?Number(x.toFixed(3)):null;}
+  const fila={...r,fecha,numero_semana:aaSemana(fecha),id_estanque:t('id_estanque'),fuente_agua:t('fuente_agua'),laboratorio:t('laboratorio'),numero_informe:t('numero_informe'),punto_muestreo:t('punto_muestreo'),observaciones:obs,actualizado_en:new Date().toISOString()};
+  b.disabled=true;b.textContent='Guardando…';let q;
+  try{
+    if(AA.edit)q=await db.from('sc_analisis_agua').update(fila).eq('id_analisis_agua',AA.edit.id_analisis_agua).select('id_analisis_agua');
+    else{AA.nuevo=AA.nuevo||'AA-'+fecha.replace(/-/g,'')+'-'+crypto.randomUUID().slice(0,8).toUpperCase();
+      q=await db.from('sc_analisis_agua').insert({...fila,id_analisis_agua:AA.nuevo,id_razon_social:G.rsId,id_predio:pr,creado_por:G.userId,creado_por_email:G.userEmail}).select('id_analisis_agua');}
+  }catch(e){q={error:e};}
+  b.disabled=false;b.textContent='Guardar análisis';
+  if(q.error&&q.error.code!=='23505'||!q.error&&!q.data?.length){console.error('[agua]',q.error);return err('No se guardó. Revisa la conexión e inténtalo de nuevo; lo que escribiste sigue aquí.');}
+  AA.nuevo=null;aaCerrar();showMaintenanceToast('Análisis de agua guardado');await aaCargar();
+}
+
+</script>
+<style>#rcAviso{position:fixed;left:50%;top:16px;transform:translate(-50%,-12px);z-index:100000;display:flex;align-items:center;gap:9px;padding:10px 16px;border-radius:12px;background:#fff;color:#2c3a2e;border:1px solid #d9e0d2;box-shadow:0 8px 26px rgba(40,55,40,.18);font:600 13.5px/1.35 inherit;font-family:inherit;opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;width:max-content;max-width:calc(100vw - 28px);box-sizing:border-box}
+#rcAviso.ver{opacity:1;transform:translate(-50%,0)}
+#rcAviso i{width:15px;height:15px;flex:none;border-radius:50%;border:2.5px solid #cfd9c6;border-top-color:#3A7040;animation:rcGira .8s linear infinite;box-sizing:border-box}
+#rcAviso.listo i{animation:none;border:0;background:#3A7040}
+#rcAviso.espera i{animation:none;border:0;background:#B0762A}
+@keyframes rcGira{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){#rcAviso,#rcAviso i{transition:none;animation-duration:2.4s}}
+</style>
+<script>
+/* 23-12-2026 · Recalculo inmediato (piloto). Al guardar o borrar un riego la base deja la RS en cola_recalculo,
+   el servicio cronoriego-recalculo la calcula y aqui se espera el "listo" para volver a leer los datos. */
+(function(){
+  const RECALC_RS=['RS-99'];                 // agregar aqui las RS que pasen al recalculo inmediato
+  const CADA=1000, MAXIMO=25000;
+  let vuelta=0, tOcultar=null;
+  function aviso(txt,cls,ms){
+    let el=document.getElementById('rcAviso');
+    if(!el){el=document.createElement('div');el.id='rcAviso';el.setAttribute('role','status');el.innerHTML='<i></i><span></span>';document.body.appendChild(el);}
+    el.lastElementChild.textContent=txt;el.className='ver '+(cls||'');
+    clearTimeout(tOcultar);if(ms)tOcultar=setTimeout(()=>{el.className=cls||'';},ms);
+  }
+  const activo=()=>typeof G!=='undefined'&&RECALC_RS.includes(G.rsId);
+  async function ultimo(){
+    const {data,error}=await db.from('cola_recalculo').select('id,estado').eq('id_razon_social',G.rsId).order('id',{ascending:false}).limit(1);
+    if(error)throw error;
+    return (data||[])[0]||null;
+  }
+  async function refrescar(dia){
+    await loadRender();
+    // el panel del dia sigue abierto y nadie esta escribiendo en el: se vuelve a dibujar con los numeros nuevos
+    if(dia&&G._dia===dia&&!tecleo&&document.getElementById('drawer')?.classList.contains('open')){
+      const d=document.getElementById('drawer'),y=[...d.querySelectorAll('*'),d].map(x=>[x,x.scrollTop]).find(x=>x[1]>0);
+      openDia(dia.f,dia.z);
+      if(y&&y[0].isConnected)y[0].scrollTop=y[1];
+    }
+    if(document.getElementById('opBody')?.offsetParent&&typeof loadRenderOperacion==='function')await loadRenderOperacion();
+    if(typeof isMobileView==='function'&&isMobileView()&&typeof renderMobileAll==='function')renderMobileAll();
+  }
+  let tecleo=false;
+  document.addEventListener('input',e=>{if(e.target.closest&&e.target.closest('#drawer'))tecleo=true;},true);
+  async function seguir(id){
+    const yo=++vuelta, t0=Date.now(), dia=G._dia;tecleo=false;
+    aviso('Recalculando tu plan de riego…');
+    while(true){
+      let u=null;try{u=await ultimo();}catch(e){}
+      if(yo!==vuelta)return;                 // hay un guardado mas nuevo: ese sigue
+      if(u&&u.id>=id&&u.estado==='listo'){try{await refrescar(dia);}catch(e){}if(yo===vuelta)aviso('Plan de riego actualizado','listo',3500);return;}
+      if((u&&u.id>=id&&u.estado==='error')||Date.now()-t0>MAXIMO){aviso('Tu registro quedó guardado. El plan se actualizará más tarde.','espera',6000);return;}
+      await new Promise(r=>setTimeout(r,CADA));
+      if(yo!==vuelta)return;
+    }
+  }
+  /* El trigger deja la fila en la cola en la misma transaccion del guardado: si no aparece una fila nueva,
+     no se guardo nada (error o cancelado) y no se avisa. */
+  function envolver(nombre,toca){
+    const orig=window[nombre];if(typeof orig!=='function')return;
+    window[nombre]=async function(...a){
+      if(!activo()||!toca(a))return orig.apply(this,a);
+      let antes=null;try{antes=await ultimo();}catch(e){return orig.apply(this,a);}
+      const r=await orig.apply(this,a);
+      try{const u=await ultimo();if(u&&(!antes||u.id>antes.id||antes.estado==='pendiente'))seguir(u.id);}catch(e){}
+      return r;
+    };
+  }
+  envolver('guardarConfirmacion',a=>a[0]==='riego');
+  envolver('guardarConfOp',()=>true);
+  envolver('regEliminar',a=>a[1]==='riego');
+})();
+
+</script>
 </body>
 </html>
