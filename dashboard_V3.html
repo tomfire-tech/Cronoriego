@@ -9875,6 +9875,16 @@ button,select,input:not([type=range]):not([type=checkbox]):not([type=radio]),.ta
 }
 @media(pointer:coarse){button,select,.tab,.m-bottom-btn,[role=button]{min-height:44px}}
 :focus-visible{outline:3px solid #2B6580!important;outline-offset:2px}
+
+/* estanque: el alto lo da el contenido; sin espacio vacio en la columna izquierda ni barras gigantes */
+@media(min-width:821px){.tq{height:auto!important;min-height:0!important;align-items:stretch}.tq-b{overflow:visible!important}.tq-g{min-height:270px!important}}
+/* casilla: lamina neta que se requiere */
+#ctbl .lam{grid-area:3/1;justify-self:end;align-self:center;font-size:12px;line-height:20px;font-weight:600;color:#1C4A60;white-space:nowrap;letter-spacing:-.01em}#ctbl .lam em{font-style:normal;font-weight:500;color:var(--tin2)}#ctbl .lam .l{display:none}
+#ctbl .cf:not(.alta) .lam .c,#ctbl .angosta .lam .c{display:none}
+#ctbl .cf:not(.alta) .rc-ferti{justify-self:center!important}#ctbl .cf:not(.alta):has(.rf-pill.nada) .rc-ferti{justify-self:start!important}#ctbl .cf.corta:not(.alta) .rc-ferti span{display:none}
+#ctbl .rc-foto.alta{grid-template-rows:20px 4px 20px 20px}#ctbl .alta .lam{grid-area:4/1;justify-self:stretch;display:flex;justify-content:space-between;font-size:14px}#ctbl .alta .lam .l{display:inline}#ctbl .alta .lam .c{display:none}
+#ctbl.holgado .rc-foto.alta{grid-template-rows:28px 8px 28px 24px}#ctbl.holgado .alta .lam{font-size:16px;line-height:24px}
+@media(max-width:1440px){#ctbl .angosta.cf:not(.alta) .rc-ferti{padding:0!important;border:0!important;background:none!important}#ctbl .angosta:not(.alta){padding-left:8px!important;padding-right:8px!important}}
 /* Sistema de diseño CronoRiego, celular (DESIGN.md) */
 @media(max-width:820px){
 /* cabecera: una fila de marca y predio, 72 px en vez de 110 */
@@ -9932,6 +9942,8 @@ input,select,textarea,.m-select{font-size:16px!important}input:not([type=range])
 @media(min-width:821px){#agPanel{bottom:16px!important;height:min(480px,calc(100vh - 160px))!important}}
 /* la sombra de los paneles cerrados se colaba por el borde izquierdo */
 #alPanel:not(.open),#mCalendarDrawer:not(.open){box-shadow:none!important}
+
+@media(max-width:820px){.cc .m-lam{font-size:12px;line-height:16px;font-weight:600;color:#1C4A60;white-space:nowrap}.week .cc .m-lam{letter-spacing:-.04em}}
 </style>
 <script>/* Sistema CronoRiego: lo que el CSS solo no puede */
 (()=>{
@@ -9942,7 +9954,12 @@ if(!c.querySelector('.aw')&&isFinite(v)){const d=document.createElement('div');d
 if(/cr[ií]tico/i.test(t)){c.querySelector('.aw')?.classList.add('r');}
 c.classList.toggle('hacer',!!c.querySelector('.rc-ferti')||/cr[ií]tico|regar|recomendado/i.test(t)&&!/sin riego/i.test(t));c.classList.toggle('hecho',/✓|listo|aplicado|confirmado/i.test(t));
 const w=c.querySelector(':scope>.rc-noconfirm');if(w){w.setAttribute('role','img');w.setAttribute('aria-label',w.title||w.textContent);b.after(w);}const f=c.querySelector('.rc-ferti span');if(f){f.textContent=es(f.textContent);const s=f.textContent.split('·');if(s.length===2){f.title=f.textContent;f.textContent=s[1].trim();}}});};
-const _c=rCal;rCal=function(){const r=_c.apply(this,arguments);if(!isMobileView())celdas();return r;};
+/* lamina neta requerida: siempre a la vista. Diario = la del dia; Acumulado = la acumulada (los mismos campos del interruptor). En mm, la segunda linea pasa a ser el tiempo */
+const otra=(zid,f)=>{if(riegoDiario())return null;const w=(G.scDia||[]).find(x=>x.id_zona===zid&&x.fecha===f);if(!w)return null;const u=VISTA.unidad;let x;try{VISTA.unidad=u==='mm'?'tiempo':'mm';x=vistaValor(w,zid);}finally{VISTA.unidad=u;}if(!x)return null;const mm=u!=='mm';return{mm,v:x.v,t:mm?x.v.toLocaleString('es-CL',{minimumFractionDigits:x.v?1:0,maximumFractionDigits:1})+' mm':x.txt.replace('min',''),l:mm?'Lámina neta':'Tiempo',lbl:(mm?'Lámina neta requerida':'Tiempo de riego')+(VISTA.modo==='dia'?' del día':' acumulada').replace('acumulada',mm?'acumulada':'acumulado')};};window.crOtra=otra;
+const medidas=()=>{const t=document.getElementById('ctbl'),q=document.querySelector('#view-riego .cal-scroll'),n=t.querySelectorAll('tbody tr').length;if(!n||!q||!q.clientHeight)return;const A=(q.clientHeight-36)/n>=(t.classList.contains('holgado')?138:92);t.querySelectorAll('.rc-foto').forEach(c=>{const w=c.clientWidth;c.classList.toggle('alta',A);c.classList.toggle('angosta',w<164);c.classList.toggle('corta',w<190);if(w<250){const p=c.querySelector('.rf-pill[data-c]');if(p&&p.textContent!==p.dataset.c)p.textContent=p.dataset.c;c.querySelectorAll('.rf-tiempo,.rc-ferti').forEach(e=>{const k=document.createTreeWalker(e,NodeFilter.SHOW_TEXT);for(let x;x=k.nextNode();){const y=x.data.replace(/(\d+)h 00min/,'$1h').replace(/(\d+h \d+)min/,'$1').replace(/(\d)[.,]0 kg/,'$1 kg');if(y!==x.data)x.data=y;}});}});};
+const lamina=()=>{document.querySelectorAll('#ctbl .rc-foto').forEach(c=>{if(c.querySelector('.lam')||!c.querySelector('.rf-tiempo'))return;const m=(c.getAttribute('onclick')||'').match(/openDia\('(\d{4}-\d\d-\d\d)','([^']+)'/);if(!m)return;const o=otra(m[2],m[1]);if(!o)return;const d=document.createElement('div');d.className='lam';d.title=o.lbl;d.innerHTML='<em class="l">'+o.l+'</em><span><em class="c">'+(o.mm?'neta ':'')+'</em>'+o.t+'</span>';c.appendChild(d);c.classList.toggle('cf',!!c.querySelector('.rc-ferti'));});medidas();};
+addEventListener('resize',()=>{if(!isMobileView())setTimeout(medidas,250);});
+const _c=rCal;rCal=function(){const r=_c.apply(this,arguments);if(!isMobileView()){celdas();lamina();requestAnimationFrame(()=>requestAnimationFrame(medidas));setTimeout(medidas,300);}return r;};
 /* indicadores: textos que caben y coma decimal */
 const kpis=()=>{if(isMobileView())return;const q=(k)=>document.querySelector('#kpib [data-kpitip="'+k+'"]');const s=(k,f)=>{const e=q(k)?.querySelector('.kpi-sub');if(e)f(e);};
 s('rec',e=>{const m=e.textContent.match(/(\d+ de \d+) operaciones/);if(m){e.title=e.textContent;e.textContent=m[1]+' operaciones';}});s('vol',e=>{const b=e.querySelector('b');if(b){e.title=e.textContent;e.innerHTML='<b>'+b.textContent.replace('%',' %')+'</b> de lo recomendado';}const u=q('vol').querySelector('.vol-u');if(u)u.textContent=' m³';});
@@ -9952,12 +9969,12 @@ const _k=rKpi;rKpi=function(){const r=_k.apply(this,arguments);kpis();return r;}
 /* balance: el filtro va en el titulo del grafico, no en una caja propia */
 const filtro=()=>{const o=document.getElementById('bnZonaFiltro'),t=document.querySelector('#view-balance .est-card.chart .est-card-t');if(!o||!t||isMobileView())return;let l=t.querySelector('.bn-ver');if(!l){l=document.createElement('label');l.className='bn-ver';l.innerHTML='Ver <select></select>';t.style.display='flex';t.style.alignItems='center';t.appendChild(l);l.querySelector('select').onchange=e=>{o.value=e.target.value;onBnZonaFiltroChange();};}const n=l.querySelector('select');if(n.innerHTML!==o.innerHTML)n.innerHTML=o.innerHTML;n.value=o.value;};
 const _s=switchTab;switchTab=function(t){const r=_s.apply(this,arguments);if(t==='balance')[100,600,1500].forEach(m=>setTimeout(filtro,m));return r;};
-const eto=()=>{const c=document.getElementById('ct');if(!c)return;const p=()=>{const t=es(c.textContent);if(t!==c.textContent)c.textContent=t;};p();new MutationObserver(p).observe(c,{childList:true,characterData:true,subtree:true});const l=document.querySelector('.cr-legend .cr-tip');if(l)l.textContent='El % es el agua aprovechable que queda. Toca un día para confirmarlo.';};
+const eto=()=>{const c=document.getElementById('ct');if(!c)return;const p=()=>{const t=es(c.textContent);if(t!==c.textContent)c.textContent=t;};p();new MutationObserver(p).observe(c,{childList:true,characterData:true,subtree:true});const l=document.querySelector('.cr-legend .cr-tip');if(l)l.textContent='% es el agua aprovechable que queda; mm, la lámina neta que se requiere.';};
 [300,1500].forEach(m=>setTimeout(()=>{try{rKpi();rCal();}catch(x){}},m));eto();
 })();
 /* Sistema CronoRiego: celular, y coma decimal en toda la plataforma */
 /* textos nuevos en ingles */
-if(typeof I18N_EN==='object'){Object.assign(I18N_EN,{"El % es el agua aprovechable que queda. Toca un día para confirmarlo.":"The % is the available water left. Tap a day to confirm it.","mm evaporados":"mm evaporated","hechas":"done","Regar":"Irrigate","Asistente de riego":"Irrigation assistant","Asistente":"Assistant","de agua":"water","Volver al diseño anterior":"Back to previous design","tareas por confirmar hoy":"tasks to confirm today","tarea por confirmar hoy":"task to confirm today","Te quedan":"You have","Te queda":"You have"});if(I18N_ON){i18nCompilar();i18nNodo(document.body);}}
+if(typeof I18N_EN==='object'){Object.assign(I18N_EN,{"% es el agua aprovechable que queda; mm, la lámina neta que se requiere.":"% is the available water left; mm, the net depth required.","Lámina neta requerida del día":"Net depth required for the day","Lámina neta requerida acumulada":"Accumulated net depth required","Lámina neta":"Net depth","neta":"net","mm evaporados":"mm evaporated","hechas":"done","Regar":"Irrigate","Asistente de riego":"Irrigation assistant","Asistente":"Assistant","de agua":"water","Volver al diseño anterior":"Back to previous design","tareas por confirmar hoy":"tasks to confirm today","tarea por confirmar hoy":"task to confirm today","Te quedan":"You have","Te queda":"You have"});if(I18N_ON){i18nCompilar();i18nNodo(document.body);}}
 (()=>{
 const N=(v,d=1)=>Number(v).toLocaleString('es-CL',{maximumFractionDigits:d});
 /* vista dia: agua, tiempo y accion en un bloque. Usa los mismos datos de la tarjeta (una por zona, en el orden de G.zonas) */
@@ -9975,7 +9992,7 @@ const _g=renderMobileCalendarGrid;renderMobileCalendarGrid=function(){const r=_g
 function casillas(){document.querySelectorAll('#mCalendarGrid .m-cal-cell:not(.cc)').forEach(c=>{const s=c.querySelector('.m-cal-sub'),k=s&&s.textContent.match(/(-?\d+)\s*%/),e=c.querySelector('.m-cal-time'),v=c.querySelector('.m-cal-volume'),t=c.querySelector('.m-cal-tiempo');if(!k)return;const p=+k[1];
 c.classList.add('cc');if(e&&/cr[ií]tic/i.test(e.textContent))c.classList.add('r');else if(c.classList.contains('has-riego'))c.classList.add('a');
 const b=document.createElement('b'),u=document.createElement('u');b.textContent=p+' %';u.innerHTML='<i style="width:'+Math.max(2,Math.min(100,p))+'%"></i>';c.prepend(b,u);
-if(t){t.childNodes.forEach(n=>{if(n.nodeType===3)n.nodeValue=n.nodeValue.replace(/min\b/,'');});u.after(t);}
+if(t){t.childNodes.forEach(n=>{if(n.nodeType===3)n.nodeValue=n.nodeValue.replace(/min\b/,'');});u.after(t);}const q=(c.getAttribute('onclick')||'').match(/'([^']+)','(\d{4}-\d\d-\d\d)'/),o=q&&window.crOtra&&crOtra(q[1],q[2]);if(o){const e=document.createElement('span');e.className='m-lam';e.title=o.lbl;e.textContent=MOBILE.calendarView==='week'&&o.mm?Math.round(o.v)+' mm':o.t;(t||u).after(e);}
 if(v&&/^0([.,]0+)?\s*mm/.test(v.textContent.trim()))v.classList.add('cero');const x=e||c.querySelector('.m-cal-empty-mark');if(x&&/^[—–-]?$/.test(x.textContent.trim())){x.className='m-cal-time';x.textContent='Sin riego';}});}
 /* operacion en celular: el boton Confirmar riego venia pegado al nombre como texto; ahora es un boton de verdad */
 const _o=renderMobileOperacion;renderMobileOperacion=function(){const r=_o.apply(this,arguments);try{const F=[...document.querySelectorAll('#opBody .op-tbl tbody tr:not(.op-eq)')];document.querySelectorAll('#mOperacionContent .m-op-card').forEach((c,i)=>{const n=F[i]&&F[i].querySelector('.op-name'),b=F[i]&&F[i].querySelector('.op-conf-btn');if(!n||!b)return;c.querySelector('h3').textContent=n.textContent.trim();(c.querySelector('.m-op-meta')||c.querySelector('summary')).after(b.cloneNode(true));});}catch(e){console.warn('[sistema]',e);}return r;};
