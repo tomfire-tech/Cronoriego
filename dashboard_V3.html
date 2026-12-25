@@ -10147,6 +10147,13 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(SR){
     mic.hidden=false;
+    // 'network' con internet = el navegador no trae dictado (Brave, Opera, ventanas dentro de otras apps)
+    const sinVoz=()=>{
+      if(!navigator.onLine)return L('La voz necesita internet y no hay señal. Escríbelo.','Voice needs internet and there is no signal. Please type it.');
+      txt.focus();
+      return matchMedia('(pointer:coarse)').matches?L('Este navegador no permite dictar desde aquí. Usa el micrófono del teclado, o abre CronoRiego en Chrome o Safari.','This browser does not support dictation here. Use the keyboard microphone, or open CronoRiego in Chrome or Safari.')
+        :L('Este navegador no permite dictar desde aquí. Abre CronoRiego en Google Chrome, o en Windows aprieta tecla Windows + H y habla.','This browser does not support dictation here. Open CronoRiego in Google Chrome, or on Windows press the Windows key + H and speak.');
+    };
     const fin=()=>{mic.classList.remove('oye');mic.setAttribute('aria-pressed','false');rec=null;textos();};
     mic.onclick=()=>{
       if(rec){rec.stop();return;}
@@ -10160,7 +10167,7 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
       r.onend=()=>{clearTimeout(silencio);const mio=rec===r;fin();if(!mio||error==='aborted')return;
         if(error==='not-allowed'||error==='service-not-allowed')msg('b',L('No tengo permiso para usar el micrófono. Actívalo en el navegador, o usa el micrófono del teclado.','I do not have permission to use the microphone. Allow it in the browser, or use the keyboard microphone.'));
         else if(oido){canal='voz';form.requestSubmit();}
-        else msg('b',error==='network'?L('La voz necesita internet y no hay señal. Escríbelo.','Voice needs internet and there is no signal. Please type it.'):L('No te escuché. Prueba de nuevo o escríbelo.','I did not hear you. Try again or type it.'));};
+        else msg('b',(error==='network'||error==='language-not-supported')?sinVoz():L('No te escuché. Prueba de nuevo o escríbelo.','I did not hear you. Try again or type it.'));};
       try{r.start();}catch(e){fin();}
     };
   }
