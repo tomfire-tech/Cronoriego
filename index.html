@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CronoRiego · Cuánto y cuándo regar cada zona de tu huerto</title>
-<meta name="description" content="Cada semana te decimos cuánto y cuándo regar cada zona de tu huerto. Balance hídrico basado en datos reales.">
+<meta name="description" content="Cada semana te decimos cuánto y cuándo regar cada zona de tu huerto. Balance hídrico basado en datos meteorológicos.">
 <link rel="icon" type="image/png" href="web/logo.png">
 <link rel="canonical" href="https://cronoriego.com/">
-<meta property="og:type" content="website"><meta property="og:url" content="https://cronoriego.com/"><meta property="og:title" content="CronoRiego · Deja de regar al ojo"><meta property="og:description" content="Cada semana te decimos cuánto y cuándo regar cada zona de tu huerto. Balance hídrico basado en datos reales."><meta property="og:image" content="https://cronoriego.com/web/portada.jpg"><meta property="og:locale" content="es_CL">
+<meta property="og:type" content="website"><meta property="og:url" content="https://cronoriego.com/"><meta property="og:title" content="CronoRiego · Deja de regar al ojo"><meta property="og:description" content="Cada semana te decimos cuánto y cuándo regar cada zona de tu huerto. Balance hídrico basado en datos meteorológicos."><meta property="og:image" content="https://cronoriego.com/web/portada.jpg"><meta property="og:locale" content="es_CL">
 <link rel="preload" as="image" href="web/amanecer.webp">
 <style>
 @font-face{font-family:Manrope;font-weight:400;font-display:swap;src:url(web/m400.woff2) format('woff2')}
@@ -220,12 +220,12 @@ footer{font-size:14px}
  <div class="av" id="a2" style="--h:26px;--x:-116px"><div><b></b><p></p></div></div>
  <div class="av" id="a3" style="--h:14px;--x:-34px"><div><b></b><p></p></div></div>
  <div class="alba" id="alba"><video id="vid" muted loop playsinline preload="auto" aria-hidden="true" src="web/amanecer.mp4"></video></div>
- <div class="hero" id="hero"><div class="w"><h1>Deja de regar<br>al ojo.</h1><div class="pie"><p>Riego de precisión: cada semana te decimos cuánto y cuándo regar cada zona de tu huerto, con datos reales.</p><div class="bb"><a class="b b1" href="#contacto">Quiero mi plan de riego</a><a class="b b2" href="#plataforma">Probar la plataforma</a></div></div></div></div>
+ <div class="hero" id="hero"><div class="w"><h1>Deja de regar<br>al ojo.</h1><div class="pie"><p>Riego de precisión: cada semana te decimos cuánto y cuándo regar cada zona, con datos meteorológicos.</p><div class="bb"><a class="b b1" href="#contacto">Quiero mi plan de riego</a><a class="b b2" href="#plataforma">Probar la plataforma</a></div></div></div></div>
  <div class="sombra" id="som"></div>
  <div class="dice" id="d1"><div><h2>La respuesta está bajo tierra.</h2></div></div>
- <div class="dice" id="d2"><div><p>Agua que tus raíces pueden usar</p><div class="num" id="num">100 %</div><p class="dia" id="dia">Recién regado</p></div></div>
- <div class="dice" id="d3"><div><h2>CronoRiego te avisa y te dice qué hacer.</h2><div class="resp"><b>Zona 2, para hoy</b><dl><div><dt>Regar</dt><dd>4 h 54 min</dd></div><div><dt>Inyectar 15-5-35</dt><dd>12,4 kg</dd></div><div><dt>Limpiar</dt><dd>1 gotero</dd></div></dl></div></div></div>
- <div class="dice" id="d4"><div><p>4 h 54 min de riego</p><div class="num" id="num2">45 %</div><h2 style="margin-top:12px">Riega sabiendo.</h2></div></div>
+ <div class="dice" id="d2"><div><p>Agua disponible, según el clima</p><div class="num" id="num">100 %</div><p class="dia" id="dia">Recién regado</p></div></div>
+ <div class="dice" id="d3"><div><h2>CronoRiego te dice cuánto regar.</h2><div class="resp"><b>Zona 2, para hoy</b><dl><div><dt>Consumo en 3 días</dt><dd>16,5 mm</dd></div><div><dt>Lluvia</dt><dd>0 mm</dd></div><div><dt>Riego recomendado</dt><dd>4 h 54 min</dd></div></dl></div></div></div>
+ <div class="dice" id="d4"><div><p>Tú riegas 4 h 54 min</p><div class="num" id="num2">45 %</div><h2 style="margin-top:12px">Riega sabiendo.</h2></div></div>
 </div></div>
 
 <section class="prob" id="problema"><div class="w"><h2>Equivocarse cuesta caro.</h2><ol>
@@ -237,18 +237,18 @@ footer{font-size:14px}
 <section class="como" id="como"><div class="w"><h2>Riego de precisión con FAO 56.</h2><p class="lead">Es el método de la FAO que se usa en el mundo para calcular cuánta agua consume un cultivo. Lo aplicamos cada día a cada zona de tu huerto y lo ajustamos con imágenes satelitales.</p>
  <div class="goteo" aria-hidden="true"><img src="web/manguera.webp" alt=""><i style="left:12.4%"></i><i style="left:37.25%;animation-delay:.6s"></i><i style="left:62.75%;animation-delay:1.3s"></i><i style="left:87.6%;animation-delay:.3s"></i></div>
  <ol class="pasos">
-  <li><h3>Clima</h3><b>5,8 <small>mm</small></b><p>Lo que evaporan en un día el sol, el viento, la temperatura y la humedad (ETo).</p></li>
+  <li><h3>Clima</h3><b>5,8 <small>mm</small></b><p>Lo que evapora un día de sol, viento y calor, según la estación meteorológica (ETo).</p></li>
   <li><h3>Cultivo</h3><b>× 0,95</b><p>Lo que consume tu huerto según su etapa y el vigor que ve el satélite (Kc).</p></li>
-  <li><h3>Suelo</h3><b>45 %</b><p>Así salen 5,5 mm al día. Con eso, la lluvia y tus riegos sabemos cuánta agua queda.</p></li>
-  <li><h3>Riego</h3><b>4 h 54 <small>min</small></b><p>El tiempo para reponerla con el caudal de tu equipo, zona por zona.</p></li></ol>
- <p class="ej">Ejemplo de una zona en verano.</p></div></section>
+  <li><h3>Suelo</h3><b>45 %</b><p>Así salen 5,5 mm al día. Con eso, la lluvia y los riegos que anotas calculamos cuánta agua queda.</p></li>
+  <li><h3>Riego</h3><b>4 h 54 <small>min</small></b><p>El tiempo recomendado para reponerla, según el caudal de tu equipo.</p></li></ol>
+ <p class="ej">Ejemplo de una zona en verano. CronoRiego recomienda; el riego lo haces tú.</p></div></section>
 
 <section class="ade" id="cuidamos"><div class="w"><h2>Y no solo miramos el agua del suelo.</h2><ul class="mas">
- <li class="s5 foto" style="background-image:var(--i-tq)"><h3>Dinámica de estanque</h3><p>Cuánta agua tienes, cuánta vas a gastar y hasta qué día te alcanza.</p><div class="g mb" aria-hidden="true" id="mb"></div></li>
+ <li class="s5 foto" style="background-image:var(--i-tq)"><h3>Dinámica de estanque</h3><p>Anotas el agua que tienes y ves hasta qué día te alcanza.</p><div class="g mb" aria-hidden="true" id="mb"></div></li>
  <li class="s4"><h3>Balance nutricional</h3><p>Lo que necesita tu huerto, lo que ya aporta el suelo y lo que falta.</p><div class="g mn" aria-hidden="true" id="mn"></div></li>
  <li class="s3"><h3>Fertirriego</h3><p>Qué producto, cuántos kilos y qué día, junto con el riego.</p><div class="g mf"><span class="et fer">15-5-35</span><span class="et fer">12,4 kg</span><span class="et fer">800 L de solución madre</span></div></li>
- <li class="s3 foto" style="background-image:var(--i-vi)"><h3>Vigor por satélite</h3><p>Vemos cada zona desde arriba y ajustamos el riego cuando cambia el huerto.</p></li>
- <li class="s4"><h3>Equipos y aforos</h3><p>Caudal, lavado de filtros y si todos los goteros entregan lo mismo.</p><div class="g ma" aria-hidden="true" id="ma"></div></li>
+ <li class="s3 foto" style="background-image:var(--i-vi)"><h3>Vigor por satélite</h3><p>Vemos cada zona desde arriba y ajustamos la recomendación cuando cambia el huerto.</p></li>
+ <li class="s4"><h3>Equipos y aforos</h3><p>Guarda en un solo lugar lo que mides en terreno.</p><div class="g mf"><span class="et sin">Caudal</span><span class="et sin">Lavado de filtros</span><span class="et sin">Aforo de goteros</span></div></li>
  <li class="s5 foto" style="background-image:var(--i-te)"><h3>Acompañamiento en terreno</h3><p>Validamos en tu huerto, ajustamos el balance y te damos soporte directo.</p></li></ul></div></section>
 
 <section class="plat" id="plataforma"><div class="w"><div class="cab"><h2>Pruébala aquí mismo.</h2><p class="lead">Toca un día, o dile que hoy no puedes regar y mira qué pasa mañana. Es un predio ficticio con datos de ejemplo.</p></div>
@@ -301,9 +301,9 @@ function cuadro(){
  texto($('#d1'),.20,.245,.31,.345);texto($('#d2'),.345,.385,.63,.665);texto($('#d3'),.665,.705,.785,.815);texto($('#d4'),.815,.85);
  // avisos: aparecen mientras baja el agua y se resuelven al regar
  const px=(X,Y)=>[(X-Math.max(0,x))*s,(Y-y)*s];
- aviso($('#a1'),px(GOT[1][0],GOT[1][1]-14),p>.415,q>.12?['bien','Gotero limpio','Volvió a entregar lo normal.']:['','Riego Ineficiente','Entrega 61 % de lo normal.']);
- aviso($('#a2'),px(856,918),p>.475,q>.42?['bien','Potasio aplicado','12,4 kg de 15-5-35 con este riego.']:['','Falta potasio','43 kg menos de lo que necesita esta temporada.']);
- aviso($('#a3'),px(ang?470:520,fre(.45)+b/2),p>.54,q>.86?['bien','Riego registrado','Zona 2 volvió a tener agua.']:q>.02?['agua','Regando','Zona 2 va en '+Math.round(mz(45,100,q))+' %.']:Math.round(a*100)<=45?['mal','Falta agua','Zona 2 bajó a 45 %. Riega hoy.']:['','Mañana toca regar','Zona 2 va en '+Math.round(a*100)+' % y sigue bajando.']);
+ aviso($('#a1'),px(GOT[1][0],GOT[1][1]-14),p>.415,['agua','Estación meteorológica','Hoy evaporó 5,8 mm y no llovió.']);
+ aviso($('#a2'),px(856,918),p>.475,['agua','Tu huerto gastó 5,5 mm','Según el clima de hoy y la etapa del cultivo.']);
+ aviso($('#a3'),px(ang?470:520,fre(.45)+b/2),p>.54,q>.86?['bien','Riego confirmado','Lo anotas tú y el cálculo se actualiza.']:q>.02?['agua','Tú riegas','Con 4 h 54 min se repone el agua.']:Math.round(a*100)<=45?['mal','Falta agua','Zona 2 bajó a 45 %. Conviene regar hoy.']:['','Mañana toca regar','Zona 2 va en '+Math.round(a*100)+' % y sigue bajando.']);
  cae.forEach((e,i)=>e.classList.toggle('cae',q>(i===1?.12:.01)&&q<.97));
  const n=Math.round(a*100);$('#num').textContent=n+' %';$('#num').style.color=n<=45?'#FFC478':'#fff';$('#dia').textContent=n>87?'Recién regado':n>64?'Un día después':n>46?'Dos días después':'Tres días después';$('#num2').textContent=Math.round(mz(45,100,q))+' %';
 }
@@ -316,7 +316,6 @@ const vid=$('#vid');if(!quieto)new IntersectionObserver(e=>e[0].isIntersecting?v
 /* ---------- mini graficos ---------- */
 $('#mb').innerHTML=Array.from({length:26},(_,i)=>{const v=i<8?62-i*5.2:i<22?84-(i-8)*5.9:0;return `<i class="${v<=2?'no':''}" style="height:${v<=2?7:v}%"></i>`}).join('');
 $('#mn').innerHTML=[['N',67,'#2F7E9E'],['P',95,'#A5701B'],['K',55,'#6B56A3'],['Ca',73,'#3E6B3D'],['Mg',39,'#A94F2A']].map(n=>`<div>${n[0]}<span><i style="width:${n[1]}%;background:${n[2]}"></i></span></div>`).join('');
-$('#ma').innerHTML=[92,96,90,94,88,95,61,93,91,96,89,94].map(v=>`<i class="${v<70?'baja':''}" style="height:${v}%"></i>`).join('')+'<b><small>Uniformidad</small>88 %</b>';
 /* ---------- pelicula ---------- */
 $('#play').onclick=()=>{$('#play').hidden=true;$('#play').style.display='none';const v=$('#pel');v.controls=true;v.play()};
 /* ---------- demo: predio ficticio. Para cambiarlo, edita DEMO ---------- */
@@ -338,10 +337,10 @@ function tranque(){const o=[];let v=2300;const ll=9;for(let i=0;i<30;i++){if(tur
  l:`<h3>Turno de agua</h3><p class="s">${fec(HOY+ll).getDate()} de ${ML[fec(HOY+ll).getMonth()]}, 1.700 m³</p><div class="par"><button data-tu="1" aria-pressed="${turno}">Llega</button><button data-tu="0" aria-pressed="${!turno}">No llega</button></div><dl><div><dt>Agua hoy</dt><dd>2.300 m³</dd></div><div><dt>Gasto por día</dt><dd>118 m³</dd></div></dl><p class="nota ${turno?'':'al'}">${turno?'Prueba qué pasa si el turno no llega.':'Sin ese turno, tienes que decidir antes qué zonas regar primero.'}</p>`}}
 function nutri(){return `<div class="nu"><h3>Qué ha recibido y qué le falta</h3><p>Kilos de la temporada, todo el predio.</p><ul>${DEMO.nut.map(n=>`<li><b>${n[0]}</b><div class="pista"><i data-w="${n[2]/n[1]*100}" style="background:${n[3]}"></i></div><span>${n[2]} de ${n[1]} kg. ${n[1]-n[2]>2?'Faltan '+(n[1]-n[2])+' kg':'Casi cubierto'}</span></li>`).join('')}</ul></div>`}
 function lado(){if(tab==='nut')return `<h3>Todo el predio</h3><p class="s">5 zonas, 11 hectáreas</p><dl><div><dt>Necesita</dt><dd>305 kg</dd></div><div><dt>Ha recibido</dt><dd>197 kg</dd></div><div><dt>Le falta</dt><dd>108 kg</dd></div></dl><p class="nota">Se calcula por zona, según la especie, el rendimiento que esperas y lo que ya aporta el suelo.</p>`;
- const z=DEMO.zonas[sel.z];if(sel.d==null)return `<h3>${z.n}</h3><p class="s">${z.e}, ${nf(z.ha,1)} ha</p><div class="mapa" id="mapa"></div><div class="par"><button data-m="ndvi" aria-pressed="${modo==='ndvi'}">Vigor (NDVI)</button><button data-m="foto" aria-pressed="${modo==='foto'}">Foto</button></div><dl><div><dt>NDVI actual</dt><dd>${nf(z.ndvi,2)}</dd></div><div><dt>Kc ajustado</dt><dd>${nf(z.kc,2)}</dd></div></dl><p class="nota">El satélite mide el vigor del cultivo. Cuando cambia el huerto, cambia el riego.</p>`;
+ const z=DEMO.zonas[sel.z];if(sel.d==null)return `<h3>${z.n}</h3><p class="s">${z.e}, ${nf(z.ha,1)} ha</p><div class="mapa" id="mapa"></div><div class="par"><button data-m="ndvi" aria-pressed="${modo==='ndvi'}">Vigor (NDVI)</button><button data-m="foto" aria-pressed="${modo==='foto'}">Foto</button></div><dl><div><dt>NDVI actual</dt><dd>${nf(z.ndvi,2)}</dd></div><div><dt>Kc ajustado</dt><dd>${nf(z.kc,2)}</dd></div></dl><p class="nota">El satélite mide el vigor del cultivo. Cuando cambia el huerto, cambia la recomendación.</p>`;
  const c=serie(sel.z)[sel.d],e=est(c,sel.d,sel.z),f=fec(sel.d),F=DEMO.ferti[sel.z],h=hz(z,c),esHoy=sel.d===HOY,cab=`<div class="suelo" role="img" aria-label="Suelo con ${c.a} % de agua"><i style="height:${c.a}%"></i></div><h3>${z.n}</h3><p class="s">${DL[(f.getDay()+6)%7]} ${f.getDate()} de ${ML[f.getMonth()]}</p>`;
  if(tab==='ferti')return cab+(c.toca?`<dl><div><dt>Producto</dt><dd>${F[0]}</dd></div><div><dt>Dosis</dt><dd>${nf(F[1],1)} kg</dd></div><div><dt>Solución madre</dt><dd>${nf(F[2])} L</dd></div></dl><p class="nota">Prepara la solución el mismo día e inyéctala durante el riego.</p>`:'<p class="nota">Este día no toca fertirriego: va junto con el riego.</p>');
- return cab+`<dl><div><dt>Agua aprovechable</dt><dd>${c.a} %</dd></div>${c.toca?`<div><dt>Tiempo de riego</dt><dd>${hm(h)}</dd></div><div><dt>Volumen</dt><dd>${nf(h*z.ha*9.4)} m³</dd></div>`:''}<div><dt>Estado</dt><dd><span class="et ${e[0]}">${e[1]}</span></dd></div></dl>`+(esHoy&&c.toca?(hecho[sel.z]?`<p class="nota ${hecho[sel.z]==='si'?'bi':'al'}">${hecho[sel.z]==='si'?'Riego registrado. Mañana la zona parte con '+serie(sel.z)[HOY+1].a+' % de agua.':'Mañana baja a '+serie(sel.z)[HOY+1].a+' % y el riego pasa a '+hm(hz(z,serie(sel.z)[HOY+1]))+'.'}</p><button class="b b4" data-r="">Deshacer</button>`:`<div class="dos"><button class="b b3" data-r="si">Confirmar</button><button class="b b4" data-r="no">Hoy no puedo</button></div>`):`<p class="nota">${sel.d<HOY?'Día ya pasado.':c.toca?'Riego programado. Se ajusta cada día con el clima y lo que registres.':'Todavía hay agua suficiente en el suelo.'}</p>`)}
+ return cab+`<dl><div><dt>Agua aprovechable</dt><dd>${c.a} %</dd></div>${c.toca?`<div><dt>Tiempo de riego</dt><dd>${hm(h)}</dd></div><div><dt>Volumen</dt><dd>${nf(h*z.ha*9.4)} m³</dd></div>`:''}<div><dt>Estado</dt><dd><span class="et ${e[0]}">${e[1]}</span></dd></div></dl>`+(esHoy&&c.toca?(hecho[sel.z]?`<p class="nota ${hecho[sel.z]==='si'?'bi':'al'}">${hecho[sel.z]==='si'?'Riego registrado. Mañana la zona parte con '+serie(sel.z)[HOY+1].a+' % de agua.':'Mañana baja a '+serie(sel.z)[HOY+1].a+' % y el riego pasa a '+hm(hz(z,serie(sel.z)[HOY+1]))+'.'}</p><button class="b b4" data-r="">Deshacer</button>`:`<div class="dos"><button class="b b3" data-r="si">Ya regué</button><button class="b b4" data-r="no">Hoy no puedo</button></div>`):`<p class="nota">${sel.d<HOY?'Día ya pasado.':c.toca?'Riego recomendado. Se ajusta cada día con el clima y lo que registres.':'Todavía hay agua suficiente en el suelo.'}</p>`)}
 let mp;function mapa(){const el=$('#mapa');if(!el)return;const va=()=>{if(!$('#mapa')||!window.L)return;const {lat,lon,d}=DEMO.loc,b=[[lat-d,lon-d],[lat+d,lon+d]];if(mp){mp.remove();mp=null}mp=L.map($('#mapa'),{zoomControl:false,dragging:false,scrollWheelZoom:false,doubleClickZoom:false,touchZoom:false,boxZoom:false,keyboard:false,attributionControl:false});L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}',{maxZoom:19}).addTo(mp);mp._v=L.imageOverlay(vigor(sel.z),b,{opacity:modo==='ndvi'?.72:0}).addTo(mp);mp.fitBounds(b)};
  if(window.L)return va();if(!mapa.p){mapa.p=1;const c=document.createElement('link');c.rel='stylesheet';c.href='https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';document.head.append(c);const s=document.createElement('script');s.src='https://unpkg.com/leaflet@1.9.4/dist/leaflet.js';s.onload=va;document.head.append(s)}
  el.style.background=`url(${vigor(sel.z)}) center/cover`}
