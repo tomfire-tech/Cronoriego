@@ -9933,13 +9933,13 @@ input,select,textarea,.m-select{font-size:16px!important}input:not([type=range])
 .cc .m-cal-time{font-weight:700;color:var(--tin2)!important}.cc.r .m-cal-time{color:#9C3F1F!important}.cc.a .m-cal-time{color:#7A5200!important}.cc .m-cal-tiempo{color:var(--tin)!important;font-weight:600!important}.cc .m-cal-ferti-pill{color:#2A5730!important;white-space:normal!important}.cc .m-cal-tiempo i,.cc .m-cal-tiempo small,.cc .m-cal-icons,.cc .m-cal-sub,.cc .cero{display:none!important}
 .week .cc{padding:8px 2px!important;min-height:64px!important;text-align:center}.week .cc>b{font-size:14px}.week .cc .m-cal-time,.week .cc .m-cal-ferti-pill,.week .cc .m-cal-lluvia{display:none!important}.week .cc .m-cal-tiempo,.week .cc .m-cal-volume{text-align:center!important;letter-spacing:-.04em;white-space:normal!important}.week .cc>u{margin:0 4px}
 /* asistente: va en la cabecera, no flota encima de los datos */
-.m-header-actions #agBtn:not([hidden]){position:static!important;width:44px!important;height:44px!important;border-radius:8px!important;font-size:20px!important;box-shadow:none!important;display:grid!important;place-items:center;flex:none}#agPanel{bottom:88px!important}
+.m-header-actions #agBtn:not([hidden]){position:static!important;z-index:auto!important;width:44px!important;height:44px!important;border-radius:8px!important;font-size:20px!important;box-shadow:none!important;display:grid!important;place-items:center;flex:none}#agPanel{bottom:88px!important}
 .m-context-text strong{overflow:hidden}.m-context-text small.todos{display:none}
 #mView-riego .m-cal-toolbar{top:-16px!important;margin:0 -16px 8px!important;padding:8px 16px!important;background:#F4F7F4!important;z-index:7!important;border-bottom:1px solid var(--lin)!important}
 }
 @media(max-width:820px){.ag3-x span{white-space:nowrap}.ag3-x span:last-child:nth-child(n+6){display:none}.m-op-card .op-conf-btn{min-height:44px;width:calc(100% - 32px);justify-content:center;font-size:14px!important;border-radius:8px!important;margin:8px 16px!important}}
 /* asistente en computador: en la franja del titulo, no encima de la tabla */
-#franjaCampo #agBtn:not([hidden]){position:static!important;width:auto!important;height:32px!important;padding:0 12px!important;border-radius:8px!important;box-shadow:none!important;display:inline-flex!important;align-items:center;gap:8px;font:600 14px/20px Manrope,sans-serif!important;margin-left:auto!important}#franjaCampo #agBtn+a.ant{margin-left:8px!important}#agBtn span{display:none}#franjaCampo #agBtn span{display:inline}
+#franjaCampo #agBtn:not([hidden]){position:static!important;z-index:auto!important;width:auto!important;height:32px!important;padding:0 12px!important;border-radius:8px!important;box-shadow:none!important;display:inline-flex!important;align-items:center;gap:8px;font:600 14px/20px Manrope,sans-serif!important;margin-left:auto!important}#franjaCampo #agBtn+a.ant{margin-left:8px!important}#agBtn span{display:none}#franjaCampo #agBtn span{display:inline}
 @media(min-width:821px){#agPanel{bottom:16px!important;height:min(480px,calc(100vh - 160px))!important}}
 /* la sombra de los paneles cerrados se colaba por el borde izquierdo */
 #alPanel:not(.open),#mCalendarDrawer:not(.open){box-shadow:none!important}
@@ -10147,13 +10147,6 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
   const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(SR){
     mic.hidden=false;
-    // 'network' con internet = el navegador no trae dictado (Brave, Opera, ventanas dentro de otras apps)
-    const sinVoz=()=>{
-      if(!navigator.onLine)return L('La voz necesita internet y no hay señal. Escríbelo.','Voice needs internet and there is no signal. Please type it.');
-      txt.focus();
-      return matchMedia('(pointer:coarse)').matches?L('Este navegador no permite dictar desde aquí. Usa el micrófono del teclado, o abre CronoRiego en Chrome o Safari.','This browser does not support dictation here. Use the keyboard microphone, or open CronoRiego in Chrome or Safari.')
-        :L('Este navegador no permite dictar desde aquí. Abre CronoRiego en Google Chrome, o en Windows aprieta tecla Windows + H y habla.','This browser does not support dictation here. Open CronoRiego in Google Chrome, or on Windows press the Windows key + H and speak.');
-    };
     const fin=()=>{mic.classList.remove('oye');mic.setAttribute('aria-pressed','false');rec=null;textos();};
     mic.onclick=()=>{
       if(rec){rec.stop();return;}
@@ -10167,12 +10160,17 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
       r.onend=()=>{clearTimeout(silencio);const mio=rec===r;fin();if(!mio||error==='aborted')return;
         if(error==='not-allowed'||error==='service-not-allowed')msg('b',L('No tengo permiso para usar el micrófono. Actívalo en el navegador, o usa el micrófono del teclado.','I do not have permission to use the microphone. Allow it in the browser, or use the keyboard microphone.'));
         else if(oido){canal='voz';form.requestSubmit();}
-        else msg('b',(error==='network'||error==='language-not-supported')?sinVoz():L('No te escuché. Prueba de nuevo o escríbelo.','I did not hear you. Try again or type it.'));};
+        else msg('b',error==='network'?L('La voz necesita internet y no hay señal. Escríbelo.','Voice needs internet and there is no signal. Please type it.'):L('No te escuché. Prueba de nuevo o escríbelo.','I did not hear you. Try again or type it.'));};
       try{r.start();}catch(e){fin();}
     };
   }
   textos();
 })();
+</script>
+<script>
+/* 25-12-2026: al abrir un panel o ventana, el chat se esconde (conserva la conversacion) */
+(()=>{const c=document.getElementById('agPanel');if(!c)return;const o=new MutationObserver(L=>{if(!c.hidden&&L.some(m=>m.target.classList.contains('open')&&!/(^| )open( |$)/.test(m.oldValue||'')))agenteToggle();});
+['drawer','alPanel','mdl','meq','fdrawer','mMasSheet','mtExportModal'].forEach(i=>{const e=document.getElementById(i);if(e)o.observe(e,{attributes:true,attributeFilter:['class'],attributeOldValue:true});});})();
 </script>
 </body>
 </html>
