@@ -301,7 +301,7 @@ function cuadro(){
  texto($('#d1'),.20,.245,.31,.345);texto($('#d2'),.345,.385,.63,.665);texto($('#d3'),.665,.705,.785,.815);texto($('#d4'),.815,.85);
  // avisos: aparecen mientras baja el agua y se resuelven al regar
  const px=(X,Y)=>[(X-Math.max(0,x))*s,(Y-y)*s];
- aviso($('#a1'),px(GOT[1][0],GOT[1][1]-14),p>.415,q>.12?['bien','Gotero limpio','Volvió a entregar lo normal.']:['','Gotero tapado','Entrega 61 % de lo normal.']);
+ aviso($('#a1'),px(GOT[1][0],GOT[1][1]-14),p>.415,q>.12?['bien','Gotero limpio','Volvió a entregar lo normal.']:['','Riego Ineficiente','Entrega 61 % de lo normal.']);
  aviso($('#a2'),px(856,918),p>.475,q>.42?['bien','Potasio aplicado','12,4 kg de 15-5-35 con este riego.']:['','Falta potasio','43 kg menos de lo que necesita esta temporada.']);
  aviso($('#a3'),px(ang?470:520,fre(.45)+b/2),p>.54,q>.86?['bien','Riego registrado','Zona 2 volvió a tener agua.']:q>.02?['agua','Regando','Zona 2 va en '+Math.round(mz(45,100,q))+' %.']:Math.round(a*100)<=45?['mal','Falta agua','Zona 2 bajó a 45 %. Riega hoy.']:['','Mañana toca regar','Zona 2 va en '+Math.round(a*100)+' % y sigue bajando.']);
  cae.forEach((e,i)=>e.classList.toggle('cae',q>(i===1?.12:.01)&&q<.97));
