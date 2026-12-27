@@ -8560,7 +8560,7 @@ function i18nInit(){                             // se llama cuando ya se conoce
   <form id="agForm" onsubmit="agenteEnviar(event)"><input id="agTxt" autocomplete="off" placeholder="Ej: Zona 3, hoy, 6 horas"><button type="submit" aria-label="Enviar"><i class="ti ti-send"></i></button></form>
 </div>
 <script>
-const AGENTE_RS=['RS-99'];   // 17-12-2026: piloto solo en la cuenta de pruebas
+const AGENTE_RS={includes:rs=>!!rs};   // 27-12-2026: abierto a todas las cuentas
 function agenteInit(){
   const b=document.getElementById('agBtn');if(!b)return;
   b.hidden=!AGENTE_RS.includes(G.rsId);
@@ -9820,7 +9820,7 @@ async function aaGuardar(){
   envolver('guardarConfirmacion',a=>a[0]==='riego');
   envolver('guardarConfOp',()=>true);
   envolver('regEliminar',a=>a[1]==='riego');
-  window.recalcEnvolver=envolver;            // lo usa el asistente
+  window.recalcActivo=activo;window.recalcEnvolver=envolver;            // lo usa el asistente
 })();
 
 </script>
@@ -10134,7 +10134,7 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
       msg('b',r?.respuesta||r?.error||L('Sin respuesta.','No answer.'));
       if(body.texto&&abierta&&/^(Registrado|Saved|\d+ (riegos registrados|irrigations saved)|Listo, no registr|Done, nothing)/.test(r?.respuesta||'')){abierta.fijar();abierta=null;}
     }
-    if(r?.registrado&&!window.recalcEnvolver){try{await onEquipo();}catch(e){}}
+    if(r?.registrado&&!(window.recalcActivo&&window.recalcActivo())){try{await onEquipo();}catch(e){}}
     return r;
   }
   window.agenteLlamar=llamar;
@@ -10180,6 +10180,7 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
 #anTxt{width:100%;box-sizing:border-box;min-height:72px;border:1px solid #B9C5B4;border-radius:8px;padding:10px 12px;font:400 16px/24px Manrope,sans-serif;color:#1E2E26;background:#fff;resize:vertical}
 #anotBox .an-campos{display:flex;flex-wrap:wrap;gap:12px}
 #anotBox .an-campos label{display:flex;flex-direction:column;gap:4px;font:500 12px/16px Manrope,sans-serif;color:#4A5C52;flex:1 1 180px}
+#anotBox .an-campos label[hidden]{display:none}
 #anotBox .an-campos input,#anotBox .an-campos select{height:44px;box-sizing:border-box;border:1px solid #B9C5B4;border-radius:8px;background:#fff;color:#1E2E26;font:400 14px/20px Manrope,sans-serif;padding:0 8px}
 #anotBox .an-pie{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
 #anotBox .an-foto{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #B9C5B4;border-radius:8px;background:#fff;color:#1E2E26;font-weight:500;cursor:pointer}
@@ -10224,7 +10225,7 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
    Todo lo ve y edita cualquier usuario de la misma razón social (RLS de Supabase). */
 (function(){
   if(typeof db==='undefined'||typeof G==='undefined')return;
-  const ANOT_RS=['RS-99'];
+  const ANOT_RS={includes:rs=>!!rs};   // 27-12-2026: abierto a todas las cuentas
   const $=id=>document.getElementById(id);
   const EN=()=>localStorage.getItem('cr_idioma')==='en', L=(es,en)=>EN()?en:es;
   const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -10277,6 +10278,10 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
     const {data:zs}=await db.from('v_zonas').select('id_zona,nombre,id_predio').eq('id_razon_social',G.rsId).eq('activa','Sí').order('nombre');
     cat.zonas=zs||[];
     const pr=[...new Set(cat.zonas.map(z=>z.id_predio).filter(Boolean))];
+    if(pr.length>1){          // con varios predios, cada zona dice de cuál es
+      const np={};[...($('sp')?.options||[])].forEach(o=>np[o.value]=o.text);
+      cat.zonas.forEach(z=>{z.nombre=z.nombre+' ('+(np[z.id_predio]||z.id_predio)+')';});
+    }
     if(pr.length){
       const [{data:eq},{data:es}]=await Promise.all([
         db.from('v_equipos').select('id_equipo,nombre,id_predio').in('id_predio',pr),
@@ -10288,7 +10293,7 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
 
   /* ---------- leer y pintar ---------- */
   async function cargar(){
-    const {data,error}=await db.from('anotaciones').select('*, anotacion_fotos(id,ruta,nombre)')
+    const {data,error}=await db.from('anotaciones').select('*, anotacion_fotos(id,ruta,nombre)').eq('id_razon_social',G.rsId)
       .order('estado',{ascending:true}).order('creado_en',{ascending:false}).limit(300);
     if(error){$('anLista').innerHTML='<div class="an-vacio"><i class="ti ti-alert-triangle"></i>'+E(L('No pude cargar las anotaciones.','Could not load the notes.'))+'</div>';return;}
     datos=data||[];pintar();
