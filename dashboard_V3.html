@@ -10172,5 +10172,309 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
 (()=>{const c=document.getElementById('agPanel');if(!c)return;const o=new MutationObserver(L=>{if(!c.hidden&&L.some(m=>m.target.classList.contains('open')&&!/(^| )open( |$)/.test(m.oldValue||'')))agenteToggle();});
 ['drawer','alPanel','mdl','meq','fdrawer','mMasSheet','mtExportModal'].forEach(i=>{const e=document.getElementById(i);if(e)o.observe(e,{attributes:true,attributeFilter:['class'],attributeOldValue:true});});})();
 </script>
+<style id="anotaciones">
+#anotBox{max-width:860px;display:flex;flex-direction:column;gap:16px;font:400 14px/20px Manrope,sans-serif;color:#1E2E26}
+#anotBox .an-nueva{background:#FDFDFB;border:1px solid #DCE3D8;border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:12px}
+#anotBox .an-tipos,#anotBox .an-filtros{display:flex;gap:8px}
+#anotBox .an-tipos button,#anotBox .an-filtros button{min-height:44px;padding:0 16px;border:1px solid #B9C5B4;border-radius:8px;background:#fff;color:#1E2E26;font:500 14px/20px Manrope,sans-serif;cursor:pointer}
+#anotBox .an-tipos button.on,#anotBox .an-filtros button.on{background:#3E6B3D;border-color:#3E6B3D;color:#fff;font-weight:700}
+#anTxt{width:100%;box-sizing:border-box;min-height:72px;border:1px solid #B9C5B4;border-radius:8px;padding:10px 12px;font:400 16px/24px Manrope,sans-serif;color:#1E2E26;background:#fff;resize:vertical}
+#anotBox .an-campos{display:flex;flex-wrap:wrap;gap:12px}
+#anotBox .an-campos label{display:flex;flex-direction:column;gap:4px;font:500 12px/16px Manrope,sans-serif;color:#4A5C52;flex:1 1 180px}
+#anotBox .an-campos input,#anotBox .an-campos select{height:44px;box-sizing:border-box;border:1px solid #B9C5B4;border-radius:8px;background:#fff;color:#1E2E26;font:400 14px/20px Manrope,sans-serif;padding:0 8px}
+#anotBox .an-pie{display:flex;flex-wrap:wrap;align-items:center;gap:12px}
+#anotBox .an-foto{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:1px solid #B9C5B4;border-radius:8px;background:#fff;color:#1E2E26;font-weight:500;cursor:pointer}
+#anotBox .an-foto i{color:#3E6B3D;font-size:20px}
+#anFotosN{color:#4A5C52;font-size:12px;line-height:16px}
+#anGuardar{margin-left:auto;min-height:44px;padding:0 20px;border:0;border-radius:8px;background:#3E6B3D;color:#fff;font:700 14px/20px Manrope,sans-serif;cursor:pointer}
+#anGuardar:disabled{background:#A9B8A5;cursor:default}
+#anError{margin:0;color:#B4522B;font-size:13px;line-height:18px;min-height:0}
+#anError:empty{display:none}
+#anotBox .an-i{background:#FDFDFB;border:1px solid #DCE3D8;border-radius:12px;padding:12px 16px;display:flex;gap:12px;align-items:flex-start}
+#anotBox .an-i+.an-i{margin-top:8px}
+#anotBox .an-i>i{font-size:20px;color:#4A5C52;flex:none;margin-top:2px}
+#anotBox .an-i.hecha{background:#F4F6F2}
+#anotBox .an-i.hecha .an-txt{color:#4A5C52;text-decoration:line-through}
+#anotBox .an-c{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px}
+#anotBox .an-txt{font-size:16px;line-height:24px;overflow-wrap:anywhere;white-space:pre-wrap}
+#anotBox .an-meta{display:flex;flex-wrap:wrap;gap:8px;align-items:center;font-size:12px;line-height:16px;color:#4A5C52}
+#anotBox .an-chip{padding:2px 8px;border-radius:4px;background:#EAF1E4;color:#2F4A2E;font-weight:500}
+#anotBox .an-chip.vence{background:#FBF1DE;color:#8A5A12}
+#anotBox .an-chip.tarde{background:#F7E7E0;color:#8E3F1F}
+#anotBox .an-fotos{display:flex;flex-wrap:wrap;gap:8px}
+#anotBox .an-fotos a{display:block;width:72px;height:72px;border-radius:8px;overflow:hidden;border:1px solid #DCE3D8;background:#EFEFEF}
+#anotBox .an-fotos img{width:100%;height:100%;object-fit:cover;display:block}
+#anotBox .an-acc{display:flex;gap:4px;flex:none}
+#anotBox .an-acc button{width:44px;height:44px;border:0;background:none;color:#4A5C52;border-radius:8px;font-size:20px;cursor:pointer}
+#anotBox .an-acc button:hover{background:#EFF3EC}
+#anotBox .an-vacio{padding:32px 16px;text-align:center;color:#4A5C52}
+#anotBox .an-vacio i{font-size:32px;color:#B9C5B4;display:block;margin-bottom:8px}
+@media(max-width:820px){#anotBox{gap:12px}#anotBox .an-nueva{padding:12px}#anGuardar{width:100%;margin-left:0}}
+</style>
+<script>
+/* 27-12-2026 · Anotaciones y tareas. Pestaña nueva, solo para las RS de ANOT_RS.
+   Nota o tarea, con zona/equipo/estanque opcional, responsable, vencimiento y fotos.
+   Todo lo ve y edita cualquier usuario de la misma razón social (RLS de Supabase). */
+(function(){
+  if(typeof db==='undefined'||typeof G==='undefined')return;
+  const ANOT_RS=['RS-99'];
+  const $=id=>document.getElementById(id);
+  const EN=()=>localStorage.getItem('cr_idioma')==='en', L=(es,en)=>EN()?en:es;
+  const E=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const hoy=()=>new Date().toISOString().slice(0,10);
+  const fecha=f=>{if(!f)return'';const d=String(f).slice(0,10);return d.slice(8,10)+'-'+d.slice(5,7)+'-'+d.slice(0,4);};
+  const activo=()=>ANOT_RS.includes(G.rsId);
+
+  let cat={zonas:[],equipos:[],estanques:[]}, datos=[], tipo='nota', filtro='abiertas', ocupado=false, montado=false;
+
+  /* ---------- armado del panel ---------- */
+  const box=document.createElement('div');
+  box.id='anotBox';
+  box.innerHTML=
+   '<div class="an-nueva">'
+  +'<div class="an-tipos" role="group" id="anTipos"><button type="button" data-t="nota" class="on"></button><button type="button" data-t="tarea"></button></div>'
+  +'<textarea id="anTxt" rows="3" maxlength="2000"></textarea>'
+  +'<div class="an-campos"><label id="anLDonde"><span></span><select id="anDonde"></select></label>'
+  +'<label id="anLResp" hidden><span></span><input id="anResp" maxlength="60" autocomplete="off"></label>'
+  +'<label id="anLVence" hidden><span></span><input id="anVence" type="date"></label></div>'
+  +'<div class="an-pie"><label class="an-foto"><input type="file" id="anFotos" accept="image/*" multiple hidden><i class="ti ti-camera"></i><span></span></label>'
+  +'<span id="anFotosN"></span><button type="button" id="anGuardar"></button></div>'
+  +'<p id="anError" role="alert" aria-live="polite"></p></div>'
+  +'<div class="an-filtros" role="group" id="anFiltros"><button type="button" data-f="abiertas" class="on"></button><button type="button" data-f="todas"></button></div>'
+  +'<div id="anLista" aria-live="polite"></div>';
+
+  function textos(){
+    const t=$('anTipos').children;t[0].textContent=L('Nota','Note');t[1].textContent=L('Tarea','Task');
+    const f=$('anFiltros').children;f[0].textContent=L('Por hacer','To do');f[1].textContent=L('Todas','All');
+    $('anTxt').placeholder=tipo==='nota'?L('¿Qué pasó en el campo?','What happened in the field?'):L('¿Qué hay que hacer?','What needs to be done?');
+    $('anTxt').setAttribute('aria-label',$('anTxt').placeholder);
+    $('anLDonde').firstElementChild.textContent=L('Dónde','Where');
+    $('anLResp').firstElementChild.textContent=L('Responsable','Assigned to');
+    $('anLVence').firstElementChild.textContent=L('Para cuándo','Due date');
+    $('anotBox').querySelector('.an-foto span').textContent=L('Agregar fotos','Add photos');
+    $('anGuardar').textContent=L('Guardar','Save');
+  }
+
+  function donde(){
+    const s=$('anDonde');s.innerHTML='';
+    s.add(new Option(L('Todo el predio','Whole farm'),''));
+    const g=(et,items,pre)=>{if(!items.length)return;const o=document.createElement('optgroup');o.label=et;
+      items.forEach(x=>{const op=new Option(x.nombre||x.id,pre+'|'+x.id);o.appendChild(op);});s.appendChild(o);};
+    g(L('Zonas','Zones'),cat.zonas.map(z=>({id:z.id_zona,nombre:z.nombre})),'z');
+    g(L('Equipos','Equipment'),cat.equipos.map(q=>({id:q.id_equipo,nombre:q.nombre})),'q');
+    g(L('Estanques','Reservoirs'),cat.estanques.map(e=>({id:e.id_estanque,nombre:e.nombre})),'e');
+  }
+
+  async function catalogo(){
+    if(cat.zonas.length)return;
+    const {data:zs}=await db.from('v_zonas').select('id_zona,nombre,id_predio').eq('id_razon_social',G.rsId).eq('activa','Sí').order('nombre');
+    cat.zonas=zs||[];
+    const pr=[...new Set(cat.zonas.map(z=>z.id_predio).filter(Boolean))];
+    if(pr.length){
+      const [{data:eq},{data:es}]=await Promise.all([
+        db.from('v_equipos').select('id_equipo,nombre,id_predio').in('id_predio',pr),
+        db.from('v_estanques').select('id_estanque,nombre,id_predio').in('id_predio',pr)]);
+      cat.equipos=eq||[];cat.estanques=es||[];
+    }
+    donde();
+  }
+
+  /* ---------- leer y pintar ---------- */
+  async function cargar(){
+    const {data,error}=await db.from('anotaciones').select('*, anotacion_fotos(id,ruta,nombre)')
+      .order('estado',{ascending:true}).order('creado_en',{ascending:false}).limit(300);
+    if(error){$('anLista').innerHTML='<div class="an-vacio"><i class="ti ti-alert-triangle"></i>'+E(L('No pude cargar las anotaciones.','Could not load the notes.'))+'</div>';return;}
+    datos=data||[];pintar();
+  }
+
+  function nombreDe(a){
+    if(a.id_zona)return (cat.zonas.find(z=>z.id_zona===a.id_zona)||{}).nombre||a.id_zona;
+    if(a.id_equipo)return (cat.equipos.find(q=>q.id_equipo===a.id_equipo)||{}).nombre||a.id_equipo;
+    if(a.id_estanque)return (cat.estanques.find(e=>e.id_estanque===a.id_estanque)||{}).nombre||a.id_estanque;
+    return '';
+  }
+
+  function pintar(){
+    const l=$('anLista');
+    const ver=datos.filter(a=>filtro==='todas'||!(a.tipo==='tarea'&&a.estado==='hecha'));
+    if(!ver.length){l.innerHTML='<div class="an-vacio"><i class="ti ti-notes"></i>'+E(filtro==='todas'?L('Todavía no hay anotaciones.','No notes yet.'):L('No hay nada por hacer.','Nothing to do.'))+'</div>';return;}
+    l.innerHTML=ver.map(a=>{
+      const tarea=a.tipo==='tarea', hecha=tarea&&a.estado==='hecha';
+      const ic=hecha?'ti-circle-check':tarea?'ti-square':'ti-note';
+      const chips=[];
+      const d=nombreDe(a);if(d)chips.push('<span class="an-chip">'+E(d)+'</span>');
+      if(tarea&&a.responsable)chips.push('<span class="an-chip">'+E(a.responsable)+'</span>');
+      if(tarea&&a.vence&&!hecha)chips.push('<span class="an-chip '+(a.vence<hoy()?'tarde':'vence')+'">'+E(L('Para ','Due ')+fecha(a.vence))+'</span>');
+      const quien=(a.creado_por||'').split('@')[0];
+      const fotos=(a.anotacion_fotos||[]).map(f=>'<a data-ruta="'+E(f.ruta)+'" target="_blank" rel="noopener"><img alt="'+E(f.nombre||'foto')+'" loading="lazy"></a>').join('');
+      return '<div class="an-i'+(hecha?' hecha':'')+'" data-id="'+E(a.id)+'">'
+        +'<i class="ti '+ic+'" aria-hidden="true"></i><div class="an-c">'
+        +'<div class="an-txt">'+E(a.texto)+'</div>'
+        +'<div class="an-meta">'+chips.join('')+'<span>'+E(quien+' · '+fecha(a.creado_en))+'</span></div>'
+        +(fotos?'<div class="an-fotos">'+fotos+'</div>':'')+'</div>'
+        +'<div class="an-acc">'
+        +(tarea?'<button type="button" data-a="estado" aria-label="'+E(hecha?L('Reabrir','Reopen'):L('Marcar hecha','Mark done'))+'" title="'+E(hecha?L('Reabrir','Reopen'):L('Marcar hecha','Mark done'))+'"><i class="ti '+(hecha?'ti-rotate':'ti-check')+'"></i></button>':'')
+        +'<button type="button" data-a="borrar" aria-label="'+E(L('Borrar','Delete'))+'" title="'+E(L('Borrar','Delete'))+'"><i class="ti ti-trash"></i></button>'
+        +'</div></div>';
+    }).join('');
+    l.querySelectorAll('.an-fotos a').forEach(async a=>{
+      const {data}=await db.storage.from('anotaciones').createSignedUrl(a.dataset.ruta,3600);
+      if(data&&data.signedUrl){a.href=data.signedUrl;a.firstElementChild.src=data.signedUrl;}
+    });
+  }
+
+  /* ---------- guardar ---------- */
+  async function guardar(){
+    if(ocupado)return;
+    const texto=$('anTxt').value.trim(), err=$('anError');
+    err.textContent='';
+    if(!texto){err.textContent=L('Escribe algo primero.','Write something first.');$('anTxt').focus();return;}
+    const v=$('anDonde').value, [k,id]=v?v.split('|'):['',''];
+    const fila={id_razon_social:G.rsId,tipo,texto,creado_por:G.userEmail,
+      id_zona:k==='z'?id:null,id_equipo:k==='q'?id:null,id_estanque:k==='e'?id:null,
+      responsable:tipo==='tarea'?($('anResp').value.trim()||null):null,
+      vence:tipo==='tarea'?($('anVence').value||null):null};
+    ocupado=true;$('anGuardar').disabled=true;$('anGuardar').textContent=L('Guardando…','Saving…');
+    try{
+      const {data,error}=await db.from('anotaciones').insert(fila).select('id').single();
+      if(error)throw error;
+      const fs=[...($('anFotos').files||[])];
+      for(const f of fs){
+        const ext=(f.name.split('.').pop()||'jpg').toLowerCase().replace(/[^a-z0-9]/g,'').slice(0,4)||'jpg';
+        const ruta=G.rsId+'/'+data.id+'/'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
+        const {error:e2}=await db.storage.from('anotaciones').upload(ruta,f,{contentType:f.type||'image/jpeg'});
+        if(e2)throw e2;
+        await db.from('anotacion_fotos').insert({id_anotacion:data.id,ruta,nombre:f.name.slice(0,120),bytes:f.size,subido_por:G.userEmail});
+      }
+      $('anTxt').value='';$('anResp').value='';$('anVence').value='';$('anFotos').value='';$('anFotosN').textContent='';
+      await cargar();
+    }catch(e){err.textContent=L('No se pudo guardar: ','Could not save: ')+(e.message||e);}
+    ocupado=false;$('anGuardar').disabled=false;textos();
+  }
+
+  async function accion(id,que){
+    const a=datos.find(x=>x.id===id);if(!a)return;
+    if(que==='estado'){
+      const hecha=a.estado==='hecha';
+      await db.from('anotaciones').update({estado:hecha?'pendiente':'hecha',cerrado_por:hecha?null:G.userEmail,cerrado_en:hecha?null:new Date().toISOString()}).eq('id',id);
+    }else{
+      if(!confirm(L('¿Borrar esta anotación?','Delete this note?')))return;
+      const rutas=(a.anotacion_fotos||[]).map(f=>f.ruta);
+      if(rutas.length)await db.storage.from('anotaciones').remove(rutas);
+      await db.from('anotaciones').delete().eq('id',id);
+    }
+    await cargar();
+  }
+
+  /* ---------- eventos ---------- */
+  box.addEventListener('click',ev=>{
+    const t=ev.target.closest('#anTipos button');
+    if(t){tipo=t.dataset.t;[...$('anTipos').children].forEach(b=>b.classList.toggle('on',b===t));
+      $('anLResp').hidden=$('anLVence').hidden=tipo!=='tarea';textos();return;}
+    const f=ev.target.closest('#anFiltros button');
+    if(f){filtro=f.dataset.f;[...$('anFiltros').children].forEach(b=>b.classList.toggle('on',b===f));pintar();return;}
+    if(ev.target.closest('#anGuardar')){guardar();return;}
+    const b=ev.target.closest('.an-acc button');
+    if(b)accion(b.closest('.an-i').dataset.id,b.dataset.a);
+  });
+  box.addEventListener('change',ev=>{
+    if(ev.target.id!=='anFotos')return;
+    const n=(ev.target.files||[]).length;
+    $('anFotosN').textContent=n?n+' '+(n===1?L('foto','photo'):L('fotos','photos')):'';
+  });
+
+  /* ---------- montaje en escritorio y celular ---------- */
+  function crearDestinos(){
+    const tabM=$('tab-mantenimiento'), vistaM=$('view-mantenimiento');
+    if(tabM&&!$('tab-anotaciones')){
+      const d=document.createElement('div');d.className='tab';d.id='tab-anotaciones';
+      d.innerHTML='<i class="ti ti-notes"></i>'+L('Anotaciones','Notes');
+      d.onclick=()=>switchTab('anotaciones');d.hidden=true;tabM.after(d);
+    }
+    if(vistaM&&!$('view-anotaciones')){
+      const v=document.createElement('div');v.className='view';v.id='view-anotaciones';v.style.display='none';
+      v.innerHTML='<h1 class="m-page-title" style="margin:0 0 4px">'+L('Anotaciones y tareas','Notes and tasks')+'</h1>'
+        +'<p class="m-page-sub" style="margin:0 0 16px">'+L('Lo que anota cualquiera de tu razón social.','Written by anyone in your account.')+'</p>';
+      vistaM.after(v);
+    }
+    const navM=$('mNav-mantenimiento'), mviewM=$('mView-mantenimiento');
+    if(navM&&!$('mNav-anotaciones')){
+      const b=document.createElement('button');b.className='m-bottom-btn';b.id='mNav-anotaciones';
+      b.innerHTML='<i class="ti ti-notes"></i><span>'+L('Anotaciones','Notes')+'</span>';
+      b.onclick=()=>{if(typeof mcIr==='function')mcIr('anotaciones');};b.hidden=true;navM.after(b);
+    }
+    if(mviewM&&!$('mView-anotaciones')){
+      const s=document.createElement('section');s.className='m-view';s.id='mView-anotaciones';
+      s.innerHTML='<h1 class="m-page-title">'+L('Anotaciones y tareas','Notes and tasks')+'</h1>'
+        +'<p class="m-page-sub">'+L('Lo que anota cualquiera de tu razón social.','Written by anyone in your account.')+'</p>';
+      mviewM.after(s);
+    }
+  }
+
+  async function abrir(movil){
+    const dest=movil?$('mView-anotaciones'):$('view-anotaciones');
+    if(!dest)return;
+    if(box.parentElement!==dest)dest.appendChild(box);
+    if(!montado){montado=true;textos();}
+    await catalogo();await cargar();
+  }
+
+  function engancharTabs(){
+    if(typeof switchTab==='function'&&!switchTab.__anot){
+      const vieja=switchTab;
+      window.switchTab=function(t){
+        const v=$('view-anotaciones'), tb=$('tab-anotaciones');
+        if(t==='anotaciones'){
+          if(TAB==='anotaciones')return;
+          ['operacion','riego','estanque','equipos','balance','plannut','mantenimiento','vivero','general'].forEach(x=>{
+            $('tab-'+x)&&$('tab-'+x).classList.remove('active');
+            const w=$('view-'+x);if(w)w.style.display='none';
+          });
+          try{if(typeof vgCerrar==='function')vgCerrar();}catch(e){}
+          $('planLock')&&$('planLock').classList.remove('show');
+          TAB='anotaciones';
+          tb&&tb.classList.add('active');if(v)v.style.display='flex';
+          abrir(false);return;
+        }
+        tb&&tb.classList.remove('active');if(v)v.style.display='none';
+        if(TAB==='anotaciones')TAB='';
+        return vieja.apply(this,arguments);
+      };
+      window.switchTab.__anot=true;
+    }
+    if(typeof mobileSwitchModule==='function'&&!mobileSwitchModule.__anot){
+      const vieja=mobileSwitchModule;
+      window.mobileSwitchModule=async function(m){
+        const s=$('mView-anotaciones');
+        if(m==='anotaciones'){
+          try{if(typeof closeMobilePlanLock==='function')closeMobilePlanLock();}catch(e){}
+          MOBILE.module='anotaciones';
+          document.querySelectorAll('.m-view').forEach(x=>x.classList.toggle('active',x===s));
+          document.querySelectorAll('.m-bottom-btn,.m-nav button').forEach(x=>x.classList.remove('active'));
+          $('mNav-anotaciones')?.classList.add('active');
+          $('mNavMas')?.classList.add('active');
+          $('mobileMain')?.scrollTo({top:0,behavior:'auto'});
+          await abrir(true);return;
+        }
+        s&&s.classList.remove('active');
+        return vieja.apply(this,arguments);
+      };
+      window.mobileSwitchModule.__anot=true;
+    }
+  }
+
+  function mostrar(){
+    if(!activo())return;
+    crearDestinos();engancharTabs();
+    const t=$('tab-anotaciones');if(t)t.hidden=false;
+    const b=$('mNav-anotaciones');if(b)b.hidden=false;
+    if(typeof MC_MAS!=='undefined'&&Array.isArray(MC_MAS)&&!MC_MAS.includes('anotaciones'))MC_MAS.push('anotaciones');
+  }
+
+  const _ai=window.agenteInit;
+  window.agenteInit=function(){const r=_ai?_ai.apply(this,arguments):undefined;try{mostrar();}catch(e){console.warn('[Anotaciones]',e);}return r;};
+  if(G.rsId)try{mostrar();}catch(e){}
+})();
+</script>
 </body>
 </html>
