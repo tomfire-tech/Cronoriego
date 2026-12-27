@@ -198,7 +198,7 @@
   <div class="topbar-right">
     <span class="top-user" id="top-user"></span>
     <span style="font-size:12px;color:rgba(255,255,255,.6)" id="top-fecha"></span>
-    <a class="btn-logout" href="dashboard_V2.html"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
+    <a class="btn-logout" href="dashboard_V3.html"><i class="ti ti-layout-dashboard"></i> Dashboard</a>
     <button class="btn-logout" onclick="logout()"><i class="ti ti-logout"></i> Salir</button>
   </div>
 </div>
@@ -261,7 +261,7 @@
 // ── Proyecto "Cronoriego - Pruebas Asgard" (BD V2). Misma sesión que loginV2 / dashboard_V2.
 const SUPABASE_URL='https://eaygmwjoesmibmbveikm.supabase.co';
 const SUPABASE_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVheWdtd2pvZXNtaWJtYnZlaWttIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODY0NjQ5MjUsImV4cCI6MjEwMjA0MDkyNX0.970NgCfMXrdEccatoKmB3iVNyORlUSjSCs9OO6hO6DE';
-const LOGIN='loginV2.html', DASHBOARD='dashboard_V2.html';
+const LOGIN='loginV2.html', DASHBOARD='dashboard_V3.html';
 const { createClient } = supabase;
 const db = createClient(SUPABASE_URL, SUPABASE_KEY, {auth:{storageKey:'sb-cronoriego-asgard',persistSession:true}});
 const MODULOS_DEF=['riego','ferti','estanque','balance','mantenimiento','vivero'];
