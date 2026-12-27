@@ -2860,7 +2860,6 @@ function riegoDelDia(r,hoyS){
   const l=est?lE:lP,t=est?tE:tP;
   return (l>0&&hm(t))?{l,t,est}:{l:0,t:0,est:false};
 }
-const V3_RS=['RS-99'];   // 23-12-2026: diseño nuevo solo en la cuenta de pruebas. Agregar RS aquí para extender.
 async function init(){
   const ses=await chkAuth();if(!ses)return;
   updW();
@@ -2875,7 +2874,7 @@ async function init(){
     ['ddAdmin','mAdmin'].forEach(id=>{const b=document.getElementById(id);if(b)b.hidden=false;});
     if(!G.rsId){window.location.replace('adminV2.html');return;}
   }
-  if(G.rsId&&!V3_RS.includes(G.rsId)){window.location.replace('dashboard_V2.html');return;}   // diseño nuevo: piloto
+  // 27-12-2026: diseño nuevo abierto a todas las cuentas.
   try{i18nInit();}catch(e){console.warn('[idioma]',e);}
   try{agenteInit();}catch(e){console.warn('[agente]',e);}
   if(!G.rsId){document.getElementById('ctbl').innerHTML='<tbody><tr><td colspan="8" class="loading" style="color:var(--amber)">Cuenta sin predios asignados.</td></tr></tbody>';return;}
@@ -9757,7 +9756,7 @@ async function aaGuardar(){
 /* 23-12-2026 · Recalculo inmediato (piloto). Al guardar o borrar un riego la base deja la RS en cola_recalculo,
    el servicio cronoriego-recalculo la calcula y aqui se espera el "listo" para volver a leer los datos. */
 (function(){
-  const RECALC_RS=['RS-99'];                 // agregar aqui las RS que pasen al recalculo inmediato
+  const RECALC_RS=['RS-99','RS-02','RS-10'];                 // agregar aqui las RS que pasen al recalculo inmediato
   const CADA=1000, MAXIMO=25000;
   let vuelta=0, tOcultar=null;
   /* planta que se riega mientras calcula y brota al terminar */
