@@ -9944,6 +9944,44 @@ input,select,textarea,.m-select{font-size:16px!important}input:not([type=range])
 #alPanel:not(.open),#mCalendarDrawer:not(.open){box-shadow:none!important}
 
 @media(max-width:820px){.cc .m-lam{font-size:12px;line-height:16px;font-weight:600;color:#1C4A60;white-space:nowrap}.week .cc .m-lam{letter-spacing:-.04em}}
+/* CORRECCIÓN DRUPA - Riego de la semana */
+@media (min-width:821px) {
+
+  #presum .res-tbl th:first-child {
+    width:39%;
+  }
+
+  #presum .res-tbl th:last-child {
+    width:32%;
+  }
+
+  #presum .res-tbl td:first-child {
+    display:table-cell;
+    padding-right:6px !important;
+  }
+
+  #presum .res-tbl td:last-child {
+    padding-left:5px !important;
+  }
+
+  #presum .res-tbl td,
+  #presum .res-tbl th,
+  #presum .p-title {
+    white-space:normal;
+    overflow-wrap:anywhere;
+    vertical-align:middle;
+  }
+
+  #presum .res-tbl td:first-child {
+    text-wrap:balance;
+  }
+
+  #presum .res-tbl td,
+  #presum .res-tbl th {
+    font-variant-numeric:tabular-nums;
+  }
+
+}
 </style>
 <script>/* Sistema CronoRiego: lo que el CSS solo no puede */
 (()=>{
