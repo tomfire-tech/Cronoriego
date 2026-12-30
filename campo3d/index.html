@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>CronoRiego · Campo 3D</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@500;600;700&family=Fraunces:opsz,wght@9..144,700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1E2E26;--sec:#4A5C52;--acc:#3E6B3D;--sup:#FDFDFB;--lin:#DCE3D8;--agua:#2B7F96;--ojo:#8F5C10;--cri:#A8451F}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:#DDE3D5;color:var(--ink);font:500 14px/1.45 Manrope,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:flex;flex-direction:column;overflow:hidden}
+button,input,textarea{font:inherit;color:inherit}
+button{min-height:36px;padding:4px 12px;border:1px solid var(--lin);border-radius:8px;background:var(--sup);cursor:pointer;font-weight:600}
+button:hover{border-color:var(--acc)}button.p{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:700;min-height:44px;font-size:16px;width:100%}button.p:hover{background:#335A32}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid #E9B949;outline-offset:2px}
+svg.i{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* encabezado de la plataforma */
+.hdr{height:52px;flex:none;display:flex;align-items:center;gap:8px;padding:0 32px;background:#FBFCF8;border-bottom:1px solid #D5DDD1}
+.logo{font:700 24px/1 Fraunces,Georgia,serif;letter-spacing:-.01em;color:#2B5468;white-space:nowrap;padding-right:12px;margin-right:4px;border-right:1px solid var(--lin)}.logo b{color:var(--acc)}.logo small{font:600 14px Fraunces,Georgia,serif;color:#6B7C8C;margin-left:4px}
+.filtro{display:flex;flex-direction:column;justify-content:center;min-height:42px;padding:0 32px 0 12px;border:1px solid var(--lin);border-radius:8px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='16' height='16' fill='none' stroke='%234A5C52' stroke-width='2'%3E%3Cpath d='M4 6l4 4 4-4'/%3E%3C/svg%3E") no-repeat right 8px center;text-align:left;line-height:1.25;white-space:nowrap}.filtro span{font-size:12px;color:var(--sec)}.filtro b{font-weight:700}
+.sem{display:flex;align-items:center;gap:8px;border:1px solid var(--lin);border-radius:8px;background:#fff;padding:2px}.sem button{border:0;background:#F1F4ED;min-height:36px;padding:0 10px}.sem div{text-align:center;line-height:1.2;white-space:nowrap}.sem b{display:block}
+.der{margin-left:auto;display:flex;gap:8px;align-items:center}.der button{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.der .an{background:var(--agua);border-color:var(--agua);color:#fff}.eto{height:36px;display:flex;align-items:center;gap:8px;padding:0 16px;border-radius:8px;background:#F6EED3;color:#66500F;font-weight:700;white-space:nowrap}
+.av{width:28px;height:28px;border-radius:50%;background:#2B5468;color:#fff;display:grid;place-content:center;font-weight:700}
+.tabs{height:40px;flex:none;display:flex;padding:0 20px;background:#FBFCF8;border-bottom:1px solid #D5DDD1;overflow-x:auto;scrollbar-width:none}
+.tabs button{flex:none;border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:0 12px;color:var(--sec);white-space:nowrap}.tabs button[aria-current]{color:#2A5730;border-bottom-color:var(--acc);font-weight:700}.tabs button:hover{color:var(--ink)}
+.franja{flex:none;display:flex;align-items:baseline;gap:12px;padding:8px 32px}.franja h1{margin:0;font-size:24px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}.franja p{margin:0;font-weight:600}.franja em{margin-left:auto;font-style:normal;font-size:12px;font-weight:600;color:#6B4A0A;background:#FBF1DE;border-radius:4px;padding:4px 8px;white-space:nowrap}
+.abajo{display:none}
+/* herramientas de edición */
+#herr{position:absolute;left:16px;top:80px;display:flex;flex-direction:column;gap:8px;align-items:flex-start;max-width:calc(100% - 440px);pointer-events:none}#herr>*{pointer-events:auto}
+.bar{display:flex;flex-wrap:wrap;gap:4px;padding:4px;background:rgba(253,253,251,.96);border-radius:12px;box-shadow:0 4px 20px rgba(20,40,30,.25)}.bar button{border:0;background:none;color:var(--sec)}.bar button:hover{background:#EEF3EA}.bar button[aria-pressed=true]{background:#E1ECDC;color:#2A5730;font-weight:700}.bar .sep{width:1px;background:var(--lin);margin:4px}
+#ayuda{background:var(--ink);color:#fff;border-radius:8px;padding:8px 12px;font-weight:600;max-width:460px}
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:0 12px}.campos label{font-size:12px;margin:8px 0 4px;font-weight:600;color:var(--sec)}.campos .mod input{border-color:#B7791F;background:#FFFAEE}
+input[type=number]{width:100%;min-height:40px;padding:8px 12px;border:1px solid #B9C6B4;border-radius:8px;background:#fff}
+.sello{display:inline-block;font-size:12px;font-weight:700;border-radius:4px;padding:4px 8px;margin:4px 0 8px;background:#E1ECDC;color:#2A5730}.sello.mod{background:#FBF1DE;color:#6B4A0A}
+.racha{background:#EEF4EA;border-radius:8px;padding:12px;margin:12px 0}.racha b{display:block;margin-bottom:8px}.racha div{display:flex;gap:4px}.racha i{flex:1;height:8px;border-radius:4px;background:#CFDACA}.racha i.si{background:#3E6B3D}.racha i.no{background:#A8451F}
+.cambios{margin:8px 0;padding-left:20px;color:var(--ink)}
+#cams button[aria-pressed=false]{color:#9AA79D}
+/* alertas */
+.pz{position:absolute;left:0;top:0;width:36px;height:44px;min-height:0;padding:0;border:0;background:none;pointer-events:auto;filter:drop-shadow(0 2px 5px rgba(10,25,15,.5))}.pz::before,.pz::after{box-sizing:border-box}.pz::before{content:"";position:absolute;left:2px;top:2px;width:32px;height:32px;border-radius:50%;background:var(--k);border:3px solid #fff}.pz::after{content:"";position:absolute;left:12px;top:33px;width:12px;height:10px;background:#fff;clip-path:polygon(0 0,100% 0,50% 100%)}.pz svg,.ic svg{width:18px;height:18px;fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}.pz svg{position:absolute;left:9px;top:9px}
+.no{--k:#B33A1C}.ta{--k:#8A5A10}.ok{--k:#3E6B3D}.pz.act::before{border-color:#FFD84D}.pz.act::after{background:#FFD84D}.pz.duda::before{border-style:dashed}
+.cta{min-width:20px;height:20px;border-radius:10px;padding:0 6px;background:#B33A1C;color:#fff;font-size:12px;line-height:20px;font-weight:700;text-align:center}
+.al{display:grid;grid-template-columns:40px 1fr;gap:12px;align-items:start;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--lin);border-radius:0;background:none;font-weight:500}.al:hover{background:#F1F5EC}.al b{display:block;font-weight:700;line-height:1.35}.al small{font-size:12px;color:var(--sec)}.ic{width:40px;height:40px;border-radius:8px;background:var(--k);display:grid;place-content:center;overflow:hidden}.ic img{width:40px;height:40px;object-fit:cover}
+select{width:100%;min-height:40px;padding:8px;border:1px solid #B9C6B4;border-radius:8px;background:#fff;font:inherit;color:inherit}.sub{position:relative;display:inline-flex;align-items:center;min-height:36px;margin:0;padding:4px 12px;border:1px solid var(--lin);border-radius:8px;font-weight:600;cursor:pointer}.sub:hover{border-color:var(--acc)}.sub input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}.sub:focus-within{outline:3px solid #E9B949}#bg{margin-top:12px}label.sub+#bg{display:block}.campos+.sub,.fot+.sub{margin-top:12px}
+.fot{display:block;width:100%;max-height:200px;object-fit:cover;border-radius:8px;margin:12px 0}.wa{display:block;margin-top:16px;min-height:44px;line-height:44px;text-align:center;border-radius:8px;border:1px solid var(--acc);color:#2A5730;font-weight:700;text-decoration:none}.wa:hover{background:#EEF4EA}
+.seg{display:flex;gap:4px;padding:4px;border-radius:8px;background:#E9EEE4;margin-bottom:16px}.seg button{flex:1;border:0;background:none;color:var(--sec)}.seg [aria-pressed=true]{background:#fff;color:var(--ink);font-weight:700}
+.chat{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:12px;border-radius:12px;background:#ECE7DD}.bu{max-width:88%;padding:8px 12px;border-radius:12px;border-top-left-radius:4px;background:#fff;white-space:pre-line;overflow-wrap:anywhere}.bu.yo{align-self:flex-end;background:#D7F0C8;border-radius:12px;border-top-right-radius:4px}.ver{color:#2A5730;font-weight:700}.ejs{display:grid;gap:8px;margin-top:12px}.ejs button{text-align:left;min-height:40px}
+.esc{display:flex;gap:8px;margin:12px 0 8px}.esc input{flex:1;min-height:44px;border-radius:22px;padding:8px 16px}.esc button{width:44px;height:44px;border-radius:50%;padding:0;display:grid;place-content:center;background:var(--acc);color:#fff}#cont .ch{font-size:12px}
+/* sección campo */
+#campo{position:relative;flex:1;margin:0 32px 16px;border-radius:12px;overflow:hidden;background:#C9DCE4;border:1px solid #C6D0C0}
+#vista{position:absolute;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#capa{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+.et{position:absolute;left:0;top:0;pointer-events:auto;display:flex;gap:8px;align-items:center;min-height:32px;padding:4px 10px;border:0;border-radius:8px;background:rgba(253,253,251,.96);box-shadow:0 2px 10px rgba(20,40,30,.28);white-space:nowrap;font-weight:700}
+.et b{color:#fff;border-radius:4px;padding:0 6px}.et i{font-style:normal;font-weight:600}.et.sel{background:var(--ink);color:#fff}.et.pin{border-left:0;color:#8E3B1C}.et.pin svg{stroke:#B4522B}.et.ok{color:#2A5730}.et.ok svg{stroke:#3E6B3D}
+.as{position:absolute;left:0;top:0;width:34px;height:34px;min-height:0;padding:0;border:0;background:none;pointer-events:auto;cursor:grab;touch-action:none}
+.as::after{content:"";position:absolute;inset:9px;border-radius:50%;background:#fff;border:3px solid var(--ink)}.as.m::after{inset:12px;border-width:2px;background:#E9B949}.as.act::after{background:#E9B949}
+#modos{position:absolute;left:16px;top:16px;display:flex;gap:4px;padding:4px;background:rgba(253,253,251,.96);border-radius:12px;box-shadow:0 4px 20px rgba(20,40,30,.25)}
+#modos button{border:0;background:none;display:flex;align-items:center;gap:8px;min-height:40px;color:var(--sec)}#modos button:hover{background:#EEF3EA}#modos button[aria-pressed=true]{background:var(--acc);color:#fff;font-weight:700}
+#cams{position:absolute;right:376px;top:16px;display:flex;flex-direction:column;gap:8px}#cams button{width:40px;height:40px;padding:0;display:grid;place-content:center;box-shadow:0 2px 10px rgba(20,40,30,.25);border:0}
+#panel{position:absolute;right:16px;top:16px;bottom:16px;width:344px;display:flex;flex-direction:column;background:var(--sup);border-radius:12px;box-shadow:0 8px 32px rgba(20,40,30,.3);overflow:hidden}
+#cont{flex:1;overflow:auto;padding:20px}#cont h2{font-size:20px;line-height:1.25;margin:0 0 4px;font-weight:700;letter-spacing:-.01em;text-wrap:balance}#cont h3{font-size:14px;margin:20px 0 4px;font-weight:700}#cont p{margin:0 0 12px;color:var(--sec)}
+#pie{padding:8px 20px;border-top:1px solid var(--lin);font-size:12px;color:var(--sec);line-height:1.4}
+.fila{display:grid;grid-template-columns:1fr auto;gap:0 12px;width:100%;text-align:left;padding:12px 0;border:0;border-top:1px solid var(--lin);border-radius:0;background:none;font-weight:500}.fila:hover{background:#F1F5EC}.fila strong{font-size:16px}.fila em{font-style:normal;font-weight:700;text-align:right}.fila small{font-size:12px;color:var(--sec)}.fila small+small{text-align:right}
+.barra{grid-column:1/-1;height:4px;border-radius:4px;background:#E6EADF;overflow:hidden;margin-top:8px}.barra i{display:block;height:100%}
+.dos{display:flex;justify-content:space-between;align-items:flex-end;margin:12px 0 8px}.dos b{display:block;font-size:32px;line-height:1.1;letter-spacing:-.03em}.dos div+div{text-align:right}.dos div+div b{font-size:24px;letter-spacing:-.02em}.dos span{font-size:12px;color:var(--sec)}
+dl{margin:8px 0 16px;border-bottom:1px solid var(--lin)}dl div{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-top:1px solid var(--lin)}dt{color:var(--sec)}dd{margin:0;font-weight:700;text-align:right}
+table{width:100%;border-collapse:collapse;margin:12px 0}th{font-size:12px;font-weight:600;color:var(--sec);text-align:right;padding:0 0 4px}td{padding:8px 0;border-top:1px solid var(--lin);text-align:right;padding-left:8px;white-space:nowrap}td:first-child{padding-left:0}td:first-child{text-align:left;color:var(--sec)}td:last-child{font-weight:700}
+.lin{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.lin input[type=range]{flex:1;min-width:110px}input[type=range]{accent-color:var(--acc);height:32px;width:100%}
+input[type=text],textarea{width:100%;min-height:40px;padding:8px 12px;border:1px solid #B9C6B4;border-radius:8px;background:#fff}label{display:block;margin:12px 0 4px;font-weight:700}
+.chip{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 12px;border-radius:8px;background:#E8F1E4;color:#2A5730;font-weight:700;margin:8px 0}.chip button{min-height:32px}
+.nota{background:#FBF1DE;color:#6B4A0A;border-radius:8px;padding:12px;margin:12px 0}
+svg.cur{display:block;width:100%;height:auto;margin:8px 0 12px}
+.vol{border:0;background:none;padding:0;color:var(--acc);min-height:32px;margin:-8px 0 4px;display:flex;align-items:center;gap:4px}
+#dias{position:absolute;left:16px;bottom:16px;width:min(560px,calc(100% - 392px));padding:8px 16px;background:rgba(253,253,251,.96);border-radius:12px;box-shadow:0 4px 20px rgba(20,40,30,.25);display:grid;grid-template-columns:auto 1fr;gap:0 16px;align-items:center}#dias button{grid-row:1/3;min-height:44px;width:104px}#dias output{font-weight:700}#dias input{margin:0}
+#carga{position:absolute;inset:0;display:grid;place-content:center;gap:12px;background:#C9DCE4;text-align:center;font-size:16px;font-weight:700}#carga i{display:block;width:240px;height:4px;border-radius:4px;background:#fff;overflow:hidden}#carga i::after{content:"";display:block;height:100%;width:var(--w,5%);background:var(--acc)}
+#aviso{position:fixed;left:50%;bottom:112px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 16px;border-radius:8px;font-weight:600;max-width:90vw;z-index:9}
+@media(max-width:1300px) and (min-width:821px){.der .tx,.franja em{display:none}.tabs button{padding:0 8px}#modos button{padding:4px 8px}#modos svg{display:none}#panel{width:304px}#cams{right:336px}#dias{width:calc(100% - 352px)}}
+@media(max-width:820px){.hdr{padding:0 16px}.hdr .filtro,.sem,.der>:not(.av),.tabs{display:none}.logo{border:0}.franja{padding:8px 16px;flex-wrap:wrap;gap:0 12px}.franja h1{font-size:20px}.franja em{margin:4px 0 0;white-space:normal}#campo{margin:0;border:0;border-radius:0}
+#modos{left:8px;right:8px;top:8px;overflow-x:auto;scrollbar-width:none}#modos button{min-height:44px;padding:4px 12px;white-space:nowrap}#modos svg,#modos [data-m=editar],#bArriba,#bCam,#bMas,#bMen{display:none!important}#modos .cta{display:inline-block!important}#cams{right:8px;top:64px}#cams button{width:44px;height:44px}
+#panel{left:0;right:0;bottom:0;top:auto;width:auto;height:46%;border-radius:16px 16px 0 0}#cont{padding:16px}#cont button{min-height:44px}#pie{display:none}#dias{left:8px;right:8px;width:auto;bottom:calc(46% + 8px);padding:4px 12px}#dias button{width:92px}.et{font-size:12px;padding:0 8px;min-height:32px}.et i{display:none}
+.abajo{display:grid;grid-template-columns:repeat(5,1fr);flex:none;background:var(--sup);border-top:1px solid var(--lin);padding:4px}.abajo button{border:0;background:none;font-size:12px;min-height:48px;padding:0;color:var(--sec)}.abajo [aria-current]{background:#E5EDE2;color:#2A5730;font-weight:700}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+.bu.yo{text-decoration:none;color:inherit}.wa.lleno{background:var(--acc);color:#fff}.wa.lleno:hover{background:#335A32}.et.hil{background:rgba(30,46,38,.86);color:#fff;font-size:12px;min-height:24px;padding:2px 8px;pointer-events:none}
+#gua{position:absolute;left:50%;top:20px;transform:translateX(-50%);background:rgba(30,46,38,.86);color:#fff;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:700}
+#avisoN{position:absolute;left:16px;bottom:112px;max-width:340px;display:block;text-align:left;border:0;border-left:4px solid #B33A1C;border-radius:8px;padding:12px 16px;background:var(--sup);box-shadow:0 6px 24px rgba(20,40,30,.35);z-index:4}#avisoN b{display:block}#avisoN span{font-weight:500;color:var(--sec)}
+html:not(.mu) .hdr,html:not(.mu) .tabs,html:not(.mu) .franja,html:not(.mu) .abajo{display:none}html:not(.mu) #campo{margin:0;border:0;border-radius:0}
+</style></head><body>
+<div class="franja" hidden><p id="frase"></p></div><main id="campo"><canvas id="vista" aria-label="Vista 3D del campo"></canvas><div id="capa"></div>
+<nav id="modos" aria-label="Qué ver en el campo">
+<button data-m="hoy"><svg class="i"><path d="M9 2c3 4 5 6 5 9a5 5 0 0 1-10 0c0-3 2-5 5-9z"/></svg>Hoy</button>
+<button data-m="riego"><svg class="i"><path d="M2 6h14M5 6v3m4-3v3m4-3v3M5 13v.1m4-.1v.1m4-.1v.1"/></svg>Goteros</button>
+<button data-m="estanque"><svg class="i"><path d="M2 5l2 9h10l2-9M3.500 9c2-1.500 3.500 1.500 5.500 0s3.500 1.500 5.500 0"/></svg>Estanque</button>
+<button data-m="problemas"><svg class="i"><path d="M9 16s5-5 5-9A5 5 0 0 0 4 7c0 4 5 9 5 9zM9 7v.1"/></svg>Problemas<span id="nPin" class="cta"></span></button>
+<button data-m="editar"><svg class="i"><path d="M3 15l1-4 8-8 3 3-8 8z"/></svg>Editar</button></nav>
+<div id="herr" hidden><div class="bar" id="objs" role="group" aria-label="Qué editar"><button data-o="contorno">Contorno</button><button data-o="arbol">Árboles</button><button data-o="manguera">Mangueras</button><button data-o="gotero">Goteros</button><span class="sep"></span><button id="bDes" aria-label="Deshacer">Deshacer</button><button id="bReh" aria-label="Rehacer">Rehacer</button></div><div class="bar" id="accs" role="group" aria-label="Qué hacer"></div><div id="ayuda"></div></div>
+<div id="cams"><button id="bTodo" title="Ver todo el campo" aria-label="Ver todo el campo"><svg class="i"><path d="M3 7V3h4M11 3h4v4M15 11v4h-4M7 15H3v-4"/></svg></button><button id="bArriba" title="Ver desde arriba" aria-label="Ver desde arriba"><svg class="i"><circle cx="9" cy="9" r="6"/><path d="M9 1v4M9 13v4M1 9h4M13 9h4"/></svg></button><button id="bCam" title="Caminar entre las hileras" aria-label="Caminar entre las hileras"><svg class="i"><circle cx="10" cy="3" r="1.500"/><path d="M10 6l-2 5 3 2v4M8 11l-3 5M6 9l3-3 2 3 2 1"/></svg></button><button id="bArb" title="Mostrar u ocultar las copas" aria-label="Mostrar las copas" aria-pressed="true"><svg class="i"><circle cx="9" cy="6" r="4.500"/><path d="M9 10v7"/></svg></button><button id="bGot" title="Mostrar u ocultar los goteros" aria-label="Mostrar los goteros" aria-pressed="true"><svg class="i"><path d="M1 5h16M5 5v2M13 5v2M5 10c1 1.500 1.500 2 1.500 3a1.500 1.500 0 0 1-3 0c0-1 .5-1.500 1.500-3zM13 10c1 1.500 1.500 2 1.500 3a1.500 1.500 0 0 1-3 0c0-1 .5-1.500 1.500-3z"/></svg></button><button id="bMas" title="Acercar" aria-label="Acercar"><svg class="i"><path d="M9 3v12M3 9h12"/></svg></button><button id="bMen" title="Alejar" aria-label="Alejar"><svg class="i"><path d="M3 9h12"/></svg></button></div>
+<section id="dias" aria-label="Días"><button id="play">Ver secarse</button><output id="dTxt"></output><input id="dia" type="range" min="0" max="9" step="1" value="0" aria-label="Día"></section>
+<aside id="panel" aria-label="Detalle"><div id="cont"></div><div id="pie">Contornos, estanque, bomba y tuberías ubicados a ojo. Foto: Esri, Maxar, Earthstar Geographics. Relieve: Terrain Tiles.</div></aside>
+<div id="gua" role="status" hidden></div><button id="avisoN" hidden></button><div id="carga"><span id="cTxt">Cargando el campo…</span><i id="cBar"></i></div></main>
+<div id="aviso" role="status" hidden></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","orbita":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js"}}</script>
+<script type="module">
+const $=i=>document.getElementById(i), esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const falla=m=>{$('carga').hidden=false;$('cBar').hidden=true;$('cTxt').textContent=m};
+let THREE,OrbitControls;
+try{THREE=await import('three');({OrbitControls}=await import('orbita'))}catch(e){falla('No se pudo cargar la vista 3D. Revisa tu conexión y recarga.');throw e}
+
+/* ---------- datos: reales si la página se abre desde el dashboard, de muestra si se abre sola ---------- */
+const PU=(()=>{try{return window.parent!==window&&window.parent.campo3dPuente?window.parent.campo3dPuente():null}catch(e){return null}})(), REAL=!!PU;
+const iso=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`, HOYD=REAL?new Date():new Date(2026,11,29);HOYD.setHours(12,0,0,0);
+const masD=(n,b=HOYD)=>{const d=new Date(b);d.setDate(d.getDate()+n);return d}, HOY=iso(HOYD), SEM=['dom','lun','mar','mié','jue','vie','sáb'], dm=d=>String(d.getDate()).padStart(2,'0')+'-'+String(d.getMonth()+1).padStart(2,'0');
+const DIAS=Array.from({length:10},(_,i)=>SEM[masD(i).getDay()]+' '+dm(masD(i)));
+const fNum=v=>v===null||v===undefined||v===''||!isFinite(+v)?null:+v, si=async p=>{const{data,error}=await p;if(error)throw error;return data};
+let CAP=33.29, TOPE=39.95, MMH=2.4, BOMBA=81, CLAVE='cronoriego-campo3d-v2', PLANO=null, SELLO=null;
+let EST={},BOM={},CANAL={},SUELO='',PREDIO='',TUBOS={},LISTO=true;
+/* filas diarias del cálculo → déficit de ayer y gasto de cada día */
+function ponerDias(z,F){const f=F[z.id]||{},l=i=>fNum(f[iso(masD(i))]?.lamina_neta_acum_mm);z.ayer=0;z.etc=null;if(l(0)===null)return z;z.ayer=l(-1)??0;z.etc=[l(0)-z.ayer];for(let i=1;i<10;i++){const r=f[iso(masD(i))],g=fNum(r?.lamina_neta_pronostico_mm_dia);z.etc.push(g===null?z.etc.at(-1):g)}return z}
+async function leerDias(ids){const[F,C]=await Promise.all([si(PU.db.from('sc_demanda_hidrica_diaria_zona').select('id_zona,fecha,agua_aprovechable,lamina_neta_acum_mm,lamina_neta_pronostico_mm_dia').in('id_zona',ids).gte('fecha',iso(masD(-1))).lte('fecha',iso(masD(9)))),si(PU.db.from('sc_confirmacion_ejecucion').select('*').in('id_zona',ids).eq('tipo','riego').eq('fecha_recomendada',HOY))]);const M={};F.forEach(r=>{(M[r.id_zona]=M[r.id_zona]||{})[String(r.fecha).slice(0,10)]=r});return{M,F,C:C.filter(c=>c.confirmado)}}
+const reales=C=>C.map(c=>({id:c.id_zona,d:0,h:+c.tiempo_horas||0,real:c}));
+async function leerReal(){const q=t=>PU.db.from(t),rs=PU.rs,pr=PU.predio.id;
+ const[pl,zs]=await Promise.all([si(q('campo3d_plano').select('*').eq('id_razon_social',rs).eq('id_predio',pr).maybeSingle()),si(q('zonas').select('id_zona,nombre_de_la_zona,id_equipo,id_estanque,especie,variedad,superficie_hectareas,fecha_de_plantacion,textura,profundidad_primer_perfil_metros,distancia_entre_hilera_metros,distancia_sobre_hilera_metros,laterales_por_hilera_camellon,distancia_entre_emisores_metros,caudal_del_emisor_l_h,eficiencia_del_sistema_porcentaje').eq('id_razon_social',rs).eq('id_predio',pr).eq('activa','Sí'))]);
+ if(!pl)throw Error('Este predio todavía no tiene su plano dibujado.');PLANO=pl.datos;SELLO=pl.actualizado_en;PREDIO=PU.predio.n;CLAVE='cr_campo3d_'+rs+'_'+pr;TUBOS=PLANO.tubos||{};
+ const eq=[...new Set(zs.map(z=>z.id_equipo))],es=[...new Set(zs.map(z=>z.id_estanque).filter(Boolean))],MES=['ENERO','FEBRERO','MARZO','ABRIL','MAYO','JUNIO','JULIO','AGOSTO','SEPTIEMBRE','OCTUBRE','NOVIEMBRE','DICIEMBRE'][HOYD.getMonth()];
+ const[E1,E2,D]=await Promise.all([si(q('equipos').select('id_equipo,nombre_equipo,caudal_de_bomba_de_riego_l_s').in('id_equipo',eq)),es.length?si(q('estanques').select('id_estanque,mes,nombre_estanque,capacidad_util_estanque_m3,caudal_canal_l_s,horas_turno_canal_hrs,frecuencia_ciclo_canal_dias').in('id_estanque',es)):[],leerDias(zs.map(z=>z.id_zona))]);
+ BOMBA=Math.round((fNum(E1[0]?.caudal_de_bomba_de_riego_l_s)||0)*3.6)||BOMBA;const s=E2.find(x=>String(x.mes).toUpperCase()===MES)||E2[0];
+ EST={...PLANO.estanque,cap:fNum(s?.capacidad_util_estanque_m3)||1,n:s?.nombre_estanque||'Estanque',id:s?.id_estanque};BOM={...PLANO.bomba,n:E1[0]?.nombre_equipo||''};CANAL={ls:fNum(s?.caudal_canal_l_s)||0,h:fNum(s?.horas_turno_canal_hrs)||0,cada:fNum(s?.frecuencia_ciclo_canal_dias)||7,en:2};
+ /* capacidad del suelo: sale del propio cálculo (lámina y agua del mismo día) */
+ const c=D.F.map(r=>[fNum(r.lamina_neta_acum_mm),fNum(r.agua_aprovechable)]).filter(([l,a])=>l>5&&a<.95).sort((a,b)=>b[0]-a[0])[0];if(c){CAP=c[0]/(1-c[1]);TOPE=CAP*1.2}
+ const z0=zs[0],e0=z=>({eh:fNum(z.distancia_entre_hilera_metros)||6,sh:fNum(z.distancia_sobre_hilera_metros)||5,lat:fNum(z.laterales_por_hilera_camellon)||1,dg:fNum(z.distancia_entre_emisores_metros)||.5,q:fNum(z.caudal_del_emisor_l_h)||2}),x0=e0(z0);MMH=x0.lat/(x0.eh*x0.dg)*x0.q*(fNum(z0.eficiencia_del_sistema_porcentaje)||90)/100;
+ SUELO=`${Math.round((fNum(z0.profundidad_primer_perfil_metros)||.8)*100)} cm, ${String(z0.textura||'').toLowerCase()}`;
+ const arma=L=>L.map(d=>{const z=zs.find(x=>x.id_zona===d.id);if(!z&&!/^N-/.test(d.id))return null;const b=z?{id:d.id,n:d.n||z.nombre_de_la_zona,n0:z.nombre_de_la_zona,eq:z.id_equipo,esp:z.especie||'Árbol',ha:fNum(z.superficie_hectareas),edad:z.fecha_de_plantacion?HOYD.getFullYear()-new Date(z.fecha_de_plantacion).getFullYear():6,p:d.p,ang:d.ang||0,e0:e0(z)}:{id:d.id,n:d.n,esp:'Árbol',ha:null,edad:6,p:d.p,ang:d.ang||0,etc:null,e0:x0};if(z)ponerDias(b,D.M);b._d=d;return b}).filter(Boolean);
+ return{base:arma(pl.original.zonas),actual:arma(PLANO.zonas),riegos:reales(D.C),corta:PLANO.cortavientos||[]}}
+/* foto satelital por mosaicos, según las coordenadas del plano */
+async function mosaico(mitad,zoom,lado){const[la,lo]=PLANO.centro,n=2**zoom,kx=111320*Math.cos(la*Math.PI/180),tx=l=>(l+180)/360*n,ty=l=>(1-Math.asinh(Math.tan(l*Math.PI/180))/Math.PI)/2*n;
+ const x0=tx(lo-mitad/kx),x1=tx(lo+mitad/kx),y0=ty(la+mitad/110900),y1=ty(la-mitad/110900),c=document.createElement('canvas');c.width=c.height=lado;const g=c.getContext('2d');g.fillStyle='#8A8A62';g.fillRect(0,0,lado,lado);const kX=lado/(x1-x0),kY=lado/(y1-y0),J=[];let mal=0;
+ for(let x=Math.floor(x0);x<x1;x++)for(let y=Math.floor(y0);y<y1;y++)J.push(new Promise(ok=>{const i=new Image();i.crossOrigin='anonymous';const fin=()=>{clearTimeout(r);ok()},r=setTimeout(()=>{mal++;ok()},15000);i.onload=()=>{g.drawImage(i,(x-x0)*kX-.5,(y-y0)*kY-.5,kX+1,kY+1);fin()};i.onerror=()=>{mal++;fin()};i.src=`https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/${zoom}/${y}/${x}`}));
+ await Promise.all(J);if(mal===J.length)console.warn('sin foto satelital');const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t}
+/* metros del plano ↔ latitud y longitud */
+const aGeo=([x,y])=>{const[la,lo]=PLANO.centro;return{lat:+(la-y/110900).toFixed(7),lng:+(lo+x/(111320*Math.cos(la*Math.PI/180))).toFixed(7)}}, deGeo=g=>{const[la,lo]=PLANO.centro;return[(g.lng-lo)*111320*Math.cos(la*Math.PI/180),(la-g.lat)*110900]};
+const px=a=>a.map(([x,y])=>[(x-960)/1.2,(y-960)/1.2]);
+let DAT;if(REAL)try{DAT=await leerReal()}catch(e){falla(e?.message||'No se pudieron leer los datos del predio. Recarga la página.');throw e}
+/* nivel del estanque: el mismo registro que usa Dinámica de Estanque en este computador */
+const kEst=()=>'cr_v3_tranque_'+PU.rs+'_'+EST.id, lsE=()=>{try{return JSON.parse(localStorage.getItem(kEst()))||{}}catch(e){return{}}};
+function leerNivel(){const g=lsE();nivel0=g.nivel!=null&&g.fecha===HOY?Math.round(g.nivel/EST.cap*100):50;if(g.turno){let t=new Date(g.turno+'T12:00');while(iso(t)<HOY)t=masD(CANAL.cada,t);CANAL.en=Math.round((t-HOYD)/864e5);CANAL.fijo=true}CANAL.nivel=g.nivel!=null&&g.fecha===HOY}
+function anotaNivel(){if(!REAL)return;try{localStorage.setItem(kEst(),JSON.stringify({...lsE(),nivel:Math.round(nivel0/100*EST.cap),fecha:HOY}));CANAL.nivel=true}catch(e){}}
+let BASE=[];
+let CORTAVIENTO=[];
+const copia=o=>JSON.parse(JSON.stringify(o));
+let nivel0=50, modoA='hoy', pines=null, obj='contorno', pila2=[];const EST0={eh:6,sh:5,lat:4,dg:.5,q:2},limpiaZ=z=>Object.assign(z,{o:centro(z.p),e:{...(z.e0||EST0)},mv:{},del:{},mal:{},add:[],mdel:{},madd:[],gdel:{},gadd:[]});/* ---------- guardar de verdad (solo cuando se abre desde el dashboard) ---------- */
+const deZona=z=>{const B=BASE.find(b=>b.id===z.id),v=o=>Object.keys(o).length,r={id:z.id,p:z.p.map(p=>p.map(n=>+n.toFixed(2))),ang:z.ang,o:z.o.map(n=>+n.toFixed(2))};if(!B||z.n!==B.n)r.n=z.n;if(JSON.stringify(z.e)!==JSON.stringify(z.e0||EST0))r.e=z.e;['mv','del','mal','mdel','gdel'].forEach(k=>{if(v(z[k]))r[k]=z[k]});['add','madd','gadd'].forEach(k=>{if(z[k].length)r[k]=z[k]});return r};
+const conPlano=(z,d)=>{limpiaZ(z);if(d.o)z.o=d.o;if(d.e)z.e={...d.e};['mv','del','mal','add','mdel','madd','gdel','gadd'].forEach(k=>{if(d[k])z[k]=copia(d[k])});return z};
+let planoG='', relG=0, guardando=false;const aPlano=()=>JSON.stringify(zonas.map(deZona));
+function guardarReal(){try{localStorage.setItem(CLAVE,JSON.stringify({nivel0,nf:HOY}))}catch(e){}if(aPlano()===planoG)return;clearTimeout(relG);estadoG('Guardando…');relG=setTimeout(subirPlano,900)}
+const estadoG=t=>{const e=$('gua');if(e){e.textContent=t;e.hidden=!t}};
+async function subirPlano(){if(guardando){clearTimeout(relG);relG=setTimeout(subirPlano,600);return}guardando=true;const s=aPlano(),sello=new Date().toISOString();
+ try{const r=await si(PU.db.from('campo3d_plano').update({datos:{...PLANO,zonas:JSON.parse(s)},actualizado_por:PU.correo,actualizado_en:sello}).eq('id_razon_social',PU.rs).eq('id_predio',PU.predio.id).eq('actualizado_en',SELLO).select('actualizado_en'));
+  if(!r.length){estadoG('');planoG=s;toast('Otra persona cambió el plano. Lo cargo de nuevo');setTimeout(()=>location.reload(),2200)}else{SELLO=r[0].actualizado_en;planoG=s;estadoG('Guardado')}}
+ catch(e){estadoG('Sin guardar');toast('No se pudo guardar el cambio: '+(e.message||e))}guardando=false}
+addEventListener('beforeunload',e=>{if(REAL&&aPlano()!==planoG){e.preventDefault()}});
+/* riegos: misma tabla y mismas reglas que el calendario */
+async function releer(){if(iso(new Date())!==HOY)return location.reload();const D=await leerDias(BASE.filter(b=>b.ha).map(b=>b.id));[...BASE,...zonas].forEach(z=>{if(z.ha)ponerDias(z,D.M)});riegos=riegos.filter(r=>!r.real).concat(reales(D.C));refrescar();moverAgua();tras()}
+async function riegoReal(z,h){LISTO=false;panel();toast('Guardando el riego…');try{const ok=await PU.regar(z.id,z.eq,h,HOY);await releer();LISTO=true;abrirAgua(z.id);soltar(z);tras();toast(ok?`Riego de ${z.n} registrado. El plan ya está actualizado`:`Riego de ${z.n} registrado. El plan se actualiza más tarde`)}catch(e){LISTO=true;tras();toast('No se guardó: '+(e.message||e))}}
+async function borrarReal(z,r){LISTO=false;panel();toast('Deshaciendo…');try{await PU.borrar(r.real);await releer();abrirAgua(null);toast('Riego borrado')}catch(e){toast('No se pudo deshacer: '+(e.message||e))}LISTO=true;tras()}
+/* alertas: tabla de anotaciones. Las de WhatsApp llegan solas */
+const queEs=t=>{const s=t.toLowerCase();return/goter|emisor/.test(s)?'gotero':/manguer|cinta|l[ií]nea|fuga/.test(s)?'manguera':/nogal|[aá]rbol|planta|hongo|hoja|rama/.test(s)?'arbol':'otro'};
+function aPin(a){const p={id:a.id,z:a.id_zona&&Z(a.id_zona)?a.id_zona:null,t:a.texto,tipo:a.tipo,e:a.lugar?.en||queEs(a.texto),f:dm(new Date(a.creado_en)),ok:a.estado==='hecha',fotos:(a.anotacion_fotos||[]).map(f=>f.ruta),est:!!a.id_estanque};
+ if(a.lugar?.lat){p.xy=deGeo(a.lugar);return p}if(p.est){p.xy=[EST.x,EST.y];return p}
+ const z=Z(p.z);if(!z){const s=a.texto.toLowerCase();if(!a.id_zona&&!/zona/.test(s)&&/estanque|tranque/.test(s))p.xy=[EST.x,EST.y];else if(!a.id_zona&&!/zona/.test(s)&&/bomba|filtro/.test(s))p.xy=[BOM.x,BOM.y];return p}
+ const l=lugarDe(z,a.texto,p.e);p.xy=l.xy;p.duda=l.duda;return p}
+let vistas=null;async function leerPines(){const L=(await si(PU.db.from('anotaciones').select('id,tipo,texto,id_zona,id_estanque,estado,creado_en,lugar,anotacion_fotos(ruta)').eq('id_razon_social',PU.rs).order('creado_en',{ascending:false}).limit(120))).filter(a=>!a.lugar?.propuesta),ant=pines||[];let ok=0;
+ pines=L.filter(a=>a.estado!=='hecha'||ok++<8).map(a=>{const p=aPin(a),v=ant.find(x=>x.id===a.id);if(v?.foto)p.foto=v.foto;return p}).concat(ant.filter(p=>/^n\d/.test(p.id)));
+ const cu={};pines.filter(p=>p.duda&&p.xy&&!p.ok).forEach(p=>{const k=cu[p.xy]=(cu[p.xy]??-1)+1;if(k){const z=Z(p.z),a=k*2.4,d=14+k*5;p.xy=pegar(p.e,[p.xy[0]+Math.cos(a)*d,p.xy[1]+Math.sin(a)*d])}});
+ const nue=vistas?pines.filter(p=>!vistas.has(p.id)&&!/^n\d/.test(p.id)):[];vistas=new Set([...(vistas||[]),...pines.map(p=>p.id)]);return nue}
+let ultP='';async function revisarPines(){if(document.hidden||!MC.clientWidth||poniendo||borr||guardando)return;try{const n=await leerPines(),k=JSON.stringify(pines.map(p=>[p.id,p.ok,p.xy,p.t]));if(k===ultP)return;ultP=k;if(pinSel&&!pines.some(p=>p.id===pinSel))pinSel=null;contar();hacerEtiquetas();if(modoA==='problemas'&&!$('cont').contains(document.activeElement))panel();sucio=true;if(n.length){$('avisoN').hidden=false;$('avisoN').innerHTML=`<b>Alerta nueva</b><span>${esc(n[0].t)}</span>`;$('avisoN').onclick=()=>{$('avisoN').hidden=true;verPin(n[0].id)};clearTimeout(revisarPines.t);revisarPines.t=setTimeout(()=>$('avisoN').hidden=true,12000)}}catch(e){console.warn('[campo3d]',e)}}
+const lugarP=p=>p.xy?{...aGeo(p.xy),en:p.e}:null;
+async function achica(f){const i=await createImageBitmap(f,{imageOrientation:'from-image'}),k=Math.min(1,1600/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);return new Promise(r=>c.toBlob(b=>r(b||f),'image/jpeg',.82))}
+async function subirFoto(p,f){const b=await achica(f).catch(()=>f),ruta=`${PU.rs}/${p.id}/${Date.now()}-${Math.random().toString(36).slice(2,8)}.jpg`,u=await PU.db.storage.from('anotaciones').upload(ruta,b,{contentType:b.type||'image/jpeg'});if(u.error)throw u.error;await si(PU.db.from('anotacion_fotos').insert({id_anotacion:p.id,ruta,nombre:(f.name||'foto.jpg').slice(0,120),bytes:b.size,subido_por:PU.correo}).select('id'));(p.fotos=p.fotos||[]).unshift(ruta)}
+/* que: nuevo | estado | lugar | foto */
+async function pinReal(p,que,f){if(!REAL)return;try{
+ if(que==='nuevo'){const v=p.id,d=await si(PU.db.from('anotaciones').insert({id_razon_social:PU.rs,tipo:p.tipo,texto:p.t,id_zona:p.z&&!/^N-/.test(p.z)?p.z:null,creado_por:PU.correo,lugar:lugarP(p)}).select('id').single());p.id=d.id;vistas?.add(d.id);if(pinSel===v)pinSel=d.id;if(pinW===v)pinW=d.id;if(f)await subirFoto(p,f);refrescar()}
+ if(que==='estado')await si(PU.db.from('anotaciones').update({estado:p.ok?'hecha':'pendiente',cerrado_por:p.ok?PU.correo:null,cerrado_en:p.ok?new Date().toISOString():null}).eq('id',p.id).select('id'));
+ if(que==='lugar')await si(PU.db.from('anotaciones').update({lugar:lugarP(p),id_zona:p.z&&!/^N-/.test(p.z)?p.z:null}).eq('id',p.id).select('id'));
+ if(que==='foto')await subirFoto(p,f)}catch(e){toast('No se guardó: '+(e.message||e));if(que==='nuevo'){pines=pines.filter(x=>x!==p);pinSel=null}leerPines().then(()=>refrescar()).catch(()=>{})}}
+async function traerFoto(p){if(!REAL||p.foto||!p.fotos?.length)return;const{data}=await PU.db.storage.from('anotaciones').createSignedUrl(p.fotos[0],3600);if(data?.signedUrl){p.foto=data.signedUrl;if(pinSel===p.id)panel()}}
+async function proponer(z){const L=cambios(z);await si(PU.db.from('anotaciones').insert({id_razon_social:PU.rs,tipo:'tarea',texto:`Cambios propuestos en ${z.n} desde Campo 3D, para pasar a Estáticos: ${L.join('; ')}.`.slice(0,1900),id_zona:/^N-/.test(z.id)?null:z.id,creado_por:PU.correo,lugar:{propuesta:true}}).select('id'));toast('Quedó como tarea en Anotaciones. Estáticos no cambia hasta que se apruebe')}
+
+if(REAL){BASE=DAT.base;CORTAVIENTO=DAT.corta}BASE.forEach(limpiaZ);let zonas=REAL?DAT.actual.map(z=>conPlano(z,z._d)):copia(BASE), riegos=REAL?DAT.riegos:[];[...BASE,...zonas].forEach(z=>delete z._d);if(REAL)planoG=aPlano();                                // riegos simulados: {id,d,h}
+if(REAL)leerNivel();else try{const g=JSON.parse(localStorage.getItem(CLAVE));if(g?.zonas?.length){zonas=g.zonas;riegos=g.riegos||[];nivel0=g.nivel0??50;if(g.pines)pines=g.pines}}catch(e){}
+const guardar=()=>{if(REAL)return guardarReal();try{localStorage.setItem(CLAVE,JSON.stringify({zonas,riegos,nivel0,pines}))}catch(e){}};
+let dia=0, sel=null, editando=false, dibujo=null, pila=[], horas=6, asaAct=null;
+
+/* balance diario: déficit de ayer + gasto del día - riego simulado */
+function deficit(z,d){if(!z.etc)return null;let a=z.ayer;for(let i=0;i<=d;i++){const h=riegos.reduce((s,r)=>s+(!r.real&&r.id===z.id&&r.d===i?r.h:0),0);a=Math.min(TOPE,Math.max(0,a+z.etc[i]-h*MMH))}return a}
+const agua=(z,d=dia)=>{const a=deficit(z,d);return a===null?null:Math.max(0,1-a/CAP)};
+const estado=w=>w===null?{t:'Sin datos de riego',c:'#5B6A60',k:0}:w<.45?{t:'Crítico',c:'#A8451F',k:3}:w<=.555?{t:'Regar',c:'#8F5C10',k:2}:{t:'Sin riego',c:'#2B7F96',k:1};
+const hm=h=>{const m=Math.round(h*60);return (m>=60?Math.floor(m/60)+' h ':'')+(m%60?m%60+' min':'')||'0 h'};
+const num=(x,d=1)=>x.toLocaleString('es-CL',{maximumFractionDigits:d,minimumFractionDigits:d});
+const area=p=>Math.abs(p.reduce((s,a,i)=>{const b=p[(i+1)%p.length];return s+a[0]*b[1]-b[0]*a[1]},0))/2e4;
+const dentro=(x,y,p)=>{let c=false;for(let i=0,j=p.length-1;i<p.length;j=i++){const[a,b]=p[i],[e,f]=p[j];if((b>y)!==(f>y)&&x<(e-a)*(y-b)/(f-b)+a)c=!c}return c};
+function centro(p){let A=0,x=0,y=0;p.forEach((a,i)=>{const b=p[(i+1)%p.length],k=a[0]*b[1]-b[0]*a[1];A+=k;x+=(a[0]+b[0])*k;y+=(a[1]+b[1])*k});return Math.abs(A)<1?p[0]:[x/3/A,y/3/A]};
+const seCruza=p=>{const o=(a,b,c)=>Math.sign((b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]));for(let i=0;i<p.length;i++)for(let j=i+2;j<p.length;j++){if(!i&&j===p.length-1)continue;const a=p[i],b=p[i+1],c=p[j],d=p[(j+1)%p.length];if(o(a,b,c)!==o(a,b,d)&&o(c,d,a)!==o(c,d,b))return true}return false};
+const Z=id=>zonas.find(z=>z.id===id);
+
+/* ---------- escena ---------- */
+const movil=matchMedia('(max-width:820px)').matches, quieto=matchMedia('(prefers-reduced-motion:reduce)').matches;
+let R;try{R=new THREE.WebGLRenderer({canvas:$('vista'),antialias:true})}catch(e){falla('Este equipo no puede mostrar la vista 3D.');throw e}
+R.setPixelRatio(Math.min(devicePixelRatio,movil?1.5:2));R.shadowMap.enabled=!movil;R.shadowMap.type=THREE.PCFSoftShadowMap;R.shadowMap.autoUpdate=false;
+const E=new THREE.Scene(), cielo=new THREE.Color('#C9DCE4');E.fog=new THREE.Fog(cielo,2400,6400);
+const cam=new THREE.PerspectiveCamera(38,1,2,14000);
+E.add(new THREE.HemisphereLight('#F3F8FF','#8C7F60',2.1));
+const sol=new THREE.DirectionalLight('#FFF1D6',2.3);sol.position.set(-420,620,-380);sol.castShadow=true;sol.shadow.mapSize.set(4096,4096);Object.assign(sol.shadow.camera,{left:-620,right:620,top:620,bottom:-620,near:10,far:1900});sol.shadow.bias=-.0006;E.add(sol);
+let pasos=0;const paso=t=>{pasos++;$('cTxt').textContent=t;$('cBar').style.setProperty('--w',pasos*24+'%')};
+const foto=async u=>{const t=await new THREE.TextureLoader().loadAsync($(u).textContent.trim());t.colorSpace=THREE.SRGBColorSpace;t.anisotropy=8;return t};
+let rel,tCerca,tLejos;
+try{[rel,tCerca,tLejos]=await Promise.all([(REAL?fetch(PLANO.relieve).then(r=>{if(!r.ok)throw Error();return r.json()}):Promise.resolve(JSON.parse($('dRel').textContent))).then(x=>(paso('Levantando los cerros…'),x)),(REAL?mosaico(800,18,movil?2048:3072):foto('dCampo')).then(x=>(paso('Poniendo la foto satelital…'),x)),(REAL?mosaico(5500,14,1536):foto('dCerros')).then(x=>(paso('Plantando los nogales…'),x))])}catch(e){falla('No se pudo cargar el campo. Recarga la página.');throw e}
+function malla({mitad,n,alt},baja){const g=new THREE.PlaneGeometry(mitad*2,mitad*2,n-1,n-1);g.rotateX(-Math.PI/2);const p=g.attributes.position;for(let i=0;i<p.count;i++)p.setY(i,alt[i]-(baja&&Math.max(Math.abs(p.getX(i)),Math.abs(p.getZ(i)))<790?40:0));g.computeVertexNormals();return g}
+function alto(x,z){const{mitad:h,n,alt}=rel.cerca,k=(n-1)/(2*h),u=Math.min(n-1.001,Math.max(0,(x+h)*k)),v=Math.min(n-1.001,Math.max(0,(z+h)*k)),i=u|0,j=v|0,a=u-i,b=v-j;return alt[j*n+i]*(1-a)*(1-b)+alt[j*n+i+1]*a*(1-b)+alt[(j+1)*n+i]*(1-a)*b+alt[(j+1)*n+i+1]*a*b}
+const gc=malla(rel.cerca), suelo=new THREE.Mesh(gc,new THREE.MeshLambertMaterial({map:tCerca}));suelo.receiveShadow=true;E.add(suelo);
+E.add(new THREE.Mesh(malla(rel.lejos,true),new THREE.MeshLambertMaterial({map:tLejos})));
+/* capa pintada sobre el terreno: contornos, colores, hileras regadas */
+const N=movil?1024:2048, lz=document.createElement('canvas');lz.width=lz.height=N;const L=lz.getContext('2d'), tL=new THREE.CanvasTexture(lz);tL.colorSpace=THREE.SRGBColorSpace;tL.anisotropy=8;
+const capaM=new THREE.Mesh(gc,new THREE.MeshBasicMaterial({map:tL,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}));capaM.renderOrder=1;E.add(capaM);
+const u=v=>(v+800)/1600*N;
+const traza=(p,c=true)=>{L.beginPath();p.forEach(([x,y],i)=>L[i?'lineTo':'moveTo'](u(x),u(y)));if(c)L.closePath()};
+function pintar(){L.clearRect(0,0,N,N);L.lineJoin='round';
+ for(const z of zonas){const e=estado(agua(z)),s=z.id===sel;traza(z.p);
+  if(s&&modoA==='hoy'){L.fillStyle='#3A2A1C';L.fill()}else{L.globalAlpha=modoA==='hoy'?.42:modoA==='editar'?(s?(obj==='contorno'?.3:0):.2):s?0:.1;L.fillStyle=e.c;L.fill();L.globalAlpha=1}
+  if(!(s&&modoA==='hoy')&&riegos.some(r=>r.id===z.id&&r.d===dia)){L.save();L.clip();L.strokeStyle='#9FE0F2';L.lineWidth=N/1100;const[cx,cy]=centro(z.p),a=z.ang*Math.PI/180;for(let k=-300;k<300;k+=6){L.beginPath();L.moveTo(u(cx-Math.sin(a)*k-Math.cos(a)*400),u(cy+Math.cos(a)*k-Math.sin(a)*400));L.lineTo(u(cx-Math.sin(a)*k+Math.cos(a)*400),u(cy+Math.cos(a)*k+Math.sin(a)*400));L.stroke()}L.restore();traza(z.p)}
+  L.strokeStyle=s?'#FFE08A':'#fff';L.lineWidth=N/(s?480:760);L.stroke()}
+ if(modoA==='riego'&&!sel){const T=(a,w,c)=>{L.beginPath();a.forEach((p,i)=>L[i?'lineTo':'moveTo'](u(p[0]),u(p[1])));L.strokeStyle=c;L.lineWidth=w;L.lineCap='round';L.stroke()};zonas.forEach(z=>{const l=rutaT(z);T(l,N/260,'#fff');T(l,N/480,'#1F86A6')})}
+ if(dibujo?.length){traza(dibujo,false);L.strokeStyle='#FFE08A';L.lineWidth=N/480;L.stroke()}
+ tL.needsUpdate=true}
+/* nogales */
+const hoja=(()=>{const g=new THREE.IcosahedronGeometry(1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),k=1+.13*Math.sin(x*5.1+y*3.7)*Math.cos(z*4.3);p.setXYZ(i,x*k,y*k*.92,z*k)}g.computeVertexNormals();return g})();
+const tronco=new THREE.CylinderGeometry(.09,.14,1,5);tronco.translate(0,.5,0);
+const azar=i=>{const s=Math.sin(i*127.1+11.7)*43758.5453;return s-Math.floor(s)};
+/* ---------- agua, cielo y suelo dibujados con sombreadores ---------- */
+const RUIDO=`float hsh(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p+45.32);return fract(p.x*p.y);}
+float rui(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(hsh(i),hsh(i+vec2(1,0)),f.x),mix(hsh(i+vec2(0,1)),hsh(i+vec2(1,1)),f.x),f.y);}
+float fbm(vec2 p){float s=0.,a=.5;for(int i=0;i<4;i++){s+=a*rui(p);p=p*2.03+7.1;a*=.5;}return s;}`;
+const HORA={value:0}, SOLV=new THREE.Vector3(-420,620,-380).normalize(), lin=c=>new THREE.Color(c);
+/* cielo con nubes suaves */
+const cieloM=new THREE.Mesh(new THREE.SphereGeometry(9000,32,16),new THREE.ShaderMaterial({side:THREE.BackSide,depthWrite:false,fog:false,uniforms:{s:{value:SOLV},a:{value:lin('#4F8FC4')},b:{value:lin('#C9DCE4')}},
+ vertexShader:'varying vec3 v;void main(){v=normalize(position);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:RUIDO+`varying vec3 v;uniform vec3 s,a,b;void main(){vec3 d=normalize(v);float h=max(d.y,0.);vec3 c=mix(b,a,pow(h,.55));vec2 q=d.xz/(d.y+.12);float n=smoothstep(.5,.85,fbm(q*1.6))*smoothstep(.02,.25,d.y);c=mix(c,vec3(1.),n*.6);float m=max(dot(d,s),0.);c+=vec3(1.,.92,.75)*(pow(m,900.)*1.5+pow(m,24.)*.12);gl_FragColor=vec4(c,1.);
+#include <colorspace_fragment>
+}`}));cieloM.renderOrder=-1;cieloM.frustumCulled=false;E.add(cieloM);
+/* agua con olas, reflejo del cielo, brillo del sol y orilla clara. r: 0 al centro, 1 en la orilla */
+const matAgua=()=>new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,uniforms:{t:HORA,s:{value:SOLV},hondo:{value:lin('#0F4F62')},claro:{value:lin('#3FA3B4')},ce:{value:lin('#5E9CCB')},ho:{value:lin('#D5E6EC')},prof:{value:1}},
+ vertexShader:'attribute float r;varying vec3 w;varying float vr;void main(){vr=r;vec4 p=modelMatrix*vec4(position,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+ fragmentShader:RUIDO+`varying vec3 w;varying float vr;uniform float t,prof;uniform vec3 s,hondo,claro,ce,ho;
+float al(vec2 p){return fbm(p*.33+vec2(t*.22,t*.12))*1.2+fbm(p*.9-vec2(t*.35,-t*.2))*.5+rui(p*3.1+vec2(-t*.9,t*.7))*.09;}
+void main(){vec2 p=w.xz;float e=.12,h=al(p);vec3 V=normalize(cameraPosition-w);float dis=length(cameraPosition-w),k=mix(.34,.1,smoothstep(40.,420.,dis));vec3 n=normalize(vec3(-(al(p+vec2(e,0))-h)/e*k,1.,-(al(p+vec2(0,e))-h)/e*k));
+vec3 R=reflect(-V,n);R.y=abs(R.y);float f=.03+.97*pow(1.-max(dot(n,V),0.),5.);vec3 cie=mix(ho,ce,pow(R.y,.5));float nb=smoothstep(.5,.85,fbm(R.xz/(R.y+.12)*1.6));cie=mix(cie,vec3(1.),nb*.55);
+float hd=(1.-smoothstep(.45,1.,vr))*prof;vec3 c=mix(claro,hondo,hd);c+=(h-.8)*.05;c=mix(c,cie,clamp(f*1.05+.05,0.,1.));
+c+=vec3(1.,.95,.82)*pow(max(dot(R,s),0.),260.)*1.6;float or=smoothstep(.93+.03*rui(p*1.3+t*.4),1.,vr);c=mix(c,vec3(.86,.94,.95),or*.45);gl_FragColor=vec4(c,mix(.97,.8,or));
+#include <colorspace_fragment>
+}`});
+/* chorro del canal: vetas que caen */
+const matChorro=()=>new THREE.ShaderMaterial({transparent:true,side:THREE.DoubleSide,depthWrite:false,uniforms:{t:HORA},vertexShader:'varying vec2 u;void main(){u=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:RUIDO+`varying vec2 u;uniform float t;void main(){float n=fbm(vec2(u.x*9.,u.y*2.2+t*2.6)),b=smoothstep(0.,.14,u.x)*smoothstep(1.,.86,u.x);vec3 c=mix(vec3(.10,.38,.47),vec3(.88,.96,.98),smoothstep(.42,.72,n));gl_FragColor=vec4(c,b*(.62+.35*n));
+#include <colorspace_fragment>
+}`});
+/* corte del suelo: tierra con piedras; lo mojado baja con frente irregular. d: 0 arriba, 1 abajo */
+const NIV={value:0}, matSuelo=()=>new THREE.ShaderMaterial({side:THREE.DoubleSide,uniforms:{t:HORA,n:NIV,s:{value:SOLV}},vertexShader:'attribute float d,l;varying float vd,vl;varying vec3 vn;void main(){vd=d;vl=l;vn=normalize(mat3(modelMatrix)*normal);gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+ fragmentShader:RUIDO+`varying float vd,vl;varying vec3 vn;uniform float t,n;uniform vec3 s;void main(){vec2 q=vec2(vl,vd*24.);float g=fbm(q*.55),f=fbm(q*2.3);vec3 seco=mix(vec3(.27,.155,.08),vec3(.45,.31,.19),g*.9+vd*.25);seco*=.8+.4*f;vec2 c=floor(q*.45),o=fract(q*.45)-.5;float r=hsh(c);if(r>.82){float m=smoothstep(.34*r,.2*r,length(o*vec2(1.,1.5)+vec2(hsh(c+3.)-.5,hsh(c+9.)-.5)*.4));seco=mix(seco,vec3(.5,.46,.4)*(.8+.3*f),m*.8);}
+float fr=1.-n+(fbm(vec2(vl*.09,1.))-.47)*.13*smoothstep(0.,.12,n)*smoothstep(0.,.12,1.-n)+sin(vl*.35+t*.9)*.004;float m=smoothstep(-.012,.02,vd-fr);
+vec3 moj=mix(vec3(.05,.20,.27),vec3(.03,.33,.46),.45+.55*g);moj=mix(moj,seco*.36,.5);float bri=smoothstep(.6,.86,fbm(q*1.1+vec2(t*.25,-t*.5)));moj+=vec3(.10,.24,.29)*bri*.35;
+float lu=.62+.5*abs(dot(normalize(vn),s));vec3 k=mix(seco,moj,m)*lu;k+=vec3(.45,.78,.88)*smoothstep(.022,0.,abs(vd-fr))*.55*step(.001,n);k*=.72+.28*smoothstep(0.,.08,vd);gl_FragColor=vec4(k,1.);
+#include <colorspace_fragment>
+}`});
+/* mancha mojada bajo cada gotero, crece mientras corre el agua */
+const manchaT=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const g=c.getContext('2d'),r=g.createRadialGradient(32,32,4,32,32,31);r.addColorStop(0,'rgba(255,255,255,1)');r.addColorStop(.55,'rgba(255,255,255,.85)');r.addColorStop(1,'rgba(255,255,255,0)');g.fillStyle=r;g.fillRect(0,0,64,64);return new THREE.CanvasTexture(c)})();
+const MOJ={value:1}, matMancha=(col,op,crece)=>new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{m:{value:manchaT},c:{value:lin(col)},o:{value:op},k:crece?MOJ:{value:1},t:HORA,b:{value:crece?1:0}},
+ vertexShader:'uniform float k;varying vec2 u;varying vec3 w;void main(){u=uv;vec4 p=modelMatrix*instanceMatrix*vec4(position*k,1.);w=p.xyz;gl_Position=projectionMatrix*viewMatrix*p;}',
+ fragmentShader:RUIDO+`uniform sampler2D m;uniform vec3 c;uniform float o,t,b;varying vec2 u;varying vec3 w;void main(){float a=texture2D(m,u).a;vec3 V=normalize(cameraPosition-w);float br=b*pow(1.-V.y,3.)*smoothstep(.8,1.,a)*smoothstep(.45,.8,rui(w.xz*7.+t*.8));gl_FragColor=vec4(mix(c,vec3(.55,.72,.8),br*.7),a*o);
+#include <colorspace_fragment>
+}`});
+/* gotas que caen de los goteros cercanos */
+const lluviaG=new THREE.Points(new THREE.BufferGeometry(),new THREE.ShaderMaterial({transparent:true,depthWrite:false,uniforms:{t:HORA,e:{value:900}},
+ vertexShader:'attribute float f;uniform float t,e;varying float a;void main(){float q=fract(t*1.15+f),c=clamp((q-.35)/.65,0.,1.);vec3 p=position;p.y-=c*c*.3;vec4 v=modelViewMatrix*vec4(p,1.);gl_Position=projectionMatrix*v;gl_PointSize=clamp(e*(.02+.045*min(q/.35,1.))/-v.z,1.,34.);a=1.-smoothstep(.93,1.,c);}',
+ fragmentShader:`varying float a;void main(){vec2 p=gl_PointCoord-.5;float d=length(p*vec2(1.25,1.));if(d>.5)discard;float b=smoothstep(.2,.05,length(p+vec2(.14,.16)));gl_FragColor=vec4(mix(vec3(.12,.5,.72),vec3(1.),b*.9+smoothstep(.3,.5,d)*.25),a*.92);
+#include <colorspace_fragment>
+}`}));lluviaG.frustumCulled=false;lluviaG.visible=false;lluviaG.renderOrder=6;E.add(lluviaG);
+let corren=null;   // zona con el agua abierta
+function ponerGotas(L){const g=lluviaG.geometry,c=[ctl.target.x,ctl.target.z],Q=L.map(p=>[p,(p[0]-c[0])**2+(p[1]-c[1])**2]).filter(q=>q[1]<1600).sort((a,b)=>a[1]-b[1]).slice(0,movil?900:3200).map(q=>q[0]);g.setAttribute('position',new THREE.Float32BufferAttribute(Q.flatMap(p=>[p[0],alto(...p)+.24,p[1]]),3));g.setAttribute('f',new THREE.Float32BufferAttribute(Q.map((_,i)=>azar(i+3)),1));lluviaG.visible=Q.length>0}
+function abrirAgua(id,corta){corren=id;MOJ.value=quieto||!id?1:.15;if(detT){detT.c=null;gotasCerca()}sucio=true}
+/* ¿hay agua en movimiento a la vista? entonces se dibuja seguido */
+let luzD=0;function vivo(dt){const d=cam.position.distanceTo(ctl.target);
+ if(!quieto){const est=Math.hypot(cam.position.x-EST.x,cam.position.y-alto(EST.x,EST.y),cam.position.z-EST.y)<(modoA==='estanque'?900:330),gota=corren&&detT?.z.id===corren&&d<90;if(est||gota||pared){HORA.value+=dt;sucio=true}if(MOJ.value<1&&corren){MOJ.value=Math.min(1,MOJ.value+dt/7);sucio=true}}
+ lluviaG.visible=!!corren&&detT?.z.id===corren&&d<70&&lluviaG.geometry.attributes.position?.count>0;lluviaG.position.y=cerca.position.y;
+ /* sombras finas de cerca: la luz sigue a lo que se mira */
+ if(R.shadowMap.enabled&&!vuelo){const m=d>420?620:Math.max(45,d*1.15),c=sol.shadow.camera,mv=m<620?Math.hypot(ctl.target.x-sol.target.position.x,ctl.target.z-sol.target.position.z):0;if(Math.abs(m/(luzD||1)-1)>.3||mv>m*.35||(m===620&&luzD!==620)){luzD=m;const T=m===620?[0,0,0]:[ctl.target.x,alto(ctl.target.x,ctl.target.z),ctl.target.z];sol.target.position.set(...T);sol.target.updateMatrixWorld();sol.position.set(T[0]-420,T[1]+620,T[2]-380);c.left=c.bottom=-m;c.right=c.top=m;c.updateProjectionMatrix();sol.shadow.bias=-.0002-.0004*m/620;R.shadowMap.needsUpdate=true;sucio=true}}}
+/* si el equipo es lento, baja la calidad sola */
+let medC=0,medT=0,baja=0;function ritmo(ms){if(document.hidden||ms>400)return;medC++;medT+=ms;if(medC<45)return;const p=medT/medC;medC=medT=0;if(p>48&&baja<2){baja++;R.setPixelRatio(baja===1?1:.75);if(baja===2)R.shadowMap.enabled=false,E.traverse(o=>o.material&&(o.material.needsUpdate=true));medir()}}
+
+const bosque=new Map(), verde=new THREE.Color('#FFFFFF'), seco=new THREE.Color('#D9B36A'), mT=new THREE.MeshLambertMaterial({color:'#6E5A45'});
+const hojas=(()=>{const c=document.createElement('canvas');c.width=c.height=128;const g=c.getContext('2d');for(let i=0;i<30;i++){g.save();g.translate(18+azar(i)*92,18+azar(i+50)*92);g.rotate(azar(i+90)*6.3);const v=azar(i+130);g.fillStyle=`rgb(${78+v*62},${118+v*62},${46+v*34})`;g.beginPath();g.ellipse(0,0,16,6.5,0,0,7);g.fill();g.restore()}const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;return t})();
+const copa=(()=>{const NC=movil?60:170,P=[],U=[],Q=[],v=new THREE.Vector3(),q=new THREE.Quaternion(),e=new THREE.Euler();for(let i=0;i<NC;i++){const y=1-1.75*(i+.5)/NC,r=Math.sqrt(1-y*y),f=i*2.39996,k=.84+.16*azar(i+400),n=new THREE.Vector3(Math.cos(f)*r,y,Math.sin(f)*r),c=n.clone().multiplyScalar(k*(1+.1*Math.sin(f*2.3+y*4)));q.setFromUnitVectors(new THREE.Vector3(0,0,1),n).multiply(new THREE.Quaternion().setFromEuler(e.set((azar(i+1)-.5)*1.7,(azar(i+2)-.5)*1.7,azar(i+3)*6)));const s=(movil?.36:.25)+azar(i+9)*.09,K=[[-s,-s],[s,-s],[s,s],[-s,s]].map(([a,b])=>v.set(a,b,0).applyQuaternion(q).add(c).toArray());[0,1,2,0,2,3].forEach(j=>{P.push(...K[j]);U.push(...[[0,0],[1,0],[1,1],[0,1]][j]);Q.push(n.x,n.y*.7+.45,n.z)})}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(Q,3));return g})();
+/* árboles según el marco de Estáticos, más las correcciones hechas a mano */
+function arboles(z){const{eh,sh}=z.e,a=z.ang*Math.PI/180,C=Math.cos(a),S=Math.sin(a),[cx,cy]=z.o,r=Math.max(...z.p.map(([x,y])=>Math.hypot(x-cx,y-cy))),L=[];let falta=0;
+ for(let i=-Math.ceil(r/eh);i<=r/eh;i++)for(let j=-Math.ceil(r/sh);j<=r/sh;j++){const x=cx+C*j*sh-S*i*eh,y=cy+S*j*sh+C*i*eh;if(!dentro(x,y,z.p)||Math.abs(x)>798||Math.abs(y)>798)continue;const k=i+','+j;if(z.del[k]){falta++;continue}const m=z.mv[k];L.push({k,bx:x,by:y,x:x+(m?.[0]||0),y:y+(m?.[1]||0),mal:!!z.mal[k],v:azar(i*31.7+j*17.3)});if(L.length>9000)return{L,falta}}
+ z.add.forEach((p,n)=>L.push({k:'+'+n,x:p[0],y:p[1],mal:!!p[2],v:azar(n+77)}));return{L,falta}}
+function plantar(z){const y0=bosque.get(z.id)?.g.position.y||0;quitar(z.id);const g=new THREE.Group(),{L}=arboles(z),n=Math.max(1,L.length),t=Math.min(1.15+Math.min(z.edad||6,12)*.12,z.e.eh*.42,z.e.sh*.56);
+ const mat=new THREE.MeshLambertMaterial({map:hojas,alphaTest:.42,side:THREE.DoubleSide}),mat2=new THREE.MeshLambertMaterial({color:'#8C8C8C'}),I=new THREE.InstancedMesh(copa,mat,n),I2=new THREE.InstancedMesh(hoja,mat2,n),K=new THREE.InstancedMesh(tronco,mT,n),o=new THREE.Object3D(),c=new THREE.Color();I.count=I2.count=K.count=L.length;
+ L.forEach((a,i)=>{const s=t*(.86+a.v*.26),h=alto(a.x,a.y),w=.84+((a.v*7.3)%1)*.3;a.s=s;a.h=h;o.position.set(a.x,h,a.y);o.rotation.y=0;o.scale.set(1.2,s*1.3,1.2);o.updateMatrix();K.setMatrixAt(i,o.matrix);o.position.y=h+s*1.6;o.rotation.y=a.v*6.3;o.scale.set(s,s*1.02,s);o.updateMatrix();I.setMatrixAt(i,o.matrix);a.mal?c.setRGB(1.9,1.25,.25):c.setScalar(w);I.setColorAt(i,c);o.scale.multiplyScalar(.86);o.updateMatrix();I2.setMatrixAt(i,o.matrix);a.mal?c.setRGB(.85,.62,.08):c.setRGB(.36*w,.56*w,.2*w);I2.setColorAt(i,c)});
+ I.castShadow=I2.castShadow=true;I2.receiveShadow=I.receiveShadow=true;[I,I2,K].forEach(m=>m.frustumCulled=false);g.add(I,I2,K);g.position.y=y0;E.add(g);bosque.set(z.id,{g,mat,mat2,L,hojas:[I,I2],n:L.length})}
+function quitar(id){const b=bosque.get(id);if(b){E.remove(b.g);b.g.children.forEach(m=>m.dispose());b.mat.dispose();b.mat2.dispose();bosque.delete(id)}}
+(()=>{const P=[];CORTAVIENTO.forEach(l=>{for(let i=0;i<l.length-1;i++){const[a,b]=l[i],[c,d]=l[i+1],m=Math.hypot(c-a,d-b);for(let s=0;s<m;s+=6)P.push([a+(c-a)*s/m,b+(d-b)*s/m])}});const I=new THREE.InstancedMesh(copa,new THREE.MeshLambertMaterial({map:hojas,alphaTest:.42,side:THREE.DoubleSide,color:'#7FA06C'}),P.length),o=new THREE.Object3D(),c=new THREE.Color();P.forEach(([x,y],i)=>{const h=6+azar(i)*4;x+=azar(i+1)*5-2.5;y+=azar(i+2)*5-2.5;o.position.set(x,alto(x,y)+h*.9,y);o.rotation.y=azar(i)*6;o.scale.set(3+azar(i+5),h,3+azar(i+5));o.updateMatrix();I.setMatrixAt(i,o.matrix);I.setColorAt(i,c.setScalar(.8+azar(i+9)*.4))});I.castShadow=true;I.frustumCulled=false;E.add(I)})();
+/* bloque de suelo de la zona elegida: se levanta y muestra cuánta agua queda en las raíces */
+const GR=24, SUBE=30, bloque=new THREE.Group();E.add(bloque);let levanta=0, nivel=0, contB=[];
+const mPar=matSuelo();let pared=null;
+function hacerBloque(){while(bloque.children.length){const m=bloque.children.pop();m.geometry.dispose()}pared=null;const z=Z(sel);if(!z||modoA!=='hoy'||!z.etc)return;
+ contB=[];z.p.forEach((a,i)=>{const b=z.p[(i+1)%z.p.length],n=Math.max(1,Math.ceil(Math.hypot(b[0]-a[0],b[1]-a[1])/12));for(let k=0;k<n;k++)contB.push([a[0]+(b[0]-a[0])*k/n,a[1]+(b[1]-a[1])*k/n])});
+ const v=contB.map(([x,y])=>new THREE.Vector2(x,y)),tri=THREE.ShapeUtils.triangulateShape(v,[]),g=new THREE.BufferGeometry();
+ g.setAttribute('position',new THREE.Float32BufferAttribute(contB.flatMap(([x,y])=>[x,alto(x,y)+.1,y]),3));g.setAttribute('uv',new THREE.Float32BufferAttribute(contB.flatMap(([x,y])=>[(x+800)/1600,1-(y+800)/1600]),2));g.setIndex(tri.flat());g.computeVertexNormals();
+ const nn=g.attributes.normal;for(let i=0;i<nn.count;i++)nn.setXYZ(i,0,1,0);
+ const top=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:tCerca,side:THREE.DoubleSide}));top.receiveShadow=true;bloque.add(top);
+ pared=new THREE.Mesh(new THREE.BufferGeometry(),mPar);pared.castShadow=true;pared.frustumCulled=false;bloque.add(pared);nivel=agua(z)??0;paredes()}
+/* paredes del corte: una sola malla, el nivel lo pinta el sombreador */
+function paredes(){NIV.value=nivel;if(!pared||pared.k===contB)return;pared.k=contB;const P=[],D=[],L=[];let l=0;contB.forEach((a,i)=>{const b=contB[(i+1)%contB.length],A=alto(...a),B=alto(...b),m=Math.hypot(b[0]-a[0],b[1]-a[1]);P.push(a[0],A,a[1],a[0],A-GR,a[1],b[0],B-GR,b[1],a[0],A,a[1],b[0],B-GR,b[1],b[0],B,b[1]);D.push(0,1,1,0,1,0);L.push(l,l,l+m,l,l+m,l+m);l+=m});
+ pared.geometry.dispose();const g=pared.geometry=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('d',new THREE.Float32BufferAttribute(D,1));g.setAttribute('l',new THREE.Float32BufferAttribute(L,1));g.computeVertexNormals()}
+
+/* ---------- cámara ---------- */
+const V=$('vista'); let mover=null, vuelo=null, sucio=true, clicIni=null;
+const rayo=new THREE.Raycaster(), pt=new THREE.Vector2();
+const enSuelo=e=>{const r=V.getBoundingClientRect();pt.set((e.clientX-r.left)/r.width*2-1,1-(e.clientY-r.top)/r.height*2);rayo.setFromCamera(pt,cam);const h=rayo.intersectObject(suelo)[0];return h?[h.point.x,h.point.z]:null};
+const zonaEn=q=>q&&zonas.find(z=>dentro(q[0],q[1],z.p));
+V.addEventListener('pointerdown',e=>{clicIni=[e.clientX,e.clientY];vuelo=null;if(modoA==='estanque'&&e.button===0){const q=enSuelo(e);if(q&&Math.hypot(q[0]-EST.x,q[1]-EST.y)<44){tomado={est:nivel0,y:e.clientY};ctl.enabled=false;V.setPointerCapture(e.pointerId);return}}if(editando&&!dibujo&&sel&&e.button===0&&tomar(e)){ctl.enabled=false;V.setPointerCapture(e.pointerId);return}if(editando&&!dibujo&&sel&&obj==='contorno'&&e.button===0){const q=enSuelo(e),z=Z(sel);if(q&&dentro(q[0],q[1],z.p)){ctl.enabled=false;mover={q,p:copia(z.p),z:copia(z),hecho:false};V.setPointerCapture(e.pointerId)}}});
+const ctl=new OrbitControls(cam,V);Object.assign(ctl,{enableDamping:!quieto,dampingFactor:.09,maxPolarAngle:1.48,minDistance:60,maxDistance:2600,screenSpacePanning:false,zoomToCursor:true});ctl.addEventListener('change',()=>sucio=true);
+V.addEventListener('pointermove',e=>{if(tomado?.est!=null){diaE=0;nivel0=Math.round(Math.max(0,Math.min(100,tomado.est+(tomado.y-e.clientY)*.5)));moverAgua();textos();if($('nv'))$('nv').value=nivel0;return}if(tomado)return llevar(e);if(modoA==='estanque'&&!e.buttons){const q=enSuelo(e);V.style.cursor=q&&Math.hypot(q[0]-EST.x,q[1]-EST.y)<44?'ns-resize':'grab'}if(editando&&obj!=='contorno'&&!dibujo){if(!e.buttons)encima(e);return}if(mover){const q=enSuelo(e);if(!q)return;if(!mover.hecho){apilar();mover.hecho=true}const z=Z(sel),dx=q[0]-mover.q[0],dy=q[1]-mover.q[1];const M=mover.z,mv=l=>l.map(a=>[a[0]+dx,a[1]+dy,...a.slice(2)]);z.p=mv(M.p);z.o=[M.o[0]+dx,M.o[1]+dy];z.add=mv(M.add);z.gadd=mv(M.gadd);z.madd=M.madd.map(a=>[a[0]+dx,a[1]+dy,a[2]+dx,a[3]+dy]);cambioForma(z)}else if(editando&&!e.buttons)V.style.cursor=dibujo?'crosshair':sel&&zonaEn(enSuelo(e))?.id===sel?'move':'grab'});
+V.addEventListener('pointerup',e=>{const fue=mover;mover=null;ctl.enabled=true;if(tomado){const h=tomado.hecho,es=tomado.est!=null;if(es){tomado=null;guardar();panel();return}soltarT();if(h)return}if(fue?.hecho){finForma();return}
+ if(!clicIni||Math.hypot(e.clientX-clicIni[0],e.clientY-clicIni[1])>5)return;const q=enSuelo(e);if(!q)return;
+ if(poniendo){ponerAqui(q);return}
+ if(dibujo){if(dibujo.length>2){const a=pantalla(...dibujo[0]);if(Math.hypot(a.x-e.offsetX,a.y-e.offsetY)<18)return cerrarDibujo()}dibujo.push(q);refrescar();return}
+ const z=zonaEn(q);if(modoA==='estanque'||modoA==='problemas')return;if(modoA==='riego'&&sel)return;if(editando&&sel&&obj!=='contorno'){clicEditar(e,q);return}elegir(z?z.id:null,!editando||!sel)});
+V.addEventListener('pointercancel',()=>{mover=tomado=null;ctl.enabled=true});
+const MC=$('campo');function medir(){const w=MC.clientWidth,h=MC.clientHeight;if(!w||!h)return;R.setSize(w,h,false);cam.aspect=w/h;const m=innerWidth<=820;cam.setViewOffset(w,h,m?0:178,m?h*.2:0,w,h);cam.updateProjectionMatrix();sucio=true}
+new ResizeObserver(medir).observe(MC);
+function volar(pos,obj,ya){const a={p:cam.position.clone(),o:ctl.target.clone()},b={p:new THREE.Vector3(...pos),o:new THREE.Vector3(...obj)};if(ya||quieto){vuelo=null;cam.position.copy(b.p);ctl.target.copy(b.o);ctl.update();sucio=true;return}vuelo={a,b,t:0}}
+const caja=()=>{const P=zonas.flatMap(z=>z.p);if(!P.length)return[0,0,300];const x=P.map(p=>p[0]),y=P.map(p=>p[1]);return[(Math.min(...x)+Math.max(...x))/2,(Math.min(...y)+Math.max(...y))/2,Math.max(200,(Math.max(...y)-Math.min(...y))/2,(Math.max(...x)-Math.min(...x))/2)]};
+function todo(ya){const[x,y,r]=caja(),ang=MC.clientWidth<MC.clientHeight;ang?volar([x+r*3.1,r*2.7,y+r*.6],[x-10,0,y+15],ya):volar([x+r*1.62,r*1.08,y+r*.5],[x-5,0,y+r*.13],ya)}
+function arriba(){const[x,y,r]=sel&&editando?[...centro(Z(sel).p),Math.max(70,Math.sqrt(area(Z(sel).p)*1e4)*1)]:caja();volar([x,r*3.5+30,y+1],[x,0,y])}
+function acercar(z){const[x,y]=centro(z.p),r=Math.max(60,Math.sqrt(area(z.p)*1e4)*.62);volar([x+r*3,r*1.5+40,y+r*1.1],[x,15,y])}
+const tmp=new THREE.Vector3();
+function pantalla(x,y,h=0){tmp.set(x,alto(x,y)+h,y).project(cam);return{x:(tmp.x+1)/2*MC.clientWidth,y:(1-tmp.y)/2*MC.clientHeight,ve:tmp.z<1}}
+
+/* ---------- etiquetas y puntos de edición ---------- */
+const capa=$('capa');let ets=new Map(),asas=[],fijos=[];
+function hacerEtiquetas(){capa.textContent='';ets.clear();asas=[];fijos=[];const fijo=(cl,h,x,y,al,f)=>{const b=document.createElement(f?'button':'div');b.className='et '+cl;b.innerHTML=h;if(f)b.onclick=f;capa.append(b);fijos.push({b,x,y,al});return b};
+ if(modoA==='hoy'||modoA==='estanque')fijo('','<span>Estanque</span><b id="nE" style="background:var(--agua)"></b>',EST.x,EST.y,8,()=>modo('estanque'));
+ if(modoA==='riego'&&!sel)fijo('',`Bomba ${esc(BOM.n)} <i>${BOMBA} m³/h</i>`,BOM.x,BOM.y,8);{const zh=(modoA==='riego'||editando&&obj!=='contorno')&&Z(sel);if(zh){const H=hilerasDe(zh);if(H.length)[[H[0],1],[H.at(-1),H.length]].forEach(([f,n])=>fijo('hil','Hilera '+n+(n===1?', árbol 1':''),f[0].x,f[0].y,4))}if(modoA==='problemas'&&vistaA==='wpp')zonas.forEach(z=>{const f=hilerasDe(z)[0];if(f)fijo('hil','Hilera 1, árbol 1',f[0].x,f[0].y,3)})}
+ hacerPines();
+ if(modoA==='riego'&&sel)return textos();
+ for(const z of zonas){const b=document.createElement('button');b.className='et'+(z.id===sel?' sel':'');b.onclick=()=>{if(modoA==='estanque'||modoA==='problemas')modo('hoy');elegir(z.id,true)};if(modoA==='estanque'||editando&&z.id===sel)b.hidden=true;const n=document.createElement('span');n.textContent=z.n;const k=document.createElement('b'),t=document.createElement('i');b.append(n,k,t);capa.append(b);ets.set(z.id,{b,k,t})}
+ const pts=dibujo||(editando&&sel&&obj==='contorno'&&Z(sel).p);if(pts){pts.forEach((p,i)=>asa(i,false));if(!dibujo)pts.forEach((p,i)=>asa(i,true))}
+ textos()}
+function textos(){if($('nE'))$('nE').textContent=Math.round(nivelE()*100)+' %';for(const z of zonas){const e=ets.get(z.id);if(!e)continue;const w=agua(z),s=estado(w);e.k.hidden=w===null||modoA!=='hoy';e.k.textContent=Math.round((w??0)*100)+' %';e.k.style.background=s.c;e.t.textContent=modoA==='editar'?num(area(z.p),1)+' ha':modoA==='riego'?num(caudal(z.ha??area(z.p)))+' m³/h':modoA==='hoy'?s.t:''}}
+function asa(i,medio){const b=document.createElement('button');b.className='as'+(medio?' m':'')+(!medio&&asaAct===i?' act':'');b.setAttribute('aria-label',medio?'Agregar un punto aquí':'Punto '+(i+1)+' del contorno. Muévelo con las flechas');b.title=medio?'Arrastra para agregar un punto':'Arrastra para mover';
+ const o={b,i,medio};asas.push(o);capa.append(b);
+ if(dibujo){b.style.pointerEvents=i?'none':'auto';b.onclick=()=>dibujo.length>2&&cerrarDibujo();return}
+ b.onpointerdown=e=>{e.preventDefault();b.setPointerCapture(e.pointerId);b.focus({preventScroll:true});const z=Z(sel);let hecho=false;
+  b.onpointermove=ev=>{const q=enSuelo(ev);if(!q)return;if(!hecho){apilar();hecho=true;if(o.medio){z.p.splice(i+1,0,q);o.medio=false;o.i=i+1;asas.forEach(a=>{if(a!==o&&!a.medio&&a.i>i)a.i++;if(a!==o&&a.medio)a.b.hidden=true})}}z.p[o.i]=q;asaAct=o.i;cambioForma(z)};
+  b.onpointerup=b.onpointercancel=()=>{b.onpointermove=b.onpointerup=b.onpointercancel=null;if(!o.medio)asaAct=o.i;hecho?finForma():refrescar()}};
+ b.onkeydown=e=>{const d={ArrowLeft:[-2,0],ArrowRight:[2,0],ArrowUp:[0,-2],ArrowDown:[0,2]}[e.key];if(d&&!medio){e.preventDefault();e.stopPropagation();apilar();const p=Z(sel).p[i];p[0]+=d[0];p[1]+=d[1];asaAct=i;finForma();asas.find(a=>!a.medio&&a.i===i)?.b.focus()}}}
+function ubicar(){const AN=MC.clientWidth,puestas=innerWidth<=820?[[AN-56,60,56,100],[0,0,AN,58]]:[[AN-420,8,56,104],[0,0,570,68]];ubicarPines(puestas);const orden=[...zonas].sort((a,b)=>(b.id===sel)-(a.id===sel));
+ for(const z of [...fijos,...orden]){const e=z.b?z:ets.get(z.id);if(!e||e.b.hidden)continue;const[x,y]=z.b?[z.x,z.y]:centro(z.p),s=pantalla(x,y,z.b?z.al:12+(z.id===sel?levanta:0));const w=e.b.offsetWidth,h=e.b.offsetHeight;let X=s.x-w/2,Y=s.y-h;if(s.ve&&X>-w&&X<AN)X=Math.max(8,Math.min(AN-w-8,X));const Y0=Y;for(let k=0;k<24;k++){Y=Y0+(k%2?-1:1)*Math.ceil(k/2)*13;if(!puestas.some(q=>X<q[0]+q[2]+4&&X+w+4>q[0]&&Y<q[1]+q[3]+4&&Y+h+4>q[1]))break}puestas.push([X,Y,w,h]);e.b.style.transform=`translate(${X.toFixed(1)}px,${Y.toFixed(1)}px)`;e.b.style.visibility=s.ve?'visible':'hidden'}
+ const p=dibujo||(editando&&sel&&obj==='contorno'&&Z(sel)?.p);if(p)for(const a of asas){const A=p[a.i],B=p[(a.i+1)%p.length];if(!A)continue;const q=a.medio?[(A[0]+B[0])/2,(A[1]+B[1])/2]:A,s=pantalla(q[0],q[1]);a.b.style.transform=`translate(${s.x-17}px,${s.y-17}px)`;a.b.style.visibility=s.ve?'visible':'hidden'}}
+
+/* ---------- edición ---------- */
+const apilar=()=>{pila.push(JSON.stringify(zonas));if(pila.length>60)pila.shift();pila2=[];$('bDes').disabled=false;$('bReh').disabled=true};
+let pend=false;function cambioForma(){if(pend)return;pend=true;requestAnimationFrame(()=>{pend=false;pintar();textos();const z=Z(sel);if(z)tabla(z);sucio=true})}
+function finForma(){const z=Z(sel);if(z)plantar(z);guardar();verGoteros();refrescar();sombra()}
+function deshacer(){if(dibujo){dibujo.pop();refrescar();return}const a=pila.pop();if(!a)return;pila2.push(JSON.stringify(zonas));poner(a)}
+function rehacer(){const a=pila2.pop();if(!a)return;pila.push(JSON.stringify(zonas));poner(a)}
+function poner(a){zonas=JSON.parse(a);zonas.forEach(z=>{const b=BASE.find(q=>q.id===z.id);if(b){z.ayer=b.ayer;z.etc=b.etc}});$('bDes').disabled=!pila.length;$('bReh').disabled=!pila2.length;if(sel&&!Z(sel))sel=null;asaAct=null;[...bosque.keys()].forEach(quitar);zonas.forEach(plantar);guardar();verGoteros();refrescar();sombra()}
+function cerrarDibujo(){const p=dibujo;dibujo=null;if(!p||p.length<3||area(p)<.01){refrescar();return}apilar();let k=1;while(zonas.some(z=>z.n==='Zona nueva '+k))k++;const z={id:'N-'+Date.now(),n:'Zona nueva '+k,edad:6,p,ang:0,ha:null,etc:null};limpiaZ(z);{let m=0;p.forEach((a,i)=>{const b=p[(i+1)%p.length],l=Math.hypot(b[0]-a[0],b[1]-a[1]);if(l>m){m=l;let g=Math.round(Math.atan2(b[1]-a[1],b[0]-a[0])*180/Math.PI);z.ang=g>90?g-180:g<-90?g+180:g}})}zonas.push(z);sel=z.id;finForma()}
+/* ---------- estanque, bomba y tuberías (ubicación supuesta) ---------- */
+const estG=new THREE.Group();E.add(estG);let aguaE,chorro;
+(()=>{const a=EST.ang*Math.PI/180,b=Math.max(...[-30,-15,0,15,30].flatMap(i=>[-30,-15,0,15,30].map(j=>alto(EST.x+i,EST.y+j))))+1.7,M=56,
+ pto=(k,h)=>f=>{const c=Math.cos(f),s=Math.sin(f),e=.72;return new THREE.Vector3(Math.sign(c)*Math.abs(c)**e*37*k,h,Math.sign(s)*Math.abs(s)**e*25*k)},
+ anillo=[[1.4,-9],[1.13,3],[1.03,3.1],[1,2.8],[.9,1.2],[.76,-.3],[.55,-1.4],[.01,-1.6]].map(([k,h])=>Array.from({length:M},(_,i)=>pto(k,h)(i/M*Math.PI*2)));
+ const banda=(l,c)=>{const P=[];for(let q=0;q<l.length-1;q++)for(let i=0;i<M;i++){const j=(i+1)%M,A=l[q],B=l[q+1];[A[i],B[j],B[i],A[i],A[j],B[j]].forEach(v=>P.push(v.x,v.y,v.z))}const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.computeVertexNormals();const m=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:c,side:THREE.DoubleSide}));m.castShadow=m.receiveShadow=true;estG.add(m)};
+ banda(anillo.slice(0,2),'#9A835F');banda(anillo.slice(1,4),'#C6B189');banda(anillo.slice(3),'#28333A');
+ const w=new THREE.BufferGeometry(),P=[];for(let i=0;i<M;i++){const A=pto(1,0)(i/M*6.28318),B=pto(1,0)((i+1)/M*6.28318);P.push(0,0,0,B.x,0,B.z,A.x,0,A.z)}w.setAttribute('position',new THREE.Float32BufferAttribute(P,3));w.setAttribute('r',new THREE.Float32BufferAttribute(P.filter((_,i)=>i%3===0).map((_,i)=>i%3?1:0),1));
+ aguaE=new THREE.Mesh(w,matAgua());estG.add(aguaE);
+ const can=new THREE.Mesh(new THREE.BoxGeometry(12,1,3),new THREE.MeshLambertMaterial({color:'#C9C7BD'}));can.position.set(-40,3.4,0);can.castShadow=true;estG.add(can);const cor=new THREE.Mesh(new THREE.PlaneGeometry(11.4,2.1),matChorro());cor.rotation.set(-Math.PI/2,0,Math.PI/2);cor.rotation.order='YXZ';cor.rotation.set(-Math.PI/2,Math.PI/2,0);cor.position.set(-40,3.96,0);chorro=new THREE.Group();const cae=new THREE.Mesh(new THREE.PlaneGeometry(2.1,1,1,6),matChorro());cae.rotation.y=Math.PI/2;cae.position.set(-33.6,3.46,0);cae.geometry.translate(0,-.5,0);chorro.add(cor,cae);chorro.cae=cae;chorro.visible=false;estG.add(chorro);
+ estG.position.set(EST.x,b,EST.y);estG.rotation.y=-a;
+ const c=new THREE.Group(),m=(g,k,y)=>{const o=new THREE.Mesh(g,new THREE.MeshLambertMaterial({color:k}));o.position.y=y;o.castShadow=true;c.add(o)};m(new THREE.BoxGeometry(8,4,6),'#EFEBDD',2);m(new THREE.BoxGeometry(9,.5,7),'#8A4B33',4.2);c.position.set(BOM.x,alto(BOM.x,BOM.y),BOM.y);c.rotation.y=-a;E.add(c)})();
+const caudal=(ha,e=zonas[0]?.e0||EST0)=>ha*1e4/(e.eh*e.sh)*(e.lat*e.sh/e.dg)*e.q/1000;
+const m3=(z,h)=>caudal(z.ha??area(z.p))*h;
+const gastado=()=>riegos.reduce((s,r)=>s+(!r.real&&r.d<=dia&&Z(r.id)?m3(Z(r.id),r.h):0),0);
+const usoDia=()=>zonas.reduce((s,z)=>s+(z.ha&&z.etc?z.etc.reduce((a,b)=>a+b,0)/10*z.ha*10/.9:0),0), TURNO=CANAL.ls*3.6*CANAL.h;
+/* m³ que entran del canal el día d */
+const entraE=d=>{const f=d-CANAL.en;if(f<0||!CANAL.h)return 0;const k=f%CANAL.cada;return Math.max(0,Math.min(24,CANAL.h-k*24))*CANAL.ls*3.6};
+let diaE=0;const serie=()=>{const u=usoDia(),S=[Math.max(0,nivel0/100*EST.cap-gastado())];let falta=0;for(let d=1;d<=61;d++){const en=entraE(d);let v=Math.min(EST.cap,S[d-1]+en)-u;if(v<0){falta=falta||d;v=0}S.push(v)}return{S,falta,u}};
+const nivelE=()=>modoA==='estanque'&&diaE?serie().S[diaE]/EST.cap:Math.max(0,Math.min(1,nivel0/100-gastado()/EST.cap));
+const rutaT=z=>[[EST.x,EST.y],[BOM.x,BOM.y],...(TUBOS[z.id]||[]),centro(z.p)];
+/* agua que corre por la tubería al confirmar */
+const gotas=new THREE.InstancedMesh(new THREE.SphereGeometry(1.7,10,8),new THREE.MeshPhongMaterial({color:'#5CCBEE',emissive:'#1C7FA8',shininess:120,transparent:true,opacity:.92}),70);gotas.visible=false;gotas.frustumCulled=false;E.add(gotas);let corre=null;
+function soltar(z){if(quieto)return;const R=rutaT(z),L=[0];for(let i=1;i<R.length;i++)L.push(L[i-1]+Math.hypot(R[i][0]-R[i-1][0],R[i][1]-R[i-1][1]));corre={R,L,t:0};gotas.visible=true}
+const oG=new THREE.Object3D();function correr(dt){if(!corre)return;corre.t+=dt;const{R,L,t}=corre,T=L.at(-1);for(let i=0;i<70;i++){const s=(t*170-i*7),ok=s>0&&s<T&&t<5.5;let k=1;while(k<L.length-1&&L[k]<s)k++;const f=ok?(s-L[k-1])/(L[k]-L[k-1]):0,x=R[k-1][0]+(R[k][0]-R[k-1][0])*f,y=R[k-1][1]+(R[k][1]-R[k-1][1])*f;oG.position.set(x,alto(x,y)+2.5,y);oG.scale.setScalar(ok?1:0);oG.updateMatrix();gotas.setMatrixAt(i,oG.matrix)}gotas.instanceMatrix.needsUpdate=true;sucio=true;if(t>6.5){corre=null;gotas.visible=false}}
+function moverAgua(){const n=nivelE(),h=-1.35+n*4;aguaE.position.y=h;const T=[[-1.4,.55],[-.3,.76],[1.2,.9],[2.8,1]];let k=.55;for(let i=1;i<T.length;i++)if(h>=T[i-1][0])k=T[i-1][1]+(T[i][1]-T[i-1][1])*Math.min(1,(h-T[i-1][0])/(T[i][0]-T[i-1][0]));aguaE.scale.set(k,1,k);aguaE.material.uniforms.prof.value=.35+.65*n;chorro.visible=modoA==='estanque'&&diaE>0&&entraE(diaE)>0;chorro.cae.scale.y=Math.max(.3,3.9-h);sucio=true}
+
+/* ---------- detalle de una zona: suelo, mangueras y goteros según Estáticos ---------- */
+const cerca=new THREE.Group();E.add(cerca);const anillo=new THREE.Mesh(new THREE.RingGeometry(.8,1,40),new THREE.MeshBasicMaterial({color:'#FFD84D',depthTest:false,transparent:true}));anillo.rotation.x=-Math.PI/2;anillo.renderOrder=9;anillo.visible=false;E.add(anillo);
+const hilo=new THREE.Line(new THREE.BufferGeometry(),new THREE.LineBasicMaterial({color:'#FFD84D',depthTest:false}));hilo.renderOrder=9;hilo.visible=false;hilo.frustumCulled=false;E.add(hilo);
+const sepL=e=>e.lat>1?Math.min(.9,(e.eh-1.4)/(e.lat-1)):0, corr=(e,l)=>(l-(e.lat-1)/2)*sepL(e);
+const eje=z=>{const a=z.ang*Math.PI/180;return[Math.cos(a),Math.sin(a)]};
+const aM=(z,s,t)=>{const[C,S]=eje(z);return[z.o[0]+C*s-S*t,z.o[1]+S*s+C*t]}, deM=(z,x,y)=>{const[C,S]=eje(z),a=x-z.o[0],b=y-z.o[1];return[a*C+b*S,b*C-a*S]};
+function cortes(z,t){const Q=z.p.map(p=>deM(z,...p)),X=[];Q.forEach((a,i)=>{const b=Q[(i+1)%Q.length];if((a[1]>t)!==(b[1]>t))X.push(a[0]+(b[0]-a[0])*(t-a[1])/(b[1]-a[1]))});X.sort((a,b)=>a-b);const R=[];for(let i=0;i+1<X.length;i+=2)if(X[i+1]-X[i]>.4)R.push([X[i],X[i+1]]);return R}
+function tubos(z){const T=z.p.map(p=>deM(z,...p)[1]),e=z.e,R=[];for(let i=Math.floor(Math.min(...T)/e.eh)-1;i<=Math.max(...T)/e.eh+1;i++)for(let l=0;l<e.lat;l++){const k=i+','+l;if(z.mdel[k])continue;const t=i*e.eh+corr(e,l);cortes(z,t).forEach(([a,b])=>R.push({k,t,a,b}))}return R}
+const largoM=m=>Math.hypot(m[2]-m[0],m[3]-m[1]);
+function resumen(z){const e=z.e,ha=area(z.p),A=arboles(z);let g=0;const T=tubos(z);T.forEach(t=>g+=Math.floor(t.b/e.dg)-Math.ceil(t.a/e.dg)+1);g+=-Object.keys(z.gdel).length+z.gadd.length;z.madd.forEach(m=>g+=Math.floor(largoM(m)/e.dg)+1);g=Math.max(0,g);const q=g*e.q/1000;return{ha,arb:A.L.length,falta:A.falta,mal:A.L.filter(a=>a.mal).length,g,q,mm:ha?q/(ha*10)*.9:0}}
+const registro=z=>{if(!z.ha)return null;const e=z.e0||EST0,arb=z.ha*1e4/(e.eh*e.sh),g=arb*e.lat*e.sh/e.dg;return{ha:z.ha,arb,g,q:g*e.q/1000,mm:g*e.q/1000/(z.ha*10)*.9}};
+let detT=null;
+function texSuelo(z){const e=z.e,N0=10,LA=N0*e.dg,k=Math.min(180,1024/Math.max(LA,e.eh)),c=document.createElement('canvas');c.width=Math.max(8,Math.round(LA*k));c.height=Math.round(e.eh*k);const G=c.getContext('2d'),w=c.width,h=c.height,kx=w/LA,ky=h/e.eh;G.fillStyle='#A58863';G.fillRect(0,0,w,h);
+ for(let i=0;i<9000;i++){const v=azar(i);G.fillStyle=v<.5?'rgba(84,60,40,.25)':'rgba(214,190,154,.28)';G.fillRect(azar(i+.3)*w,azar(i+.7)*h,1+v*5,1+v*4)}
+ const an=Math.max(.2,(e.eh-(e.lat-1)*sepL(e)-1.6)/2);for(let i=0;i<5200;i++){const v=azar(i+.9),d=(azar(i*2.3)+azar(i*3.1)-1)*an;G.fillStyle=`rgba(${84+v*52},${114+v*44},${54+v*22},.5)`;G.fillRect(azar(i+.17)*w,((d+e.eh)%e.eh)*ky,2+v*6,2+v*4)}
+ const t=new THREE.CanvasTexture(c);t.colorSpace=THREE.SRGBColorSpace;t.wrapS=t.wrapT=THREE.RepeatWrapping;t.anisotropy=8;return{t,LA}}
+const recorta=(P,ax,v,s)=>{const R=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],A=(a[ax]-v)*s>=0,B=(b[ax]-v)*s>=0;if(A)R.push(a);if(A!==B){const f=(v-a[ax])/(b[ax]-a[ax]);R.push([a[0]+(b[0]-a[0])*f,a[1]+(b[1]-a[1])*f])}});return R};
+const limpia=g=>{while(g.children.length){const m=g.children.pop();if(m.isGroup)limpia(m);else{m.geometry.dispose();m.material.map?.dispose();m.material.dispose();m.dispose?.()}}};
+let autoZ=null;const conDetalle=()=>modoA==='riego'&&sel||editando&&sel&&obj!=='contorno'?Z(sel):editando||modoA==='estanque'?null:Z(autoZ);
+/* nube con todos los goteros de cada zona: se ve desde lejos y a través de las copas */
+const nubes=new Map();let verGot=true;
+const tamG={value:3},capaN=(op,dt)=>new THREE.PointsMaterial({color:'#37B9EC',size:3,sizeAttenuation:false,transparent:true,opacity:op,depthTest:dt,depthWrite:false});
+function nube(z){const k=JSON.stringify([z.p,z.o,z.ang,z.e,z.mdel,z.madd,z.gdel,z.gadd]),v=nubes.get(z.id);if(v?.k===k)return v;if(v)sacaNube(z.id);const P=[],e=z.e,pon=p=>P.push(p[0],alto(...p)+.35,p[1]);
+ for(const t of tubos(z))for(let n=Math.ceil(t.a/e.dg);n*e.dg<=t.b;n++)if(!z.gdel[t.k+':'+n])pon(aM(z,n*e.dg,t.t));z.gadd.forEach(pon);z.madd.forEach(m=>{const l=largoM(m);for(let n=0;n*e.dg<=l;n++)pon([m[0]+(m[2]-m[0])*n*e.dg/l,m[1]+(m[3]-m[1])*n*e.dg/l])});
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));const a=new THREE.Points(g,capaN(1,true)),b=new THREE.Points(g,capaN(.5,false));b.renderOrder=5;const G=new THREE.Group();G.add(a,b);E.add(G);const n={k,G,a,b};nubes.set(z.id,n);return n}
+function sacaNube(id){const n=nubes.get(id);if(n){E.remove(n.G);n.a.geometry.dispose();n.a.material.dispose();n.b.material.dispose();nubes.delete(id)}}
+let distA=0;function verNubes(){const d=cam.position.distanceTo(ctl.target),alza=(cam.position.y-ctl.target.y)/d;
+ if(!vuelo&&!tomado&&modoA!=='riego'&&!editando&&modoA!=='estanque'){const z=d<(autoZ?170:140)?zonaEn([ctl.target.x,ctl.target.z]):null,id=z?.id||null;if(id!==autoZ&&(id||d>170||!zonaEn([ctl.target.x,ctl.target.z]))){autoZ=id;verGoteros()}}
+ if(Math.abs(d-distA)<d*.01&&!verNubes.f&&!sucio)return;distA=d;verNubes.f=false;const fuera=!verGot||modoA==='estanque'||(editando&&obj==='contorno'&&sel);
+ [...nubes.keys()].forEach(id=>Z(id)||sacaNube(id));
+ for(const z of zonas){const lejos=Math.hypot(cam.position.x-z.o[0],cam.position.y-ctl.target.y,cam.position.z-z.o[1]),ve=!fuera&&lejos<760;const n=ve?nube(z):nubes.get(z.id);if(!n)continue;n.G.visible=ve;if(!ve)continue;const s=(lejos>420?1.3:d>120?1.5:d>60?2.5:4)*Math.min(2,devicePixelRatio||1);
+  n.a.material.size=n.b.material.size=s;n.b.visible=alza>.3&&d>16;n.b.material.opacity=d>120?.2:d>60?.4:.6;n.a.material.opacity=d>120?.7:1;n.a.visible=!(detT?.z.id===z.id&&d<70);n.G.position.y=z.id===sel&&modoA==='hoy'?levanta:0}}
+function verGoteros(){limpia(cerca);detT=null;const z=conDetalle();
+ if(z){const{t,LA}=texSuelo(z),e=z.e,Q=z.p.map(p=>deM(z,...p)),xs=Q.map(p=>p[0]),ys=Q.map(p=>p[1]),P=[],U=[],D=8;
+  for(let a=Math.floor(Math.min(...xs)/D)*D;a<Math.max(...xs);a+=D){const f1=recorta(recorta(Q,0,a,1),0,a+D,-1);if(f1.length<3)continue;for(let b=Math.floor(Math.min(...ys)/D)*D;b<Math.max(...ys);b+=D){const c=recorta(recorta(f1,1,b,1),1,b+D,-1);if(c.length<3)continue;THREE.ShapeUtils.triangulateShape(c.map(p=>new THREE.Vector2(...p)),[]).flatMap(([i,j,k])=>(c[j][0]-c[i][0])*(c[k][1]-c[i][1])-(c[j][1]-c[i][1])*(c[k][0]-c[i][0])>0?[i,k,j]:[i,j,k]).forEach(i=>{const[s,u]=c[i],[x,y]=aM(z,s,u);P.push(x,alto(x,y)+.16,y);U.push(s/LA,.5-u/e.eh)})}}
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('uv',new THREE.Float32BufferAttribute(U,2));g.setAttribute('normal',new THREE.Float32BufferAttribute(P.map((_,i)=>i%3===1?1:0),3));const s=new THREE.Mesh(g,new THREE.MeshLambertMaterial({map:t}));s.receiveShadow=true;cerca.add(s);const r=new THREE.Group();cerca.add(r);detT={z,r,c:null,d:0};gotasCerca()}
+ ctl.minDistance=z?3:60;cam.near=z?.4:2;cam.updateProjectionMatrix();copas();R.shadowMap.needsUpdate=true;sucio=true}
+function gotasCerca(){if(!detT)return;const d=cam.position.distanceTo(ctl.target),c=[ctl.target.x,ctl.target.z];if(detT.c&&Math.hypot(c[0]-detT.c[0],c[1]-detT.c[1])<8&&d/detT.d<1.35&&d/detT.d>.7)return;detT.c=c;detT.d=d;const{z,r}=detT,e=z.e;limpia(r);
+ const gr=Math.min(.3,Math.max(.045,d*.0017)),rg=Math.min(.34,Math.max(.055,d*.0026)),RA=Math.min(70,Math.max(26,d*1.3)),[S0,T0]=deM(z,...c),tr=[],G=[];
+ const cero=Object.keys(z.gdel).length;for(const t of tubos(z)){for(let a=t.a;a<t.b-.05;a+=8)tr.push([aM(z,a,t.t),aM(z,Math.min(a+8,t.b),t.t)]);if(Math.abs(t.t-T0)<RA&&G.length<16000)for(let n=Math.ceil(Math.max(t.a,S0-RA)/e.dg);n*e.dg<=Math.min(t.b,S0+RA);n++)if(!cero||!z.gdel[t.k+':'+n])G.push(aM(z,n*e.dg,t.t))}
+ z.madd.forEach(m=>{const l=largoM(m),f=s=>[m[0]+(m[2]-m[0])*s/l,m[1]+(m[3]-m[1])*s/l];for(let a=0;a<l-.05;a+=8)tr.push([f(a),f(Math.min(l,a+8))]);for(let n=0;n*e.dg<=l;n++)G.push(f(n*e.dg))});
+ const o=new THREE.Object3D(),inst=(geo,mat,l,f)=>{if(!l.length)return;const m=new THREE.InstancedMesh(geo,mat,l.length);l.forEach((p,i)=>{o.position.set(0,0,0);o.rotation.set(0,0,0);o.scale.set(1,1,1);f(p);o.updateMatrix();m.setMatrixAt(i,o.matrix)});m.frustumCulled=false;if(mat.isShaderMaterial)m.renderOrder=2;r.add(m)};
+ inst(new THREE.BoxGeometry(1,1,1),new THREE.MeshPhongMaterial({color:corren===z.id?'#143240':'#15191A',shininess:70,specular:'#54707A'}),tr,([A,B])=>{const ha=alto(...A),hb=alto(...B),w=Math.hypot(B[0]-A[0],B[1]-A[1]);o.position.set((A[0]+B[0])/2,(ha+hb)/2+.22,(A[1]+B[1])/2);o.rotation.set(0,-Math.atan2(B[1]-A[1],B[0]-A[0]),Math.atan2(hb-ha,w),'YXZ');o.scale.set(w+.03,gr,gr)});
+ const moja=riegos.some(r=>r.id===z.id&&r.d===dia),abre=corren===z.id,R1=moja||abre?1.05:.46,TG=[...G,...z.gadd];const plano=new THREE.PlaneGeometry(1,1);plano.rotateX(-Math.PI/2);
+ inst(plano,matMancha('#2E1D11',moja||abre?.62:.42,false),TG,p=>{o.position.set(p[0],alto(...p)+.18,p[1]);o.scale.setScalar(R1)});if(abre)inst(plano.clone(),matMancha('#1B120C',.82,true),TG,p=>{o.position.set(p[0],alto(...p)+.19,p[1]);o.scale.setScalar(.78)});if(abre)ponerGotas(TG);
+ const mg=()=>new THREE.MeshPhongMaterial({color:'#1F9CC8',shininess:90,emissive:'#0B4256'});inst(new THREE.OctahedronGeometry(1,d<40?1:0),mg(),G,p=>{o.position.set(p[0],alto(...p)+.27,p[1]);o.scale.setScalar(rg)});
+ inst(new THREE.SphereGeometry(1,10,8),mg(),z.gadd,p=>{o.position.set(p[0],alto(...p)+.28,p[1]);o.scale.setScalar(rg*1.5)});sucio=true}
+function copas(){const pq=modoA==='problemas'&&pines.find(p=>p.id===(pinSel||pinW))||borr&&{z:zonaEn(borr.xy)?.id,e:borr.e};bosque.forEach((b,id)=>{const v=verArb&&!(editando&&id===sel&&(obj==='manguera'||obj==='gotero'))&&!(pq&&pq.z===id&&(pq.e==='gotero'||pq.e==='manguera'));b.hojas.forEach(m=>m.visible=v)});R.shadowMap.needsUpdate=true;sucio=true}
+let verArb=true;
+function alSuelo(z){const e=z.e;let b=null;for(let i=-3;i<=3;i++)cortes(z,(i+.5)*e.eh).forEach(c=>{if(!b||c[1]-c[0]>b[1]-b[0]+4)b=[...c,(i+.5)*e.eh]});if(!b)return acercar(z);const s=b[0]+(b[1]-b[0])*.35,A=aM(z,s,b[2]),B=aM(z,s+8,b[2]-.6);volar([A[0],alto(...A)+2.1,A[1]],[B[0],alto(...B)+.8,B[1]])}
+function trabajo(z){const[x,y]=centro(z.p),[C,S]=eje(z),k=obj==='arbol'?1:.42;volar([x+(C*26-S*20)*k,alto(x,y)+30*k,y+(S*26+C*20)*k],[x,alto(x,y),y])}
+
+/* ---------- editar árboles, mangueras y goteros ---------- */
+let acc='mover', manIni=null, tomado=null;
+const ACC={contorno:[['mover','Ajustar']],arbol:[['mover','Mover'],['agregar','Agregar'],['enfermo','Marcar enfermo'],['quitar','Quitar']],manguera:[['agregar','Agregar'],['quitar','Quitar']],gotero:[['agregar','Agregar'],['mover','Mover'],['quitar','Quitar']]};
+const AYU={contorno:'Arrastra los puntos blancos. Los amarillos agregan una esquina.','arbol mover':'Arrastra un árbol a su lugar real.','arbol agregar':'Haz clic donde hay un árbol que falta en el plano.','arbol enfermo':'Haz clic en un árbol para marcarlo o desmarcarlo.','arbol quitar':'Haz clic en los árboles que no existen. Quedan como fallas.','manguera agregar':'Haz clic donde empieza la manguera y otra vez donde termina.','manguera quitar':'Haz clic en una manguera para sacarla completa.','gotero agregar':'Haz clic donde va un gotero suelto.','gotero mover':'Arrastra un gotero a su nuevo lugar.','gotero quitar':'Haz clic en el gotero que no existe.'};
+function pintarHerr(){$('herr').hidden=!editando||!sel||!!dibujo;document.querySelectorAll('#objs [data-o]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.o===obj));$('accs').hidden=obj==='contorno';$('accs').innerHTML=ACC[obj].map(([k,n])=>`<button data-c="${k}" aria-pressed="${k===acc}">${n}</button>`).join('');$('accs').querySelectorAll('button').forEach(b=>b.onclick=()=>{acc=b.dataset.c;manIni=null;hilo.visible=anillo.visible=false;pintarHerr();sucio=true});$('ayuda').textContent=manIni?'Ahora haz clic donde termina la manguera. Esc cancela.':AYU[obj==='contorno'?obj:obj+' '+acc]}
+function setObj(o){const lejos=obj==='contorno'||(obj==='arbol')!==(o==='arbol');obj=o;acc=ACC[o][0][0];manIni=null;asaAct=null;hilo.visible=anillo.visible=false;verGoteros();refrescar();const z=Z(sel);if(z){if(o==='contorno')arriba();else if(lejos)trabajo(z)}}
+document.querySelectorAll('#objs [data-o]').forEach(b=>b.onclick=()=>setObj(b.dataset.o));
+function rayoDe(ev){const r=V.getBoundingClientRect();pt.set((ev.clientX-r.left)/r.width*2-1,1-(ev.clientY-r.top)/r.height*2);rayo.setFromCamera(pt,cam);return rayo.ray}
+const vA=new THREE.Vector3(), vB=new THREE.Vector3();
+function arbolEn(ev){const b=bosque.get(sel);if(!b)return null;const r=rayoDe(ev);let m=null,mt=1e9;for(const a of b.L){vA.set(a.x,a.h+a.s*1.4,a.y);const t=vB.copy(vA).sub(r.origin).dot(r.direction);if(t<0||t>mt)continue;if(r.distanceSqToPoint(vA)<a.s*a.s*1.05){m=a;mt=t}}return m}
+const tol=()=>Math.max(.35,cam.position.distanceTo(ctl.target)*.008);
+function tuboEn(z,q){let m=null,md=tol();const[s,t]=deM(z,...q);for(const T of tubos(z)){const d=Math.abs(T.t-t);if(d<md&&s>=T.a-.3&&s<=T.b+.3){md=d;m={...T,s}}}z.madd.forEach((g,i)=>{const l=largoM(g),u=Math.max(0,Math.min(1,((q[0]-g[0])*(g[2]-g[0])+(q[1]-g[1])*(g[3]-g[1]))/(l*l))),p=[g[0]+(g[2]-g[0])*u,g[1]+(g[3]-g[1])*u],d=Math.hypot(p[0]-q[0],p[1]-q[1]);if(d<md){md=d;m={extra:i,p}}});return m}
+function goteroEn(z,q){let m=null,md=tol();z.gadd.forEach((g,i)=>{const d=Math.hypot(g[0]-q[0],g[1]-q[1]);if(d<md){md=d;m={suelto:i,p:g}}});if(m)return m;const T=tuboEn(z,q);if(!T||T.extra!=null)return null;const n=Math.round(T.s/z.e.dg),p=aM(z,n*z.e.dg,T.t),k=T.k+':'+n;return z.gdel[k]||n*z.e.dg<T.a||n*z.e.dg>T.b||Math.hypot(p[0]-q[0],p[1]-q[1])>tol()+.1?null:{k,p}}
+const enRiego=ev=>{const q=enSuelo(ev);if(!q||obj==='arbol'||obj==='contorno')return q;const h=alto(...q),k=.26/Math.max(.5,cam.position.y-h);return[q[0]+(cam.position.x-q[0])*k,q[1]+(cam.position.z-q[1])*k]};
+const cerco=(p,r)=>{anillo.visible=!!p;if(p){anillo.position.set(p[0],alto(...p)+.45,p[1]);anillo.scale.setScalar(r)}sucio=true};
+let pendE=null;
+function encima(ev){if(pendE){pendE=ev;return}pendE=ev;requestAnimationFrame(()=>{const v=pendE;pendE=null;const z=Z(sel);if(!z||!editando||obj==='contorno'||tomado)return;const q=enRiego(v);
+ if(obj==='arbol'&&acc!=='agregar'){const a=arbolEn(v);cerco(a&&[a.x,a.y],a?a.s*1.15:1);V.style.cursor=a?(acc==='mover'?'move':'pointer'):'grab';return}
+ if(!q)return;if(acc==='agregar'){const ok=dentro(...q,z.p);cerco(ok&&q,obj==='arbol'?1.8:Math.max(.25,tol()*.7));V.style.cursor=ok?'crosshair':'grab';if(manIni){hilo.visible=true;hilo.geometry.setFromPoints([manIni,q].map(p=>new THREE.Vector3(p[0],alto(...p)+.5,p[1])))}return}
+ const g=obj==='gotero'?goteroEn(z,q):null,T=obj==='manguera'?tuboEn(z,q):null;cerco(g?g.p:T?q:null,Math.max(.25,tol()*.7));hilo.visible=!!T;if(T){const P=T.extra!=null?[z.madd[T.extra].slice(0,2),z.madd[T.extra].slice(2)]:[aM(z,T.a,T.t),aM(z,T.b,T.t)];hilo.geometry.setFromPoints(P.map(p=>new THREE.Vector3(p[0],alto(...p)+.5,p[1])))}V.style.cursor=g||T?(acc==='mover'?'move':'pointer'):'grab'})}
+function tomar(ev){const z=Z(sel);if(!z||obj==='contorno'||acc!=='mover')return false;const q=enRiego(ev);if(!q)return false;if(obj==='arbol'){const a=arbolEn(ev);if(!a)return false;tomado={a,q,ini:[a.x,a.y]}}else{const g=goteroEn(z,q);if(!g)return false;tomado={g,q,ini:[...g.p]}}return true}
+function llevar(ev){const z=Z(sel),q=enRiego(ev);if(!q)return;const t=tomado,p=[t.ini[0]+q[0]-t.q[0],t.ini[1]+q[1]-t.q[1]];if(!t.hecho){apilar();t.hecho=true;if(t.g&&t.g.k){z.gdel[t.g.k]=1;z.gadd.push(p);t.g.suelto=z.gadd.length-1}}
+ if(t.a){const k=t.a.k;if(k[0]==='+'){const o=z.add[+k.slice(1)];o[0]=p[0];o[1]=p[1]}else z.mv[k]=[p[0]-t.a.bx,p[1]-t.a.by]}else z.gadd[t.g.suelto]=p;
+ cerco(p,t.a?t.a.s*1.15:Math.max(.25,tol()*.7));if(!t.pide){t.pide=true;requestAnimationFrame(()=>{t.pide=false;if(t.a)plantar(z);else if(detT){detT.c=null;gotasCerca()}copas()})}}
+function soltarT(){const t=tomado;tomado=null;if(!t?.hecho)return;const z=Z(sel);if(t.a&&!dentro(...deQue(z,t.a.k),z.p))toast('Ojo: ese árbol quedó fuera del contorno de la zona');cambio(z)}
+const deQue=(z,k)=>{const a=bosque.get(z.id).L.find(a=>a.k===k);return a?[a.x,a.y]:z.o};
+function cambio(z){plantar(z);guardar();if(detT){const s=detT;s.c=null;gotasCerca()}copas();refrescar();sombra()}
+function clicEditar(ev,q){q=enRiego(ev)||q;const z=Z(sel);if(!z||obj==='contorno')return false;const otra=q&&zonaEn(q);
+ if(obj==='arbol'&&acc!=='agregar'){const a=arbolEn(ev);if(a){if(acc==='mover')return true;apilar();if(acc==='enfermo'){if(a.k[0]==='+'){const o=z.add[+a.k.slice(1)];o[2]=o[2]?0:1}else if(z.mal[a.k])delete z.mal[a.k];else z.mal[a.k]=1}else{if(a.k[0]==='+')z.add.splice(+a.k.slice(1),1);else{z.del[a.k]=1;delete z.mal[a.k];delete z.mv[a.k]}}cambio(z);return true}}
+ else if(q&&otra?.id===z.id){if(acc==='agregar'){if(obj==='manguera'&&!manIni){manIni=q;pintarHerr();return true}apilar();if(obj==='arbol')z.add.push([...q,0]);else if(obj==='gotero')z.gadd.push(q);else{if(Math.hypot(q[0]-manIni[0],q[1]-manIni[1])<1){pila.pop();toast('Muy corta: haz clic más lejos');return true}z.madd.push([...manIni,...q]);manIni=null;hilo.visible=false}cambio(z);return true}
+  if(acc==='quitar'){if(obj==='gotero'){const g=goteroEn(z,q);if(g){apilar();if(g.k)z.gdel[g.k]=1;else z.gadd.splice(g.suelto,1);cambio(z)}}else{const T=tuboEn(z,q);if(T){apilar();if(T.extra!=null)z.madd.splice(T.extra,1);else z.mdel[T.k]=1;hilo.visible=false;cambio(z)}}}return true}
+ if(otra&&otra.id!==z.id){elegir(otra.id,true);return true}if(acc==='agregar')toast('Haz clic dentro de la zona');return true}
+
+/* ---------- alertas: anotaciones reales de RS-99, el punto exacto es supuesto ---------- */
+const PINES0=[];
+const COSAS=[['gotero','Gotero'],['manguera','Manguera'],['arbol','Árbol'],['otro','Otra cosa']];
+let pinSel=null, poniendo=false, borr=null, vistaA='lista', pinW=null;
+const SVA='<svg viewBox="0 0 18 18"><path d="M9 4v6M9 13.500v.1"/></svg>',SVT='<svg viewBox="0 0 18 18"><path d="M12.500 3.200a3.600 3.600 0 0 0-4.300 4.700L3.300 12.800l2 2 4.900-4.900a3.600 3.600 0 0 0 4.700-4.300l-2.200 2.100-1.900-.5-.5-1.900z"/></svg>',SVO='<svg viewBox="0 0 18 18"><path d="M4 9.500l3.500 3.500L14 5.500"/></svg>';
+const icoP=p=>p.ok?SVO:p.tipo==='tarea'?SVT:SVA, clP=p=>p.ok?'ok':p.tipo==='tarea'?'ta':'no';
+const abiertos=()=>pines.filter(p=>!p.ok), contar=()=>{const n=$('nPin'),k=abiertos().length;n.textContent=k;n.hidden=!k};
+/* deja el punto justo sobre el gotero, la manguera o el árbol más cercano */
+function pegar(e,q){const z=zonaEn(q);if(!z||e==='otro')return q;if(e==='arbol'){const L=bosque.get(z.id)?.L||[];let m=null,d=1e9;for(const a of L){const h=Math.hypot(a.x-q[0],a.y-q[1]);if(h<d){d=h;m=a}}return m?[m.x,m.y]:q}
+ const[s,t]=deM(z,...q);let m=null,d=1e9;for(const T of tubos(z)){const u=Math.min(T.b,Math.max(T.a,s)),h=Math.hypot(T.t-t,u-s);if(h<d){d=h;const n=Math.min(Math.floor(T.b/z.e.dg),Math.max(Math.ceil(T.a/z.e.dg),Math.round(u/z.e.dg)));m=aM(z,e==='gotero'?n*z.e.dg:u,T.t)}}
+ if(e==='gotero')z.gadd.forEach(g=>{const h=Math.hypot(g[0]-q[0],g[1]-q[1]);if(h<d){d=h;m=g}});return m||q}
+const ubicaPin=q=>{if(q.xy)return q.xy;const z=Z(q.z);if(!z||!q.p)return null;const[x,y]=centro(z.p);return q.xy=pegar(q.e,[x+q.p[0],y+q.p[1]])};
+let alfs=[];function hacerPines(){alfs=[];if(dibujo||(editando&&sel))return;pines.forEach(p=>{if(p.ok&&p.id!==pinSel)return;const q=ubicaPin(p);if(!q)return;const b=document.createElement('button');b.className='pz '+clP(p)+(p.id===pinSel?' act':'')+(p.duda?' duda':'');b.innerHTML=icoP(p);b.title=p.t;b.setAttribute('aria-label',(p.tipo==='tarea'?'Tarea: ':'Nota: ')+p.t);b.onclick=()=>verPin(p.id);capa.append(b);alfs.push({b,q,z:p.z})})}
+function ubicarPines(P){for(const a of alfs){const s=pantalla(a.q[0],a.q[1],Math.min(3,distA*.07)+(a.z===sel&&modoA==='hoy'?levanta:0));a.b.style.transform=`translate(${(s.x-18).toFixed(1)}px,${(s.y-44).toFixed(1)}px)`;a.b.style.visibility=s.ve?'visible':'hidden';if(s.ve)P.push([s.x-18,s.y-44,36,44])}}
+/* gotero o manguera con problema, en rojo y con el suelo mojado */
+const rojo=new THREE.Group();rojo.add(new THREE.Mesh(new THREE.SphereGeometry(1,16,12),new THREE.MeshPhongMaterial({color:'#E2431E',emissive:'#7A1C08',shininess:80})),new THREE.Mesh(new THREE.CircleGeometry(1,28),new THREE.MeshBasicMaterial({color:'#1F4E63',transparent:true,opacity:.5,depthWrite:false})));rojo.children[1].rotation.x=-Math.PI/2;rojo.visible=false;E.add(rojo);
+function marcar(p){const q=p&&ubicaPin(p);rojo.visible=!!q&&!p.ok&&(p.e==='gotero'||p.e==='manguera');if(rojo.visible){const h=alto(...q);rojo.children[0].position.set(q[0],h+.32,q[1]);rojo.children[0].scale.setScalar(.2);rojo.children[1].position.set(q[0],h+.2,q[1]);rojo.children[1].scale.setScalar(1.1)}cerco(q,!p?1:p.e==='arbol'?2.4:p.e==='otro'?3:.6)}
+
+if(REAL)pines=[];else if(!pines||pines.some(p=>!p.e))pines=copia(PINES0);
+/* ---------- panel ---------- */
+const lista=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' y '+a.at(-1), ent=x=>Math.round(x).toLocaleString('es-CL');
+const volver='<button class="vol" id="vol">‹ Todas las zonas</button>';
+const cuando=()=>dia?'El '+DIAS[dia]:'Hoy';
+function toast(t){const a=$('aviso');a.textContent=t;a.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>a.hidden=true,3200)}
+function frase(){const r=zonas.map(x=>({x,w:deficit(x,0)===null?null:agua(x,0)})).filter(a=>estado(a.w).k===3).map(a=>a.x.n);$('frase').textContent=r.length?`Hoy toca regar ${r.length===1?'la '+r[0]:lista(r)}`:'No queda ninguna zona crítica hoy'}
+function panel(){const c=$('cont'),z=Z(sel);frase();const vista=modoA+sel+(pinSel||'')+vistaA+!!borr+!!poniendo,sube=vista===panel.v?c.scrollTop:0;panel.v=vista;pintarHerr();requestAnimationFrame(()=>c.scrollTop=sube);
+ if(dibujo){c.innerHTML=`<h2>Dibuja la zona</h2><p>Haz clic en cada esquina sobre la foto. Para terminar, haz clic en el primer punto.</p><p><b>${dibujo.length}</b> ${dibujo.length===1?'punto':'puntos'}${dibujo.length>2?', '+num(area(dibujo),2)+' ha':''}</p><button class="p" id="fin" ${dibujo.length<3?'disabled':''}>Terminar</button><button id="can" style="margin-top:8px">Cancelar</button>`;$('fin').onclick=cerrarDibujo;$('can').onclick=()=>{dibujo=null;refrescar()};return}
+ ({hoy:pHoy,riego:pRiego,estanque:pEstanque,problemas:pProblemas,editar:pEditar})[modoA](c,z);
+ if($('vol'))$('vol').onclick=()=>{elegir(null);todo()};filas()}
+const seca=d=>zonas.some(z=>{const w=agua(z,d);return w!==null&&w<.45});
+function pHoy(c,z){
+ if(!z){const o=zonas.map(x=>({x,w:agua(x)})).sort((a,b)=>(a.w??2)-(b.w??2)),r=o.filter(a=>estado(a.w).k===3).map(a=>a.x.n),u=o[0];
+  c.innerHTML=`<h2>${r.length?`${cuando()} ${r.length===1?'toca regar la':'toca regar'} ${esc(lista(r))}`:`${cuando()} no hay zonas críticas`}</h2><p>Toca una zona para ver el agua que le queda en el suelo.</p>${o.map(({x,w})=>{const e=estado(w);return`<button class="fila" data-z="${esc(x.id)}"><strong>${esc(x.n)}</strong><em style="color:${e.c}">${w===null?'':Math.round(w*100)+' % · '}${e.t}</em><small>${esc(x.esp||'Nogal')}${x.ha?' · '+num(x.ha,1)+' ha':''}</small><small>${w===null?'':hm(deficit(x,dia)/MMH)}</small><span class="barra"><i style="width:${(w??0)*100}%;background:${e.c}"></i></span></button>`}).join('')}<div class="racha"><b>Días sin zonas secas: ${DIAS.slice(0,dia+1).filter((_,i)=>!seca(i)).length} de ${dia+1}</b><div>${DIAS.map((_,i)=>`<i class="${i>dia?'':seca(i)?'no':'si'}"></i>`).join('')}</div></div><button id="sig" ${dia>8?'disabled':''}>Pasar al día siguiente</button>${riegos.some(r=>!r.real)||dia?' <button id="cero">Empezar de nuevo</button>':''}`;$('sig').onclick=()=>ponerDia(dia+1);if($('cero'))$('cero').onclick=()=>{riegos=riegos.filter(r=>r.real);corren=null;ponerDia(0);tras()};return}
+ const w=agua(z),e=estado(w);if(w===null){c.innerHTML=volver+`<h2>${esc(z.n)}</h2><p>Zona dibujada en esta muestra. Todavía no tiene cálculo de riego.</p>`;return}
+ const falta=deficit(z,dia)/MMH,mios=riegos.filter(r=>r.id===z.id),W=300,H=92,yy=v=>10+(H-30)*(1-v),xs=i=>8+i*(W-16)/9;horas=Math.max(.25,falta);
+ c.innerHTML=volver+`<h2>${esc(z.n)}</h2><div class="dos"><div><b style="color:${e.c}">${Math.round(w*100)} %</b><span>agua aprovechable · ${e.t}</span></div><div><b>${hm(falta)}</b><span>${dia?'riego que pediría':'riego recomendado'}</span></div></div>
+ ${mios.map(r=>`<div class="chip"><span>${r.d?'Prueba ':'Confirmado '}${r.d?DIAS[r.d]:'hoy'}: ${hm(r.h)}</span><button data-q="${r.d}" ${LISTO?'':'disabled'}>Deshacer</button></div>`).join('')}
+ ${falta>=.25&&!(REAL&&!dia&&mios.some(r=>!r.d))?`<label for="hs">${dia?'Probar un riego el '+DIAS[dia]:'Horas regadas hoy'}: <span id="hv"></span></label><input id="hs" type="range" min=".25" max="16.75" step=".25" value="${horas}"><p id="queda"></p><button class="p" id="sim" ${LISTO?'':'disabled'}>${dia?'Probar este riego':LISTO?'Confirmar riego':'Guardando…'}</button>${REAL?`<p style="margin-top:8px">${dia?'Es una prueba: no se guarda.':'Queda registrado en tu calendario de riego.'}</p>`:''}`:''}
+ <h3>Agua en los próximos 10 días</h3><svg class="cur" viewBox="0 0 ${W} ${H}" role="img" aria-label="Agua aprovechable en los próximos 10 días"><line x1="8" x2="${W-8}" y1="${yy(.45)}" y2="${yy(.45)}" stroke="#A8451F" stroke-dasharray="4 4"/><polyline points="${DIAS.map((_,i)=>xs(i)+','+yy(agua(z,i))).join(' ')}" fill="none" stroke="#2B7F96" stroke-width="3" stroke-linejoin="round"/><circle cx="${xs(dia)}" cy="${yy(w)}" r="6" fill="${e.c}" stroke="#fff" stroke-width="2"/><text x="8" y="${H-2}" font-size="12" fill="#4A5C52">${dm(HOYD)}</text><text x="${W-8}" y="${H-2}" font-size="12" text-anchor="end" fill="#4A5C52">${dm(masD(9))}</text><text x="${W-8}" y="${yy(.45)-5}" font-size="12" text-anchor="end" fill="#A8451F">Crítico bajo esta línea</text></svg>
+ <p>El bloque levantado muestra el suelo de las raíces (${esc(SUELO)}). Lo mojado es el agua que queda.</p>`;
+ const q=()=>{$('hv').textContent=hm(horas);$('queda').textContent=`Son ${ent(m3(z,horas))} m³. La zona queda en ${Math.round(Math.max(0,1-Math.max(0,deficit(z,dia)-horas*MMH)/CAP)*100)} %.`};
+ if($('hs')){q();$('hs').oninput=ev=>{horas=+ev.target.value;q()};$('sim').onclick=()=>{const d=dia;if(REAL&&!d)return riegoReal(z,horas);regar(z,horas);soltar(z);abrirAgua(z.id);tras();toast(d?'Riego de prueba agregado':`${z.n} regada. Los nogales reverdecen y el estanque baja`)}}
+ c.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{const v=riegos.find(r=>r.real&&r.id===z.id&&r.d===+b.dataset.q);if(v)return borrarReal(z,v);riegos=riegos.filter(r=>!(r.id===z.id&&r.d===+b.dataset.q));tras()})}
+const filasE=(z,R=resumen(z),G=registro(z))=>{const f=(n,a,b)=>`<tr><td>${n}</td>${G?`<td>${a}</td>`:''}<td>${b}</td></tr>`,h=z.etc?deficit(z,0):null;return`<table><tr><th></th>${G?'<th>Estáticos</th>':''}<th>${G?'En el plano':'Plano'}</th></tr>${f('Superficie (ha)',G&&num(G.ha,2),num(R.ha,2))}${f('Árboles',G&&ent(G.arb),ent(R.arb))}${f('Goteros',G&&ent(G.g),ent(R.g))}${f('Caudal (m³/h)',G&&num(G.q),num(R.q))}${f('Riego por hora (mm)',G&&num(G.mm,2),num(R.mm,2))}${h!==null&&h>.1?f('Riego de hoy',G&&hm(h/G.mm),R.mm?hm(h/(G&&Math.abs(R.mm/G.mm-1)<.01?G.mm:R.mm)):'—'):''}</table>`};
+const avisos=(z,R=resumen(z))=>`${R.q>BOMBA?`<div class="nota">Pide ${num(R.q)} m³/h y la bomba ${esc(BOM.n)} entrega ${BOMBA}. No alcanza para regarla de una vez.</div>`:''}${R.falta?`<div class="nota">${R.falta} ${R.falta===1?'lugar sin árbol':'lugares sin árbol'}. Sus goteros siguen botando ${num(R.falta*z.e.lat*z.e.sh/z.e.dg*z.e.q/1000,2)} m³/h ahí.</div>`:''}`;
+function pRiego(c,z){
+ if(!z){c.innerHTML=`<h2>Lo que pide cada zona a la bomba</h2><p>La bomba ${esc(BOM.n)} entrega ${BOMBA} m³/h. Toca una zona para caminar entre sus hileras.</p>${zonas.filter(x=>x.ha).map(x=>{const q=caudal(x.ha),p=q>BOMBA;return`<button class="fila" data-z="${esc(x.id)}"><strong>${esc(x.n)}</strong><em style="${p?'color:var(--cri)':''}">${num(q)} m³/h</em><small>${ent(x.ha*1e4/30)} árboles</small><small>${p?'Pasa la bomba':Math.round(q/BOMBA*100)+' % de la bomba'}</small><span class="barra"><i style="width:${Math.min(100,q/BOMBA*100)}%;background:${p?'#A8451F':'#2B7F96'}"></i></span></button>`}).join('')}`;return}
+ const e=z.e;c.innerHTML=volver+`<h2>${esc(z.n)}, entre hileras</h2><p>${ent(resumen(z).g)} goteros, dibujados con los datos de Estáticos.${corren===z.id?` Con el agua abierta botan ${num(resumen(z).q)} m³ por hora.`:''}</p>
+ <dl><div><dt>Entre hileras</dt><dd>${num(e.eh,e.eh%1?2:0)} m</dd></div><div><dt>Sobre hilera</dt><dd>${num(e.sh,e.sh%1?2:0)} m</dd></div><div><dt>Mangueras por hilera</dt><dd>${e.lat}</dd></div><div><dt>Goteros</dt><dd>cada ${num(e.dg,2)} m · ${num(e.q,e.q%1?1:0)} L/h</dd></div><div><dt>Goteros por árbol</dt><dd>${ent(e.lat*e.sh/e.dg)} · ${ent(e.lat*e.sh/e.dg*e.q)} L/h</dd></div></dl>
+ <button class="p" id="abre">${corren===z.id?'Cerrar el agua':'Ver correr el agua'}</button><button id="edi" style="margin:8px 8px 0 0" ${innerWidth<=820?"hidden":""}>Editar goteros</button><button id="otra" style="margin-top:8px">Ver la zona completa</button>`;$('otra').onclick=()=>acercar(z);$('abre').onclick=()=>{abrirAgua(corren===z.id?null:z.id);panel()};$('edi').onclick=()=>{const id=sel;modo('editar');sel=id;setObj('manguera')}}
+const MES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'], fechaE=d=>{const f=masD(d);return f.getDate()+' de '+MES[f.getMonth()]};
+let relE=null;function pEstanque(c){const{S,falta,u}=serie(),n=S[diaE]/EST.cap,g=gastado(),W=300,H=96,X=i=>4+i*(W-8)/61,Y=v=>8+(H-26)*(1-v/EST.cap);
+ c.innerHTML=`<h2>${falta?'El agua alcanza hasta el '+fechaE(falta-1):'El agua alcanza por lo menos hasta el '+fechaE(61)+''}</h2><p>Al consumo que viene y con el turno del canal cada ${CANAL.cada} días. Arrastra el agua o la barra.</p>
+ <div class="dos"><div><b id="ePct" style="color:var(--agua)">${Math.round(n*100)} %</b><span id="eDia">${diaE?fechaE(diaE):'nivel de hoy'}</span></div><div><b id="eM3">${ent(n*EST.cap)} m³</b><span>de ${ent(EST.cap)} m³</span></div></div>
+ <label for="nv">Anota el nivel que ves hoy</label><input id="nv" type="range" min="0" max="100" value="${nivel0}" style="accent-color:var(--agua)">
+ <svg class="cur" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nivel del estanque en los próximos dos meses"><polygon points="4,${Y(0)} ${S.map((v,i)=>X(i)+','+Y(v)).join(' ')} ${W-4},${Y(0)}" fill="#D3E7EC"/><polyline points="${S.map((v,i)=>X(i)+','+Y(v)).join(' ')}" fill="none" stroke="#2B7F96" stroke-width="2"/>${falta?`<line x1="${X(falta)}" x2="${X(falta)}" y1="8" y2="${Y(0)}" stroke="#A8451F" stroke-dasharray="4 4"/><text x="${X(falta)+4}" y="18" font-size="12" font-weight="700" fill="#A8451F">Falta agua</text>`:''}<circle id="ePun" cx="${X(diaE)}" cy="${Y(S[diaE])}" r="5" fill="#2B7F96" stroke="#fff" stroke-width="2"/><text x="4" y="${H-2}" font-size="12" fill="#4A5C52">${dm(HOYD)}</text><text x="${W-4}" y="${H-2}" font-size="12" text-anchor="end" fill="#4A5C52">${dm(masD(61))}</text></svg>
+ <button id="baja">${relE?'Pausar':'Ver cómo baja'}</button>
+ <dl style="margin-top:16px"><div><dt>Consumo del predio</dt><dd>${ent(u)} m³ al día</dd></div><div><dt>Entra en cada turno</dt><dd>${ent(TURNO)} m³</dd></div>${g?`<div><dt>Riegos confirmados</dt><dd>−${ent(g)} m³</dd></div>`:''}</dl><p>Turno: ${CANAL.ls} L/s durante ${CANAL.h} h. ${REAL?`${CANAL.fijo?'':'El próximo turno, en 2 días, es supuesto: anótalo en Dinámica de Estanque. '}El nivel queda en este computador, igual que en esa sección.`:'El nivel de 50 % y el próximo turno en 2 días son supuestos.'}</p>`;
+ $('nv').oninput=e=>{diaE=0;nivel0=+e.target.value;moverAgua();textos()};$('nv').onchange=()=>{anotaNivel();guardar();panel()};$('baja').onclick=()=>{if(relE){clearInterval(relE);relE=null;return panel()}if(diaE>58)diaE=0;relE=setInterval(()=>{if(diaE>60||modoA!=='estanque'){clearInterval(relE);relE=null;if(modoA==='estanque')panel();return}diaE++;moverAgua();textos();const v=serie().S[diaE];if($('ePct')){$('ePct').textContent=Math.round(v/EST.cap*100)+' %';$('eDia').textContent=fechaE(diaE);$('eM3').textContent=ent(v)+' m³';$('ePun').setAttribute('cx',X(diaE));$('ePun').setAttribute('cy',Y(v))}},260);panel()}}
+const linkW=p=>{const z=Z(p.z);return'https://wa.me/?text='+encodeURIComponent(`CronoRiego, ${PREDIO}\n${p.tipo==='tarea'?'Tarea':'Nota'}${z?', '+z.n:''}: ${p.t}`)};
+const filaP=p=>`<button class="al" data-p="${esc(p.id)}"><span class="ic ${clP(p)}">${p.foto?`<img src="${p.foto}" alt="">`:icoP(p)}</span><span><b>${esc(p.t)}</b><small>${p.z&&Z(p.z)?esc(Z(p.z).n)+', ':''}${esc(p.f)}${p.via?', por WhatsApp':''}${!ubicaPin(p)?' · sin lugar en el campo':p.duda?' · lugar por confirmar':''}</small></span></button>`;
+function pProblemas(c){const ab=abiertos(),q=pines.find(p=>p.id===pinSel);
+ if(poniendo){const mv=poniendo.mover&&pines.find(p=>p.id===poniendo.mover);c.innerHTML=`<h2>${mv?'¿Dónde está?':'¿Dónde está el problema?'}</h2><p>${mv?esc(mv.t)+'. ':''}Haz clic en el lugar exacto. Puedes acercarte y girar antes.</p><button id="can">Cancelar</button>`;$('can').onclick=()=>{poniendo=false;panel()};return}
+ if(borr){const z=zonaEn(borr.xy);c.innerHTML=`<h2>¿Qué pasa aquí?</h2><p>${z?esc(z.n):'Fuera de las zonas'}</p><label for="bt">Descripción</label><textarea id="bt" rows="3" maxlength="300" placeholder="Gotero tapado en la tercera hilera">${esc(borr.t)}</textarea>
+  <div class="campos"><div><label for="be">Dónde</label><select id="be">${COSAS.map(([k,n])=>`<option value="${k}" ${borr.e===k?'selected':''}>${n}</option>`).join('')}</select></div><div><label for="bk">Tipo</label><select id="bk"><option value="tarea" ${borr.tipo==='tarea'?'selected':''}>Tarea</option><option value="nota" ${borr.tipo==='nota'?'selected':''}>Nota</option></select></div></div>
+  ${borr.foto?`<img class="fot" src="${borr.foto}" alt="Foto del problema">`:''}<label class="sub">${borr.foto?'Cambiar foto':'Agregar foto'}<input id="bf" type="file" accept="image/*"></label><button class="p" id="bg">Guardar</button><button id="can" style="margin-top:8px">Cancelar</button>`;
+  const lee=()=>{borr.t=$('bt').value;borr.e=$('be').value;borr.tipo=$('bk').value};$('bt').focus({preventScroll:true});$('be').onchange=()=>{lee();cerco(pegar(borr.e,borr.xy),borr.e==='arbol'?2.4:.6)};$('bf').onchange=e=>{lee();{const f=e.target.files[0];foto1(f,u=>{borr.foto=u;borr.arch=f;panel()})}};$('can').onclick=()=>{borr=null;refrescar();cerco(null)};
+  $('bg').onclick=()=>{lee();if(!borr.t.trim()){toast('Escribe qué pasa');$('bt').focus();return}const{arch,...bo}=borr,id=nuevoPin({...bo,t:borr.t.trim(),xy:pegar(borr.e,borr.xy)});borr=null;verPin(id);pinReal(pines.find(p=>p.id===id),'nuevo',arch);toast('Alerta puesta en el campo')};return}
+ if(q){const z=Z(q.z),u=ubicaPin(q);c.innerHTML=`<button class="vol" id="vp">‹ Todos los problemas</button><h2>${esc(q.t)}</h2><p>${q.tipo==='tarea'?'Tarea':'Nota'} del ${esc(q.f)}${q.via?' por WhatsApp':''}. ${z?esc(z.n)+(enPlano(q)&&!q.duda?', '+enPlano(q):'')+'.':''}</p>
+  ${!u?'<div class="nota">No calza con ninguna zona dibujada de ${esc(PREDIO)}, por eso no tiene lugar. Ubícala tú en el campo.</div>':q.duda?'<div class="nota">El mensaje no decía el lugar exacto. Quedó al centro de la zona: muévela a su lugar.</div>':''}
+  ${q.foto?`<img class="fot" src="${q.foto}" alt="Foto del problema">`:q.fa||q.fotos?.length?'<p>Cargando la foto…</p>':''}
+  <button class="p" id="res">${q.ok?'Volver a abrir':'Marcar resuelto'}</button><div class="lin" style="margin-top:8px"><button id="mv">${u?'Mover':'Ubicar en el campo'}</button><label class="sub">${q.foto?'Cambiar foto':'Agregar foto'}<input id="pf" type="file" accept="image/*"></label></div>
+  <a class="wa" href="${linkW(q)}" target="_blank" rel="noopener">Avisar a alguien por WhatsApp</a>`;
+  $('vp').onclick=()=>{pinSel=null;refrescar();todo()};$('res').onclick=()=>{q.ok=!q.ok;guardar();refrescar();pinReal(q,'estado');toast(q.ok?'Resuelto':'Abierto de nuevo')};$('mv').onclick=()=>{poniendo={mover:q.id};panel();if(!u)todo()};$('pf').onchange=e=>{const f=e.target.files[0];foto1(f,x=>{q.foto=x;guardar();refrescar();pinReal(q,'foto',f)})};return}
+ const seg=`<div class="seg" role="group" aria-label="Alertas"><button data-v="lista" aria-pressed="${vistaA==='lista'}">En el campo</button><button data-v="wpp" aria-pressed="${vistaA==='wpp'}">Por WhatsApp</button></div>`;
+ if(vistaA==='wpp'){pWpp(c,seg)}else{const ok=pines.filter(p=>p.ok);c.innerHTML=seg+`<h2>${ab.length?ab.length+(ab.length===1?' problema por resolver':' problemas por resolver'):'Nada por resolver'}</h2><p>Las anotaciones de WhatsApp y de la plataforma, en el lugar donde pasan.</p><button class="p" id="nuevo">Marcar un problema</button><div style="margin-top:12px">${ab.map(filaP).join('')}</div>${ok.length?`<h3>Resueltos</h3>${ok.map(filaP).join('')}`:''}`;$('nuevo').onclick=()=>{pinW=null;poniendo={};refrescar()}}
+ c.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{vistaA=b.dataset.v;pinW=null;refrescar()});c.querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>verPin(b.dataset.p))}
+function foto1(f,fn){if(!f)return;const u=URL.createObjectURL(f),i=new Image();i.onload=()=>{const k=Math.min(1,720/Math.max(i.width,i.height)),c=document.createElement('canvas');c.width=i.width*k;c.height=i.height*k;c.getContext('2d').drawImage(i,0,0,c.width,c.height);URL.revokeObjectURL(u);fn(c.toDataURL('image/jpeg',.72))};i.onerror=()=>toast('No se pudo leer esa foto');i.src=u}
+function nuevoPin(p){const id='n'+Date.now();pines.unshift({id,f:dm(new Date()),ok:false,...p,z:p.z??zonaEn(p.xy)?.id??null});guardar();return id}
+function ponerAqui(q){if(poniendo.mover){const p=pines.find(p=>p.id===poniendo.mover);poniendo=false;p.xy=pegar(p.e,q);p.z=zonaEn(q)?.id??null;p.duda=false;guardar();verPin(p.id);pinReal(p,'lugar');toast('Alerta ubicada');return}
+ poniendo=false;borr={xy:q,t:'',e:'gotero',tipo:'tarea'};refrescar();cerco(pegar('gotero',q),.6);cercaDe(q,'gotero')}
+function cercaDe(p,e){const z=zonaEn(p),k=(e==='arbol'?1.5:e==='otro'||!z?3:.8)*(innerWidth<=820?1.5:1);let v=[.75,.55];if(z){const[C,S]=eje(z);v=[C*.9-S*.35,S*.9+C*.35];if(autoZ!==z.id){autoZ=z.id;verGoteros()}}volar([p[0]+v[0]*14*k,alto(...p)+10*k,p[1]+v[1]*14*k],[p[0],alto(...p)+.3,p[1]])}
+function verPin(id){if(modoA!=='problemas')modo('problemas',true);pinSel=id;pinW=null;poniendo=false;borr=null;const p=pines.find(p=>p.id===id),q=ubicaPin(p);refrescar();copas();traerFoto(p);if(q)cercaDe(q,p.e)}
+
+/* ---------- WhatsApp: simulación con reglas simples ---------- */
+let chat=[{t:'Cuéntame qué viste en el campo. Si dices la zona, la hilera y el árbol, lo dejo en su lugar exacto.'}], espera=null;
+const EJ=['Gotero roto en la zona 3, hilera 4, árbol 12','Nogal seco en la zona 1','Fuga en la manguera de la zona 6'];
+function hilerasDe(z){const M=new Map();arboles({...z,del:{}}).L.forEach(a=>{if(a.k[0]==='+')return;const[i,j]=a.k.split(',').map(Number);M.has(i)||M.set(i,[]);M.get(i).push({j,a})});return[...M].sort((a,b)=>a[0]-b[0]).map(m=>m[1].sort((a,b)=>a.j-b.j).map(o=>o.a))}
+/* lee hilera y árbol del texto y los busca en el plano */
+const NUM={un:1,una:1,uno:1,primera:1,primer:1,dos:2,segunda:2,segundo:2,tres:3,tercera:3,tercer:3,cuatro:4,cuarta:4,cuarto:4,cinco:5,quinta:5,quinto:5,seis:6,siete:7,ocho:8,nueve:9,diez:10,once:11,doce:12,trece:13,catorce:14,quince:15,dieciséis:16,dieciseis:16,diecisiete:17,dieciocho:18,diecinueve:19,veinte:20};
+function numDe(s,q){let m=s.match(new RegExp(q+'\\s*(?:n[°ºo.]*\\s*|número\\s*|numero\\s*)?(\\d+|[a-záéíóú]+)'));let v=m&&(+m[1]||NUM[m[1]]);if(v)return v;m=s.match(new RegExp('([a-záéíóú]+)\\s+'+q));return m&&NUM[m[1]]&&!/^una?$|^uno$/.test(m[1])?NUM[m[1]]:null}
+function lugarDe(z,t,e){const s=t.toLowerCase(),h=numDe(s,'hilera'),a=numDe(s,'(?:[aá]rbol|nogal|planta)');if(h){const H=hilerasDe(z),f=H[h-1];if(!f)return{xy:pegar(e,centro(z.p)),duda:true,pide:`La ${z.n} tiene ${H.length} hileras. ¿Cuál es?`};if(a&&!f[a-1])return{xy:pegar(e,[f.at(-1).x,f.at(-1).y]),duda:true,pide:`Esa hilera tiene ${f.length} árboles. ¿Cuál es?`};const o=a?f[a-1]:f[f.length>>1];return{xy:pegar(e,[o.x,o.y]),duda:!a,lugar:`${z.n}, hilera ${h}${a?', árbol '+a:''}`}}return{xy:pegar(e,centro(z.p)),duda:true,lugar:z.n}}
+const enPlano=p=>{const z=Z(p.z);if(!z||!p.xy||p.e==='otro')return'';let m=null,d=1e9;hilerasDe(z).forEach((f,i)=>f.forEach((a,j)=>{const h=Math.hypot(a.x-p.xy[0],a.y-p.xy[1]);if(h<d){d=h;m=[i+1,j+1]}}));return m&&d<6?`hilera ${m[0]}, árbol ${m[1]}`:''};
+function entiende(t){const s=t.toLowerCase(),e=queEs(t),tipo=/hay que|cambiar|repar|revisar|rot[oa]|tapad|fuga|limpiar|arregl/.test(s)?'tarea':'nota',zn=numDe(s,'zona'),base={t:t.trim(),e,tipo,via:1};
+ if(/estanque|tranque/.test(s)&&!zn)return{...base,e:'otro',xy:[EST.x,EST.y],lugar:'el estanque'};if(/bomba|filtro/.test(s)&&!zn)return{...base,e:'otro',xy:[BOM.x,BOM.y],lugar:'la caseta de la bomba'};
+ if(!zn)return{pide:'¿En qué zona está? Escríbelo de nuevo con la zona, por ejemplo “gotero roto en la zona 3”.'};
+ const z=zonas.find(z=>(z.n0||z.n).toLowerCase()==='zona '+zn);if(!z)return{pide:`No encuentro la zona ${zn} en ${PREDIO}. Están las zonas ${lista(zonas.map(z=>z.n.replace('Zona ','')))}.`};const l=lugarDe(z,t,e);return l.pide?{pide:l.pide}:{...base,z:z.id,...l}}
+function dice(t){t=t.trim();if(!t)return;chat.push({yo:1,t});const r=entiende(t);espera=null;if(r.pide)chat.push({t:r.pide});else{espera=r;chat.push({t:`${r.tipo==='tarea'?'Tarea':'Nota'} en ${r.lugar}:\n“${r.t}”\n¿La guardo?`,conf:1})}panel();requestAnimationFrame(()=>$('cont').scrollTop=1e6)}
+function pWpp(c,seg){if(REAL){const W='56920403095';c.innerHTML=seg+`<h2>Deja la alerta desde el teléfono</h2><p>Escríbele o mándale un audio o una foto al asistente de CronoRiego. En menos de un minuto aparece aquí, en su lugar.</p>
+ <div class="chat">${EJ.map(e=>`<a class="bu yo" href="https://wa.me/${W}?text=${encodeURIComponent(e)}" target="_blank" rel="noopener">${esc(e)}</a>`).join('')}</div>
+ <a class="wa lleno" href="https://wa.me/${W}" target="_blank" rel="noopener">Abrir WhatsApp</a>
+ <p style="margin-top:12px">Con <b>zona, hilera y árbol</b> queda en el lugar exacto. Si falta, queda al centro de la zona para que la muevas.</p><p>Las hileras y los árboles se cuentan desde la etiqueta “Hilera 1, árbol 1” de cada zona.</p><p class="ch">Funciona desde los teléfonos registrados en esta cuenta.</p>`;return}c.innerHTML=seg+`<h2>Deja la alerta desde el teléfono</h2><p>Se escribe en WhatsApp y aparece aquí en su lugar.</p><div class="chat">${chat.map((m,i)=>`<div class="bu ${m.yo?'yo':''}">${esc(m.t)}</div>${m.pin?`<button class="ver" data-p="${m.pin}">Ver en el campo</button>`:''}${m.conf&&espera&&i===chat.length-1?'<div class="lin"><button id="si">Confirmar</button><button id="no">Cancelar</button></div>':''}`).join('')}</div>${chat.length<2?`<div class="ejs">${EJ.map(e=>`<button data-e="${esc(e)}">${esc(e)}</button>`).join('')}</div>`:''}
+ <form class="esc" id="fw"><input id="mw" type="text" maxlength="300" aria-label="Mensaje" placeholder="Escribe un mensaje" autocomplete="off"><button aria-label="Enviar"><svg class="i"><path d="M9 15V3M4 8l5-5 5 5"/></svg></button></form><p class="ch">Simulación: no sale ningún mensaje de verdad.</p>`;
+ $('fw').onsubmit=e=>{e.preventDefault();dice($('mw').value)};c.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>dice(b.dataset.e));
+ if($('si'))$('si').onclick=()=>{const{lugar,pide,...p}=espera;espera=null;const id=nuevoPin(p);chat.push({t:p.duda?'Guardada. No me dijiste el lugar exacto, así que quedó al centro.':'Guardada en su lugar.',pin:id});pinW=id;refrescar();requestAnimationFrame(()=>$('cont').scrollTop=1e6);cercaDe(p.xy,p.e)};
+ if($('no'))$('no').onclick=()=>{espera=null;chat.push({t:'No guardé nada.'});panel()}}
+const CAMPOS=[['eh','Entre hileras (m)',2,12,.1],['sh','Sobre hilera (m)',.5,12,.1],['lat','Mangueras por hilera',1,8,1],['dg','Entre goteros (m)',.15,3,.05],['q','Caudal del gotero (L/h)',.5,20,.1]];
+function cambios(z){const B=BASE.find(b=>b.id===z.id),L=[],n=(k,s,p)=>k&&L.push(k+' '+(k===1?s:p)),e=B?.e||z.e0||EST0;CAMPOS.forEach(([k,t])=>{if(z.e[k]!==e[k])L.push(`${t.replace(/ \(.*/,'')}: de ${num(e[k],2).replace(/,?0+$/,'')} a ${num(z.e[k],2).replace(/,?0+$/,'')}`)});if(!B)L.unshift('Zona nueva');else{if(JSON.stringify(z.p)!==JSON.stringify(B.p))L.push('Contorno cambiado');if(z.ang!==B.ang)L.push('Hileras giradas')}
+ n(Object.keys(z.mv).length,'árbol movido','árboles movidos');n(z.add.length,'árbol agregado','árboles agregados');n(Object.keys(z.del).length,'árbol quitado','árboles quitados');n(Object.keys(z.mal).length+z.add.filter(a=>a[2]).length,'árbol enfermo','árboles enfermos');n(z.madd.length,'manguera agregada','mangueras agregadas');n(Object.keys(z.mdel).length,'manguera quitada','mangueras quitadas');n(z.gadd.length,'gotero suelto','goteros sueltos');n(Object.keys(z.gdel).length,'gotero quitado de su manguera','goteros quitados de su manguera');return L}
+function pEditar(c,z){
+ if(!z){c.innerHTML=`<h2>Edita tu campo</h2><p>Todo parte de lo que dice Estáticos. Elige una zona para corregir su contorno, árboles, mangueras y goteros.</p>${zonas.map(x=>{const k=cambios(x).length,R=resumen(x);return`<button class="fila" data-z="${esc(x.id)}"><strong>${esc(x.n)}</strong><em>${num(R.ha,2)} ha</em><small>${ent(R.arb)} árboles · ${num(R.q)} m³/h</small><small style="${k?'color:var(--ojo);font-weight:700':''}">${k?k+(k===1?' cambio':' cambios'):'Igual a Estáticos'}</small></button>`}).join('')}<button class="p" id="nz" style="margin-top:12px">Dibujar una zona nueva</button><button id="orig" style="margin-top:8px">Volver todo al original</button>`;
+  $('nz').onclick=()=>{sel=null;obj='contorno';dibujo=[];refrescar();arriba()};$('orig').onclick=()=>{apilar();zonas=copia(BASE);sel=null;[...bosque.keys()].forEach(quitar);zonas.forEach(plantar);guardar();refrescar();sombra()};return}
+ const L=cambios(z),B=BASE.find(b=>b.id===z.id);c.innerHTML=volver+`<h2>${esc(z.n)}</h2><span class="sello ${L.length?'mod':''}">${L.length?L.length+(L.length===1?' cambio propuesto':' cambios propuestos'):'Igual a Estáticos'}</span>
+ ${L.length?`<ul class="cambios">${L.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}<div id="tabla"></div>
+ ${seCruza(z.p)?'<div class="nota">El contorno se cruza consigo mismo. Mueve un punto para corregirlo.</div>':''}
+ <h3>Plantación y riego, desde Estáticos</h3><div class="campos">${CAMPOS.map(([k,t,a,b,s])=>`<div class="${z.e[k]!==(B?.e||EST0)[k]?'mod':''}"><label for="f_${k}">${t}</label><input id="f_${k}" data-k="${k}" type="number" min="${a}" max="${b}" step="${s}" value="${z.e[k]}"></div>`).join('')}</div>
+ <label for="ang">Dirección de las hileras</label><input id="ang" type="range" min="-90" max="90" value="${z.ang}"><label for="nom">Nombre</label><input id="nom" type="text" maxlength="30" value="${esc(z.n)}">
+ <button class="p" id="listo" style="margin:16px 0 8px" ${L.length?'':'disabled'}>Enviar para aprobación</button><div class="lin">${B?`<button id="vz" ${L.length?'':'disabled'}>Volver a Estáticos</button>`:''}${obj==='contorno'?`<button id="qp" ${asaAct===null||z.p.length<4?'disabled':''}>Quitar punto</button>`:''}<button id="qz">Borrar zona</button></div><p style="margin-top:12px">${REAL?'El plano se guarda solo. ':''}Los cambios que mueven m³ y horas de riego quedan propuestos: tu cálculo sigue igual hasta que se aprueben en Estáticos.</p>`;
+ tabla(z);$('nom').onchange=e=>{const v=e.target.value.trim();if(v&&v!==z.n){apilar();z.n=v;guardar();refrescar()}};
+ c.querySelectorAll('[data-k]').forEach(i=>i.onchange=()=>{const d=CAMPOS.find(f=>f[0]===i.dataset.k);let v=parseFloat(i.value);if(!isFinite(v))return panel();v=Math.min(d[3],Math.max(d[2],v));if(d[0]==='lat')v=Math.round(v);if(v===z.e[d[0]])return panel();apilar();z.e[d[0]]=v;if(d[0]!=='q'){z.gdel={};if(d[0]==='lat'||d[0]==='eh')z.mdel={}}plantar(z);guardar();verGoteros();refrescar();sombra()});
+ let ini=true;$('ang').oninput=e=>{if(ini){apilar();ini=false}z.ang=+e.target.value;plantar(z);pintar();tabla(z);sombra()};$('ang').onchange=()=>{guardar();verGoteros();refrescar()};
+ $('listo').onclick=()=>REAL?proponer(z).catch(e=>toast('No se pudo enviar: '+(e.message||e))):toast('Muestra: aquí llegaría la propuesta a CronoRiego. No se envió nada');if($('vz'))$('vz').onclick=()=>{apilar();zonas[zonas.indexOf(z)]=copia(B);plantar(Z(sel));guardar();verGoteros();refrescar();sombra()};if($('qp'))$('qp').onclick=()=>{apilar();z.p.splice(asaAct,1);asaAct=null;finForma()};$('qz').onclick=()=>{apilar();quitar(z.id);zonas=zonas.filter(x=>x!==z);sel=null;guardar();verGoteros();refrescar();sombra()}}
+function tabla(z){const t=$('tabla');if(!t)return;const R=resumen(z);t.innerHTML=filasE(z,R)+avisos(z,R)}
+const filas=()=>document.querySelectorAll('#cont [data-z]').forEach(b=>b.onclick=()=>elegir(b.dataset.z,true));
+$('bGot').onclick=()=>{verGot=!verGot;$('bGot').setAttribute('aria-pressed',verGot);verNubes.f=true;sucio=true};
+function regar(z,h){const r=riegos.find(r=>!r.real&&r.id===z.id&&r.d===dia);r?r.h=Math.min(24,r.h+h):riegos.push({id:z.id,d:dia,h})}
+function tras(){guardar();pintar();moverAgua();textos();panel();sucio=true}
+function refrescar(){verNubes.f=true;contar();if(modoA==='problemas'){const p=pines.find(p=>p.id===(pinSel||pinW));if(p||!borr)marcar(p);copas()}else rojo.visible=false;if(sel&&!Z(sel))sel=null;hacerEtiquetas();hacerBloque();pintar();panel();sucio=true}
+const sombra=()=>{R.shadowMap.needsUpdate=true;sucio=true};
+function modo(m){diaE=0;manIni=null;tomado=null;hilo.visible=anillo.visible=false;obj='contorno';acc='mover';modoA=m;editando=m==='editar';dibujo=null;asaAct=null;pinSel=null;poniendo=false;borr=null;pinW=null;rojo.visible=false;autoZ=null;verNubes.f=true;if(m!=='riego'&&m!=='hoy')corren=null;if(m==='estanque'||m==='problemas')sel=null;
+ document.querySelectorAll('#modos button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m));$('dias').hidden=m!=='hoy';parar();if(m!=='hoy'&&dia)ponerDia(0);verGoteros();refrescar();moverAgua();
+ if(m==='estanque')volar([EST.x-20,alto(EST.x,EST.y)+58,EST.y+118],[EST.x,alto(EST.x,EST.y),EST.y]);else if(sel)irA(Z(sel));else if(editando)arriba();else todo()}
+const irA=z=>modoA==='riego'?alSuelo(z):editando?(obj==='contorno'?arriba():trabajo(z)):acercar(z);
+function elegir(id,vuela){if(dibujo)return;sel=id;asaAct=null;manIni=null;hilo.visible=anillo.visible=false;if(!id)obj='contorno';verGoteros();refrescar();if(id&&vuela)irA(Z(id));else if(!id&&modoA==='riego')todo()}
+function ponerDia(d){dia=d;$('dia').value=d;$('dTxt').textContent=(d?DIAS[d]:'Hoy, '+DIAS[0]);$('dia').setAttribute('aria-valuetext',DIAS[d]);pintar();moverAgua();textos();panel();sucio=true}
+let reloj=null;function parar(){clearInterval(reloj);reloj=null;$('play').textContent='Ver secarse'}
+$('play').onclick=()=>{if(reloj)return parar();if(dia===9)ponerDia(0);$('play').textContent='Pausar';reloj=setInterval(()=>{if(dia>=9)return parar();ponerDia(dia+1)},900)};
+$('dia').oninput=e=>{parar();ponerDia(+e.target.value)};
+document.querySelectorAll('#modos button').forEach(b=>b.onclick=()=>modo(b.dataset.m));
+document.querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>toast('En esta muestra solo funciona Campo 3D'));$('avisoN').hidden=true;
+$('bTodo').onclick=()=>{if(!editando&&sel)elegir(null);todo()};$('bArriba').onclick=arriba;$('bDes').onclick=deshacer;$('bReh').onclick=rehacer;$('bDes').disabled=$('bReh').disabled=true;
+$('bCam').onclick=()=>{const id=sel&&Z(sel)?sel:zonas[0]?.id;if(!id)return;modo('riego');elegir(id,true)};$('bArb').onclick=()=>{verArb=!verArb;$('bArb').setAttribute('aria-pressed',verArb);copas()};
+const lupa=k=>{const v=cam.position.clone().sub(ctl.target),d=Math.min(ctl.maxDistance,Math.max(ctl.minDistance,v.length()*k));v.setLength(d).add(ctl.target);volar(v.toArray(),ctl.target.toArray())};$('bMas').onclick=()=>lupa(.6);$('bMen').onclick=()=>lupa(1.65);
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='z'&&editando&&!/INPUT|TEXTAREA/.test(e.target.tagName)){e.preventDefault();e.shiftKey?rehacer():deshacer()}else if(e.key==='Escape'){if(dibujo){dibujo=null;refrescar()}else if(manIni){manIni=null;hilo.visible=false;pintarHerr();sucio=true}else if(poniendo||borr){poniendo=false;borr=null;refrescar()}else if(pinSel){pinSel=null;refrescar();todo()}else if(sel)elegir(null)}});
+/* ---------- ciclo: solo dibuja cuando algo cambia ---------- */
+const colT=new THREE.Color();let antes=performance.now();
+function cuadro(t){requestAnimationFrame(cuadro);if(!MC.clientWidth){antes=t;ultC=0;return}const dt=Math.min(.05,(t-antes)/1000);antes=t;
+ if(vuelo){vuelo.t=Math.min(1,vuelo.t+dt/1.1);const k=vuelo.t<.5?4*vuelo.t**3:1-((-2*vuelo.t+2)**3)/2;cam.position.lerpVectors(vuelo.a.p,vuelo.b.p,k);ctl.target.lerpVectors(vuelo.a.o,vuelo.b.o,k);if(vuelo.t===1)vuelo=null;sucio=true}
+ ctl.update();correr(dt);verNubes();if(detT&&!vuelo)gotasCerca();cerca.position.y=detT&&detT.z.id===sel&&modoA==='hoy'?levanta:0;const min=alto(cam.position.x,cam.position.z)+(detT?1.3:6);if(Math.abs(cam.position.x)<800&&Math.abs(cam.position.z)<800&&cam.position.y<min){cam.position.y=min;sucio=true}
+ const meta=sel&&modoA==='hoy'&&pared?SUBE:0;if(Math.abs(meta-levanta)>.05){levanta=quieto?meta:levanta+(meta-levanta)*Math.min(1,dt*5);sucio=true;R.shadowMap.needsUpdate=true}
+ bloque.position.y=levanta;bosque.forEach((b,id)=>{b.g.position.y=id===sel&&modoA==='hoy'?levanta:0;const w=agua(Z(id)??{});colT.copy(seco).lerp(verde,w===null?1:Math.min(1,w/.5));if(Math.abs(colT.r-b.mat.color.r)+Math.abs(colT.g-b.mat.color.g)>.004){b.mat.color.lerp(colT,quieto?1:Math.min(1,dt*5));b.mat2.color.copy(b.mat.color).multiplyScalar(.55);sucio=true}});
+ if(pared){const w=Math.max(0,Math.min(1,agua(Z(sel))??0));if(Math.abs(w-nivel)>.002){nivel=quieto?w:nivel+(w-nivel)*Math.min(1,dt*6);paredes();sucio=true}}
+ vivo(dt);if(sucio){sucio=false;cuadro.n=(cuadro.n||0)+1;if(ultC)ritmo(t-ultC);ultC=t;cieloM.position.copy(cam.position);R.render(E,cam);ubicar()}else ultC=0}
+let ultC=0;
+medir();zonas.forEach(plantar);ponerDia(0);modo('hoy');todo(true);sombra();if(REAL)await leerPines().then(()=>{ultP=JSON.stringify(pines.map(p=>[p.id,p.ok,p.xy,p.t]))}).catch(e=>toast('No se pudieron leer las alertas'));contar();refrescar();$('carga').hidden=true;requestAnimationFrame(cuadro);if(REAL){setInterval(revisarPines,15000);document.addEventListener('visibilitychange',revisarPines)}document.fonts?.ready.then(()=>sucio=true);
+window.__campo={pull:()=>revisarPines(),abrirAgua,riegos:()=>riegos,HORA,ritmo:()=>[baja,cuadro.n],pines:()=>pines,ubicaPin,verPin,nubes,det:()=>detT?.z.id,volar,corre:()=>corre?.t||0,vuela:()=>!!vuelo,resumen,registro,setObj,Z,cambios,cam,ctl,setAcc:a=>{acc=a;pintarHerr()},modo,elegir,nivelE,deficit,agua,estado,zonas:()=>zonas,riegos:()=>riegos,pantalla,bosque};
+
+</script></body></html>
