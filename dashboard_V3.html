@@ -10579,7 +10579,7 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
    En las demas cuentas y en el celular no cambia nada. Usa la sesion y los permisos del dashboard; no tiene claves propias.
    Lee zonas, equipos, estanques, sc_demanda_hidrica_diaria_zona y anotaciones; guarda en campo3d_plano, anotaciones y sc_confirmacion_ejecucion. */
 (()=>{
-  const C3D_RS=['RS-99'], VER='31f225fd', $=i=>document.getElementById(i);
+  const C3D_RS=['RS-99'], VER='dc5aef66', $=i=>document.getElementById(i);
   const activo=()=>typeof G!=='undefined'&&C3D_RS.includes(G.rsId)&&matchMedia('(min-width:821px)').matches;
   let marco=null, tocado=false;
   const duerme=ms=>new Promise(r=>setTimeout(r,ms));
@@ -10606,7 +10606,7 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
   function abrir(){
     const v=$('view-campo3d'), pr=$('sp')?.value||'';
     if(marco&&marco.dataset.pr===pr)return;
-    marco?.remove();marco=document.createElement('iframe');marco.title='Campo 3D';marco.dataset.pr=pr;marco.src='campo3d/index.html?v='+VER;v.appendChild(marco);
+    marco?.remove();marco=document.createElement('iframe');marco.title='Campo 3D';marco.dataset.pr=pr;marco.onload=()=>marco.contentWindow?.focus();marco.src='campo3d/index.html?v='+VER;v.appendChild(marco);
   }
   function mostrar(){
     const t0=$('tab-campo3d');
@@ -10625,7 +10625,7 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
         $('anBtnPc')?.classList.remove('on');
         try{if(typeof vgCerrar==='function')vgCerrar();}catch(e){}
         ['planLock','mPlanLock'].forEach(i=>$(i)&&$(i).classList.remove('show'));document.querySelectorAll('.blurred,.m-blurred').forEach(e=>e.classList.remove('blurred','m-blurred'));
-        TAB='campo3d';abrir();return;
+        TAB='campo3d';abrir();setTimeout(()=>marco?.contentWindow?.focus(),50);return;
       }
       if(TAB==='campo3d'){v.style.display='none';tb.classList.remove('active');TAB='';if(tocado){tocado=false;try{loadRender();}catch(e){}}}
       return vieja.apply(this,arguments);
@@ -10636,6 +10636,84 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
   const _ai=window.agenteInit;
   window.agenteInit=function(){const r=_ai?_ai.apply(this,arguments):undefined;try{mostrar();}catch(e){console.warn('[Campo 3D]',e);}return r;};
   if(typeof G!=='undefined'&&G.rsId)try{mostrar();}catch(e){}
+})();
+</script>
+<style id="ajustePc" media="not all">
+/* 29-12-2026 · Ajuste al tamaño del computador. Solo se enciende en las cuentas de AJ_RS (ver el script de abajo). */
+@media(min-width:821px){
+.sel-lbl,.cd-val{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tabs{overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;scroll-behavior:smooth}.tabs::-webkit-scrollbar{display:none}.tab{flex:none}
+.tabs.mas-der{-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 56px),transparent)}
+/* próximos riegos: el nombre completo arriba, fecha y tiempo abajo */
+#pprox .prox-item{display:grid!important;grid-template-columns:4px minmax(0,1fr) auto;gap:2px 8px!important;align-items:center}#pprox .prox-stripe{grid-row:1/3;height:100%;width:4px}#pprox .prox-body{display:contents}#pprox .prox-esp{display:none}#pprox .prox-zona{grid-column:2/4;white-space:normal!important;overflow:visible!important;line-height:18px}#pprox .prox-fecha{grid-column:2;white-space:nowrap}#pprox .prox-t{grid-column:3;grid-row:2;white-space:nowrap}
+/* anotaciones: con margen, y en dos columnas cuando cabe */
+#view-anotaciones{padding:12px 32px 24px!important;overflow-y:auto!important}#view-anotaciones .m-page-title{font-size:20px!important;line-height:28px}#view-anotaciones .m-page-sub{font-size:14px;margin:0 0 12px!important}#view-anotaciones #anotBox{max-width:none!important;width:100%}
+#view-general{overflow:hidden!important}#view-general .vg-stage{min-height:0!important;height:100%!important;flex:1}
+}
+@media(min-width:1100px){#view-anotaciones #anotBox{display:grid;grid-template-columns:minmax(340px,440px) minmax(0,1fr);gap:0 24px;align-items:start}#view-anotaciones .an-nueva{grid-column:1;grid-row:1/20}#view-anotaciones #anotBox>:not(.an-nueva){grid-column:2}}
+@media(min-width:821px) and (max-width:1640px){
+.hdr{padding:0 20px!important;gap:8px!important}.hdr-filters{flex:1 1 auto!important;min-width:0!important;gap:8px!important}.hdr-filters .sel-wrap{flex:1 1 80px!important;max-width:160px!important;min-width:64px!important;width:auto!important;padding-left:8px!important;padding-right:22px!important;background-position:right 4px center!important}.hdr-right{flex:none!important;gap:8px!important}
+#kpib [data-kpitip=rec] .kpi-sub{display:none!important}
+}
+@media(min-width:821px) and (max-width:1440px){
+.hdr-sep,.hdr .pausa{display:none!important}#anBtnPc span{display:none!important}#anBtnPc{width:36px!important;padding:0!important;justify-content:center}.hdr .clim-badge{padding:0 10px!important}
+.tab{font-size:13px!important;padding:0 7px!important}
+#kpib{gap:8px!important}#kpib .kpi-card{padding:4px 12px 6px!important;overflow:hidden}#kpib .kpi-lbl{overflow:hidden;text-overflow:ellipsis}#kpib [data-kpitip=eto],#kpib [data-kpitip=ene],#kpib [data-kpitip=conf]{white-space:nowrap}#kpib [data-kpitip=eto] .kpi-sub{font-size:0!important}#kpib [data-kpitip=eto] .kpi-sub::after{content:"mm";font-size:14px}
+#kpib #kVol .kpi-sub{font-size:12px!important}
+/* casillas angostas: el aviso va en la esquina para que no tape las horas */
+#ctbl .rc-foto.angosta{position:relative;overflow:visible!important}#ctbl .rc-foto.angosta .rc-noconfirm{position:absolute!important;grid-area:auto!important;inset:-5px -5px auto auto!important;width:14px!important;height:14px!important;margin:0!important;padding:0!important;border-radius:50%;background:#fff!important;display:block!important;text-align:center;overflow:hidden!important;white-space:nowrap!important;font-size:0!important;line-height:14px!important;box-shadow:0 1px 3px #0003;z-index:2}#ctbl .rc-foto.angosta .rc-noconfirm i{position:static!important;inset:auto!important;transform:none!important;width:auto!important;height:auto!important;font-size:11px!important;line-height:14px!important;display:block!important;margin:0!important}
+#ctbl .dia-td,#ctbl .dia-inner{overflow:visible!important}#ctbl .rc-foto.angosta .rf-tiempo{letter-spacing:-.01em}#ctbl .rc-foto.angosta.cf .lam,#ctbl .rc-foto.angosta.hecho .lam{display:none!important}#ctbl .rc-foto.angosta:not(.alta){padding-left:6px!important;padding-right:6px!important}#ctbl .rc-foto.angosta .rf-tiempo{font-size:13px!important}#ctbl .rc-foto.angosta .rf-pill{padding-left:5px!important;padding-right:5px!important}#ctbl .cr-zone-meta{letter-spacing:-.02em;white-space:nowrap!important}
+.panel{width:204px!important}.cal-tbl thead tr th.th-zona,.zona-td{width:120px!important;min-width:120px!important}
+.op-tbl th,.op-tbl td{padding-left:6px!important;padding-right:6px!important}.op-tbl th:nth-child(2),.op-tbl td.l:nth-child(2){min-width:190px}.op-tbl .op-t{font-size:13px;white-space:nowrap}#opBody{overflow-x:auto}
+}
+@media(min-width:821px) and (max-width:1180px){
+.logo{font-size:20px!important}.logo span:nth-child(3){display:none}.hdr .clim-badge{display:none!important}#franjaCampo a.ant{font-size:0!important;width:36px;padding:0!important;justify-content:center}#franjaCampo a.ant i{font-size:16px!important}
+#view-riego .body,#view-anotaciones{padding-left:16px!important;padding-right:16px!important}#view-riego #kpib{padding-left:0!important;padding-right:0!important;margin-left:16px!important;margin-right:16px!important}#view-operacion .est-wrap{padding-left:16px!important;padding-right:16px!important}#franjaCampo{padding-left:16px!important;padding-right:16px!important}
+#kpib .kpi-lbl{font-size:12px!important}#kpib .kpi-val{font-size:20px!important}#kpib #kVol .kpi-sub,#kpib .vol-u{font-size:12px!important}#kpib #kVol .vol-more{font-size:12px!important}
+#view-operacion .est-wrap,#view-equipos .est-wrap{overflow-x:auto}#view-equipos .dat-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+/* hasta 1320 px los próximos riegos van en un panel que se abre con un botón: el calendario usa todo el ancho */
+#ajProx{display:none}
+@media(min-width:821px) and (max-width:1320px){
+#view-riego .body{position:relative}#view-riego .panel{display:none!important}#view-riego.aj-panel .panel{display:block!important;position:absolute;z-index:30;top:6px;right:12px;bottom:8px;width:280px!important;overflow-y:auto;padding:8px!important;border-radius:12px;background:rgba(240,243,236,.98);box-shadow:0 12px 40px rgba(20,40,30,.35)}
+#ajProx:not([hidden]){display:inline-flex;align-items:center;gap:8px;height:32px;min-height:0;padding:0 12px;border:1px solid var(--lin);border-radius:8px;background:var(--sup);font:600 14px/20px Manrope,sans-serif;color:var(--tin);cursor:pointer;margin-left:auto}#ajProx[aria-expanded=true]{background:var(--tin);color:#fff}#ajProx:not([hidden])~#agBtn:not([hidden]){margin-left:8px!important}
+}
+/* pantallas bajas: menos alto en lo de arriba para que se vea más calendario */
+@media(min-width:821px) and (max-height:700px){
+.hdr{height:46px!important}.tabs{height:36px!important}#franjaCampo{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important}#franjaCampo h1{font-size:20px!important;line-height:24px!important}#franjaCampo #agBtn:not([hidden]),#franjaCampo a.ant{height:28px!important;min-height:28px!important}
+#kpib .kpi-top{min-height:18px!important}#kpib .kpi-lbl{line-height:18px!important}#kpib .kpi-val{font-size:20px!important;line-height:22px!important}#kpib .kpi-card{padding-top:2px!important;padding-bottom:4px!important}#kpib .vol-seg button{min-height:18px!important}
+#opkpi .kpi-card{padding:8px 16px!important}#opkpi .kpi-ico{display:none!important}#opkpi .kpi-val{font-size:20px!important;line-height:24px!important}
+#view-riego .body{padding-top:6px!important;padding-bottom:8px!important}
+}
+@media(min-width:821px) and (max-height:620px){#view-riego .cr-legend{display:none!important}}
+</style>
+<script>
+/* 29-12-2026 · Ajuste al tamaño del computador. Para abrirlo a otro cliente: sumar su RS a AJ_RS. */
+(()=>{
+  const AJ_RS=['RS-99'];
+  const CORTO={'Operación de riego':'Operación','Riego y Fertirriego':'Riego','Dinámica de Estanque':'Estanque','Equipos de riego':'Equipos','Balance Nutricional':'Balance','Plan nutricional':'Plan','Vista general':'Mapa','Mantenimiento y Aforos':'Mantenimiento'};
+  const $=s=>document.querySelector(s);let on=false,pend=0;
+  const nodo=t=>[...t.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
+  function pestañas(){
+    const b=$('.tabs');if(!b||!b.clientWidth)return;const T=[...b.querySelectorAll('.tab')];
+    T.forEach(t=>{const n=nodo(t);if(n&&t.dataset.largo&&n.textContent.trim()===CORTO[t.dataset.largo])n.textContent=t.dataset.largo;});
+    if(b.scrollWidth>b.clientWidth+2)T.forEach(t=>{const n=nodo(t),l=n?.textContent.trim();if(CORTO[l]){t.dataset.largo=l;t.title=l;n.textContent=CORTO[l];}});
+    const a=b.querySelector('.tab.active');if(a&&(a.offsetLeft<b.scrollLeft||a.offsetLeft+a.offsetWidth>b.scrollLeft+b.clientWidth))b.scrollLeft=a.offsetLeft-60;
+    borde();
+  }
+  function borde(){const b=$('.tabs');b?.classList.toggle('mas-der',b.scrollLeft+b.clientWidth<b.scrollWidth-4);}
+  /* boton para abrir los proximos riegos en pantallas angostas */
+  function boton(){let b=$('#ajProx');if(!b){b=document.createElement('button');b.id='ajProx';b.type='button';b.innerHTML='<i class="ti ti-calendar-event" aria-hidden="true"></i>Próximos riegos';b.onclick=()=>{const v=$('#view-riego').classList.toggle('aj-panel');b.setAttribute('aria-expanded',v);};b.setAttribute('aria-expanded','false');const a=$('#franjaCampo #agBtn')||$('#franjaCampo a.ant');a?.before(b);}b.hidden=!(typeof TAB!=='undefined'&&TAB==='riego');}
+  function ajusta(){clearTimeout(pend);pend=setTimeout(()=>{if(on){pestañas();boton();}},120);}
+  function revisa(){
+    const v=typeof G!=='undefined'&&AJ_RS.includes(G.rsId);if(v===on)return;on=v;$('#ajustePc').media=v?'all':'not all';
+    if(v){const w=window.switchTab;if(w&&!w.__aj){window.switchTab=Object.assign(function(){const r=w.apply(this,arguments);ajusta();return r;},w,{__aj:true});}
+      pestañas();boton();$('.tabs')?.addEventListener('scroll',borde,{passive:true});addEventListener('resize',ajusta);document.fonts?.ready.then(ajusta);setTimeout(ajusta,1500);}
+    setTimeout(()=>dispatchEvent(new Event('resize')),60);             // calendario y graficos vuelven a medirse
+  }
+  const _ai=window.agenteInit;window.agenteInit=function(){const r=_ai?_ai.apply(this,arguments):undefined;try{revisa();}catch(e){console.warn('[Ajuste]',e);}return r;};
+  document.addEventListener('click',e=>{if(!on)return;const fuera=$('#view-riego.aj-panel')&&!e.target.closest('#view-riego .panel,#ajProx,.tabs .tab');if(fuera){e.stopPropagation();e.preventDefault();}if(e.target.closest('.tabs .tab'))ajusta();else if(!e.target.closest('#view-riego .panel,#ajProx')&&$('#view-riego.aj-panel')){$('#view-riego').classList.remove('aj-panel');$('#ajProx')?.setAttribute('aria-expanded','false');}},true);
+  if(typeof G!=='undefined'&&G.rsId)try{revisa();}catch(e){}
 })();
 </script>
 </body>
