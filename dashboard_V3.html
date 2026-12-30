@@ -1950,7 +1950,9 @@ body.noche #fondo::after{background:linear-gradient(100deg,rgba(18,34,28,.72) 0,
 @media(min-width:821px) and (max-width:1640px){.dlbtn-txt,.usr-name{display:none!important}}
 @media(min-width:821px) and (max-width:1440px){.tab{font-size:14px!important;padding:0 8px!important}.tab .ti{display:none}.sel-wrap{min-width:96px!important}}
 @media(min-width:821px) and (max-width:1100px){.tabs{overflow-x:auto!important}.clim-badge,.pausa{display:none!important}.hdr .sel-wrap{min-width:0!important;width:88px}.hdr .sel-wrap .cd-val,.hdr .sel-wrap select{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}}.tq-sup{margin:4px 0 0;font-size:14px;line-height:1.35;color:#84500B}
-</style></head>
+</style><!-- 29-12-2026 · Celular nuevo: si esta cuenta ya lo usa en este telefono, no se muestra el diseño anterior mientras carga -->
+<style>html.cel-espera{background:#17100B}html.cel-espera body{visibility:hidden}</style><script>try{if(localStorage.getItem('cr_cel')==='1'&&matchMedia('(max-width:600px)').matches){document.documentElement.classList.add('cel-espera');setTimeout(()=>document.documentElement.classList.remove('cel-espera'),9000);}}catch(e){}</script>
+</head>
 <body><div id="fondo" aria-hidden="true"></div><div class="app">
 
 <div class="scrim al-scrim" id="alScrim" onclick="closeAlPanel()"></div>
@@ -10551,6 +10553,89 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
   const _ai=window.agenteInit;
   window.agenteInit=function(){const r=_ai?_ai.apply(this,arguments):undefined;try{mostrar();}catch(e){console.warn('[Anotaciones]',e);}return r;};
   if(G.rsId)try{mostrar();}catch(e){}
+})();
+</script>
+<script>
+/* 29-12-2026 · Celular nuevo (carpeta celular/). Solo para las cuentas de CEL_RS y pantallas de hasta 600 px.
+   En las demas cuentas, en el computador y si la carpeta no carga, no cambia nada. Para agregar un cliente: sumar su RS a la lista. */
+(()=>{
+  const CEL_RS=['RS-99'], VER='4bc6d067';
+  if(!matchMedia('(max-width:600px)').matches)return;
+  let n=0;const t=setInterval(()=>{
+    if(++n>1200)return clearInterval(t);
+    if(typeof G==='undefined'||!G.rsId)return;
+    if(!CEL_RS.includes(G.rsId)){try{localStorage.removeItem('cr_cel');}catch(e){}document.documentElement.classList.remove('cel-espera');return clearInterval(t);}
+    if(![...(document.getElementById('se')?.options||[])].some(o=>o.value))return;      // espera el predio y sus equipos
+    clearInterval(t);
+    const l=document.createElement('link');l.rel='stylesheet';l.href='celular/app.css?v='+VER;
+    l.onload=()=>{const j=document.createElement('script');j.src='celular/app.js?v='+VER;j.onerror=()=>document.documentElement.classList.remove('cel-espera');document.body.appendChild(j);};
+    document.head.appendChild(l);
+  },50);
+})();
+</script>
+<style>#view-campo3d{padding:0!important;overflow:hidden!important}#view-campo3d iframe{flex:1;width:100%;min-height:0;border:0;display:block;background:#C9DCE4}.tabs:has(#tab-campo3d:not([hidden])){overflow-x:auto;scrollbar-width:none}@media(min-width:821px) and (max-width:1700px){.tabs:has(#tab-campo3d:not([hidden])) .tab{padding:0 9px!important}}@media(min-width:821px) and (max-width:1440px){.tabs:has(#tab-campo3d:not([hidden])) .tab{padding:0 6px!important}}</style>
+<script>
+/* 29-12-2026 · Campo 3D (carpeta campo3d/). Solo para las cuentas de C3D_RS y en pantallas de 821 px o mas.
+   En las demas cuentas y en el celular no cambia nada. Usa la sesion y los permisos del dashboard; no tiene claves propias.
+   Lee zonas, equipos, estanques, sc_demanda_hidrica_diaria_zona y anotaciones; guarda en campo3d_plano, anotaciones y sc_confirmacion_ejecucion. */
+(()=>{
+  const C3D_RS=['RS-99'], VER='31f225fd', $=i=>document.getElementById(i);
+  const activo=()=>typeof G!=='undefined'&&C3D_RS.includes(G.rsId)&&matchMedia('(min-width:821px)').matches;
+  let marco=null, tocado=false;
+  const duerme=ms=>new Promise(r=>setTimeout(r,ms));
+  async function ultimo(){const {data,error}=await db.from('cola_recalculo').select('id,estado').eq('id_razon_social',G.rsId).order('id',{ascending:false}).limit(1);if(error)throw error;return (data||[])[0]||null;}
+  async function marca(){try{return (await ultimo())?.id||0;}catch(e){return null;}}
+  async function espera(m){if(m==null)return false;const t0=Date.now();while(Date.now()-t0<25000){let u=null;try{u=await ultimo();}catch(e){}if(u&&u.id>m){if(u.estado==='listo')return true;if(u.estado==='error')return false;}else if(Date.now()-t0>6000)return false;await duerme(900);}return false;}
+  /* lo que la pagina del campo puede pedirle al dashboard */
+  window.campo3dPuente=()=>{
+    if(!activo())return null;
+    const sp=$('sp');
+    return {db,rs:G.rsId,correo:G.userEmail||'',predio:{id:sp?.value||'',n:sp?.options[sp.selectedIndex]?.text||'Predio'},
+      async regar(zona,equipo,horas,fecha){
+        const h=Math.round(horas*100)/100;if(!(h>0&&h<=24))throw new Error('Las horas no son válidas');
+        const d=EQ_OP_MAP[equipo]||EQ_OP||{}, m=await marca();
+        const {error}=await db.from('sc_confirmacion_ejecucion').upsert({id_zona:zona,id_equipo:equipo||null,tipo:'riego',fecha_recomendada:fecha,fecha_ejecucion:fecha,tiempo_horas:h,operario:d.operario_default||null,profesional:d.profesional_default||null,confirmado:true,actualizado_en:new Date().toISOString()},{onConflict:'id_zona,tipo,fecha_recomendada'});
+        if(error)throw error;tocado=true;return espera(m);
+      },
+      async borrar(fila){
+        const m=await marca(), r=await db.from('sc_confirmacion_eliminada').insert({id_confirmacion:fila.id,id_zona:fila.id_zona,tipo:fila.tipo,fila,eliminado_por:G.userEmail||null});
+        if(r.error)throw r.error;                                   // sin respaldo no se borra
+        const {error}=await db.from('sc_confirmacion_ejecucion').delete().eq('id',fila.id);if(error)throw error;tocado=true;return espera(m);
+      }};
+  };
+  function abrir(){
+    const v=$('view-campo3d'), pr=$('sp')?.value||'';
+    if(marco&&marco.dataset.pr===pr)return;
+    marco?.remove();marco=document.createElement('iframe');marco.title='Campo 3D';marco.dataset.pr=pr;marco.src='campo3d/index.html?v='+VER;v.appendChild(marco);
+  }
+  function mostrar(){
+    const t0=$('tab-campo3d');
+    if(!activo()){if(t0)t0.hidden=true;return;}
+    const tr=$('tab-riego'), vr=$('view-riego');if(!tr||!vr)return;
+    if(!t0){const d=document.createElement('div');d.className='tab';d.id='tab-campo3d';d.innerHTML='<i class="ti ti-map-2"></i>Campo 3D';d.onclick=()=>switchTab('campo3d');tr.after(d);}else t0.hidden=false;
+    if(!$('view-campo3d')){const v=document.createElement('div');v.className='view';v.id='view-campo3d';v.style.display='none';vr.after(v);}
+    if(switchTab.__c3d)return;
+    const vieja=switchTab;
+    window.switchTab=function(t){
+      const v=$('view-campo3d'), tb=$('tab-campo3d');
+      if(t==='campo3d'){
+        if(TAB==='campo3d')return;
+        document.querySelectorAll('.tabs .tab').forEach(x=>x.classList.toggle('active',x===tb));
+        document.querySelectorAll('.view').forEach(x=>{x.style.display=x===v?'flex':'none';});
+        $('anBtnPc')?.classList.remove('on');
+        try{if(typeof vgCerrar==='function')vgCerrar();}catch(e){}
+        ['planLock','mPlanLock'].forEach(i=>$(i)&&$(i).classList.remove('show'));document.querySelectorAll('.blurred,.m-blurred').forEach(e=>e.classList.remove('blurred','m-blurred'));
+        TAB='campo3d';abrir();return;
+      }
+      if(TAB==='campo3d'){v.style.display='none';tb.classList.remove('active');TAB='';if(tocado){tocado=false;try{loadRender();}catch(e){}}}
+      return vieja.apply(this,arguments);
+    };
+    window.switchTab.__c3d=true;
+    $('sp')?.addEventListener('change',()=>{if(TAB==='campo3d')setTimeout(abrir,600);});
+  }
+  const _ai=window.agenteInit;
+  window.agenteInit=function(){const r=_ai?_ai.apply(this,arguments):undefined;try{mostrar();}catch(e){console.warn('[Campo 3D]',e);}return r;};
+  if(typeof G!=='undefined'&&G.rsId)try{mostrar();}catch(e){}
 })();
 </script>
 </body>
