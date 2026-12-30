@@ -10579,7 +10579,7 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
    En las demas cuentas y en el celular no cambia nada. Usa la sesion y los permisos del dashboard; no tiene claves propias.
    Lee zonas, equipos, estanques, sc_demanda_hidrica_diaria_zona y anotaciones; guarda en campo3d_plano, anotaciones y sc_confirmacion_ejecucion. */
 (()=>{
-  const C3D_RS=['RS-99'], VER='dc5aef66', $=i=>document.getElementById(i);
+  const C3D_RS=['RS-99'], VER='9ebf126d', $=i=>document.getElementById(i);
   const activo=()=>typeof G!=='undefined'&&C3D_RS.includes(G.rsId)&&matchMedia('(min-width:821px)').matches;
   let marco=null, tocado=false;
   const duerme=ms=>new Promise(r=>setTimeout(r,ms));
