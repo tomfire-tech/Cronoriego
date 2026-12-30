@@ -10639,7 +10639,7 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
 })();
 </script>
 <style id="ajustePc" media="not all">
-/* 29-12-2026 · Ajuste al tamaño del computador. Solo se enciende en las cuentas de AJ_RS (ver el script de abajo). */
+/* 29-12-2026 · Ajuste al tamaño del computador. Se enciende en todas las cuentas; AJ_NO lo apaga en una. */
 @media(min-width:821px){
 .sel-lbl,.cd-val{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .tabs{overflow-x:auto!important;overflow-y:hidden;scrollbar-width:none;scroll-behavior:smooth}.tabs::-webkit-scrollbar{display:none}.tab{flex:none}
@@ -10678,6 +10678,15 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
 #view-riego .body{position:relative}#view-riego .panel{display:none!important}#view-riego.aj-panel .panel{display:block!important;position:absolute;z-index:30;top:6px;right:12px;bottom:8px;width:280px!important;overflow-y:auto;padding:8px!important;border-radius:12px;background:rgba(240,243,236,.98);box-shadow:0 12px 40px rgba(20,40,30,.35)}
 #ajProx:not([hidden]){display:inline-flex;align-items:center;gap:8px;height:32px;min-height:0;padding:0 12px;border:1px solid var(--lin);border-radius:8px;background:var(--sup);font:600 14px/20px Manrope,sans-serif;color:var(--tin);cursor:pointer;margin-left:auto}#ajProx[aria-expanded=true]{background:var(--tin);color:#fff}#ajProx:not([hidden])~#agBtn:not([hidden]){margin-left:8px!important}
 }
+/* la fila nunca queda más baja que lo que lleva la casilla */
+@media(min-width:821px) and (max-width:1440px){#ctbl .rc-foto.angosta{min-height:60px!important}}
+/* con cinco filtros (cuentas por operación) la ETo del encabezado se quita: ya está en su tarjeta */
+@media(min-width:821px) and (max-width:1366px){.hdr.aj-5 .clim-badge{display:none!important}.hdr-filters .sel-lbl{margin-right:-18px!important}.hdr-filters .sel-wrap{padding-right:18px!important}}
+/* sin el panel al lado sobra ancho: los nombres largos de zona caben en dos líneas */
+@media(min-width:1181px) and (max-width:1320px){.cal-tbl thead tr th.th-zona,.zona-td{width:190px!important;min-width:190px!important}}
+@media(min-width:821px) and (max-width:1180px){.cal-tbl thead tr th.th-zona,.zona-td{width:150px!important;min-width:150px!important}}
+@media(min-width:1441px) and (max-width:1640px){.cal-tbl thead tr th.th-zona,.zona-td{width:150px!important;min-width:150px!important}}
+@media(min-width:1641px){.cal-tbl thead tr th.th-zona,.zona-td{width:190px!important;min-width:190px!important}}
 /* pantallas bajas: menos alto en lo de arriba para que se vea más calendario */
 @media(min-width:821px) and (max-height:700px){
 .hdr{height:46px!important}.tabs{height:36px!important}#franjaCampo{padding-top:4px!important;padding-bottom:4px!important;min-height:0!important}#franjaCampo h1{font-size:20px!important;line-height:24px!important}#franjaCampo #agBtn:not([hidden]),#franjaCampo a.ant{height:28px!important;min-height:28px!important}
@@ -10688,9 +10697,9 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
 @media(min-width:821px) and (max-height:620px){#view-riego .cr-legend{display:none!important}}
 </style>
 <script>
-/* 29-12-2026 · Ajuste al tamaño del computador. Para abrirlo a otro cliente: sumar su RS a AJ_RS. */
+/* 29-12-2026 · Ajuste al tamaño del computador. 30-12: en todas las cuentas. Para apagarlo en una: sumar su RS a AJ_NO. */
 (()=>{
-  const AJ_RS=['RS-99'];
+  const AJ_NO=[];
   const CORTO={'Operación de riego':'Operación','Riego y Fertirriego':'Riego','Dinámica de Estanque':'Estanque','Equipos de riego':'Equipos','Balance Nutricional':'Balance','Plan nutricional':'Plan','Vista general':'Mapa','Mantenimiento y Aforos':'Mantenimiento'};
   const $=s=>document.querySelector(s);let on=false,pend=0;
   const nodo=t=>[...t.childNodes].find(n=>n.nodeType===3&&n.textContent.trim());
@@ -10701,14 +10710,15 @@ if(isMobileView()&&MOBILE.module==='riego'){renderMobileDailyCards();renderMobil
     const a=b.querySelector('.tab.active');if(a&&(a.offsetLeft<b.scrollLeft||a.offsetLeft+a.offsetWidth>b.scrollLeft+b.clientWidth))b.scrollLeft=a.offsetLeft-60;
     borde();
   }
+  function cinco(){$('.hdr')?.classList.toggle('aj-5',[...document.querySelectorAll('.hdr-filters .sel-wrap')].filter(e=>e.offsetWidth).length>4);}
   function borde(){const b=$('.tabs');b?.classList.toggle('mas-der',b.scrollLeft+b.clientWidth<b.scrollWidth-4);}
   /* boton para abrir los proximos riegos en pantallas angostas */
   function boton(){let b=$('#ajProx');if(!b){b=document.createElement('button');b.id='ajProx';b.type='button';b.innerHTML='<i class="ti ti-calendar-event" aria-hidden="true"></i>Próximos riegos';b.onclick=()=>{const v=$('#view-riego').classList.toggle('aj-panel');b.setAttribute('aria-expanded',v);};b.setAttribute('aria-expanded','false');const a=$('#franjaCampo #agBtn')||$('#franjaCampo a.ant');a?.before(b);}b.hidden=!(typeof TAB!=='undefined'&&TAB==='riego');}
-  function ajusta(){clearTimeout(pend);pend=setTimeout(()=>{if(on){pestañas();boton();}},120);}
+  function ajusta(){clearTimeout(pend);pend=setTimeout(()=>{if(on){cinco();pestañas();boton();}},120);}
   function revisa(){
-    const v=typeof G!=='undefined'&&AJ_RS.includes(G.rsId);if(v===on)return;on=v;$('#ajustePc').media=v?'all':'not all';
+    const v=typeof G!=='undefined'&&!!G.rsId&&!AJ_NO.includes(G.rsId);if(v===on)return;on=v;$('#ajustePc').media=v?'all':'not all';
     if(v){const w=window.switchTab;if(w&&!w.__aj){window.switchTab=Object.assign(function(){const r=w.apply(this,arguments);ajusta();return r;},w,{__aj:true});}
-      pestañas();boton();$('.tabs')?.addEventListener('scroll',borde,{passive:true});addEventListener('resize',ajusta);document.fonts?.ready.then(ajusta);setTimeout(ajusta,1500);}
+      cinco();pestañas();boton();$('.tabs')?.addEventListener('scroll',borde,{passive:true});addEventListener('resize',ajusta);document.fonts?.ready.then(ajusta);setTimeout(ajusta,1500);}
     setTimeout(()=>dispatchEvent(new Event('resize')),60);             // calendario y graficos vuelven a medirse
   }
   const _ai=window.agenteInit;window.agenteInit=function(){const r=_ai?_ai.apply(this,arguments):undefined;try{revisa();}catch(e){console.warn('[Ajuste]',e);}return r;};
